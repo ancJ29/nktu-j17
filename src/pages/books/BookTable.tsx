@@ -16,7 +16,7 @@ import {
   type BookIssue,
   type ValidBookDraft,
 } from './bookModel';
-import { balanceColor } from '@/pages/odometer-logs/balanceColor';
+import { bookBalanceColor } from './bookBalanceColor';
 import type { BookKind } from './bookKinds';
 
 type Props = {
@@ -394,14 +394,14 @@ export function BookTable({
 
   return (
     <>
-      {/* The month's figure that matters, in the money tab's colour, with the one
+      {/* The month's figure that matters, in the book's colour, with the one
           primary action beside it (the odometer's "Ghi thanh toán" place). */}
       <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
         <Box>
           {kind.valueKind === 'money' && (
             <Text>
               {tr('books.table.monthTotal')}: {tr(`${prefix}.balance`)}{' '}
-              <Text span fw={700} c={balanceColor(totals.balance)} style={TABULAR}>
+              <Text span fw={700} c={bookBalanceColor(totals.balance)} style={TABULAR}>
                 {amount(totals.balance)}
               </Text>
             </Text>
@@ -491,7 +491,11 @@ export function BookTable({
                 </Table.Th>
                 <Table.Th style={{ ...headStyle, ...TABULAR }}>{formatNumber(g.inTotal)}</Table.Th>
                 <Table.Th style={{ ...headStyle, ...TABULAR }}>{formatNumber(g.outTotal)}</Table.Th>
-                <Table.Th colSpan={canDelete ? 2 : 1} c={balanceColor(g.balance)} style={TABULAR}>
+                <Table.Th
+                  colSpan={canDelete ? 2 : 1}
+                  c={bookBalanceColor(g.balance)}
+                  style={TABULAR}
+                >
                   {tr(`${prefix}.balance`)}: {figure(g.balance, g.key)}
                 </Table.Th>
               </Table.Tr>

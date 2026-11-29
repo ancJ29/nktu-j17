@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { logger } from '@credo/base-ui/utils';
 import { ROUTES } from '@/constants/routes';
 import { bookTotals, monthKeyOf, type BookTotals } from '@/pages/books/bookModel';
-import { balanceColor } from '@/pages/odometer-logs/balanceColor';
+import { bookBalanceColor } from '@/pages/books/bookBalanceColor';
 import { cashBookBundle } from '@/stores/useBookStores';
 import { todayInVnDateString } from '@/utils/dateTimeField';
 import { featureFlags } from '@/utils/features';
@@ -70,7 +70,7 @@ export function CashBookHomeCard() {
                     span
                     fw={700}
                     size="lg"
-                    c={balanceColor(totals.balance)}
+                    c={bookBalanceColor(totals.balance)}
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
                     {amount(totals.balance)}
