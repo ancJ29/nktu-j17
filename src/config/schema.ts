@@ -115,12 +115,15 @@ const PermissionManagementFeaturesSchema = z
     showRestrictedItems: z.boolean().default(false),
 
     useServerPermissions: z.boolean().default(false),
+
+    delegates: z.array(z.string()).default([]),
   })
   .default({
     enabled: false,
     rootUserOnly: true,
     showRestrictedItems: false,
     useServerPermissions: false,
+    delegates: [],
   });
 
 const ActivityLogFeaturesSchema = z

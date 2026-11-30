@@ -402,6 +402,20 @@ export function ConfigEditor({
     [employeeFeatures.departmentOptions],
   );
 
+  const permissionDelegateData = useMemo(() => {
+    const stored = permMngtFeatures.delegates ?? [];
+    const people = isExternalTarget
+      ? []
+      : employees
+          .filter((e) => e.isActive && !e.extra?.isDeleted)
+          .map((e) => ({ value: e.id, label: e.name }));
+    const known = new Set(people.map((p) => p.value));
+    return [
+      ...people,
+      ...stored.filter((id) => !known.has(id)).map((id) => ({ value: id, label: id })),
+    ];
+  }, [employees, isExternalTarget, permMngtFeatures.delegates]);
+
   const purchaseOrderPicPeopleData = useMemo(() => {
     const stored = purchaseOrdersFeatures.picEmployeeIds ?? [];
     const people = isExternalTarget
@@ -1218,6 +1232,23 @@ export function ConfigEditor({
                   onChange={(checked) =>
                     setPermMngtFeatures({ ...permMngtFeatures, rootUserOnly: checked })
                   }
+                />
+              )}
+              {permMngtFeatures.enabled && (
+                <MultiSelect
+                  label="Permission managers"
+                  description={
+                    isExternalTarget
+                      ? "Employees who set every department's and employee's permissions as root does. Another client's people cannot be listed here, so the stored ids show as they are."
+                      : "Employees who set every department's and employee's permissions as root does, whatever their own permissions say — except their own record, their own department and the Permission Management rights. The org page needs Employee Features → Self-manage on."
+                  }
+                  placeholder="Root only"
+                  data={permissionDelegateData}
+                  value={permMngtFeatures.delegates ?? []}
+                  onChange={(v) => setPermMngtFeatures({ ...permMngtFeatures, delegates: v })}
+                  searchable
+                  clearable
+                  nothingFoundMessage="No active employees found."
                 />
               )}
               <FeatureToggleRow

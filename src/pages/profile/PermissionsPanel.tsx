@@ -25,6 +25,7 @@ import { IconCheck, IconDeviceFloppy, IconShield, IconX } from '@tabler/icons-re
 import { FieldLabel } from '@credo/base-ui/components';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { moduleHasAnyGrant } from '@/utils/permissionDelegate';
 
 type PermissionsPanelProps = {
   permissions?: PartialPermissions;
@@ -32,11 +33,19 @@ type PermissionsPanelProps = {
   resolvedBase?: Permissions;
 
   onSave?: (perms: PartialPermissions) => Promise<void> | void;
+
+  mayToggle?: (moduleKey: string) => boolean;
 };
 
-export function PermissionsPanel({ permissions, resolvedBase, onSave }: PermissionsPanelProps) {
+export function PermissionsPanel({
+  permissions,
+  resolvedBase,
+  onSave,
+  mayToggle,
+}: PermissionsPanelProps) {
   const { t } = useTranslation();
   const editable = !!onSave;
+  const canToggle = (moduleKey: string) => editable && (mayToggle?.(moduleKey) ?? true);
 
   const cleanedPermissions = useMemo(
     () => (editable ? stripRedundant(permissions ?? {}, resolvedBase) : {}),
@@ -55,13 +64,17 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
 
   const displayPerms: Permissions = editable
     ? deepMergePermissions(resolvedBase ?? BASE_PERMISSIONS, draft)
-    : getEffectivePermissions();
+    : resolvedBase
+      ? deepMergePermissions(resolvedBase, permissions)
+      : getEffectivePermissions();
 
   const clientResolved = useMemo(
     () => deepMergePermissions(BASE_PERMISSIONS, appConfig.permissions),
     [],
   );
-  const moduleKeys = Object.keys(displayPerms).filter((key) => hasAnyGranted(clientResolved[key]));
+  const moduleKeys = Object.keys(displayPerms).filter((key) =>
+    moduleHasAnyGrant(clientResolved[key]),
+  );
 
   const defaultOpenModules = useMemo(
     () => moduleKeys.filter((key) => moduleHasSubPerms(displayPerms[key])),
@@ -71,7 +84,7 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
 
   const handleCrudToggle = useCallback(
     (moduleKey: string, key: string, checked: boolean) => {
-      if (!editable) return;
+      if (!editable || mayToggle?.(moduleKey) === false) return;
       setDraft((prev) => {
         const mod = prev[moduleKey] ?? {};
         const next = { ...mod };
@@ -84,12 +97,12 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
         return cleanModule(prev, moduleKey, next);
       });
     },
-    [editable, resolvedBase],
+    [editable, resolvedBase, mayToggle],
   );
 
   const handleSubToggle = useCallback(
     (moduleKey: string, group: 'actions' | 'query', key: string, checked: boolean) => {
-      if (!editable) return;
+      if (!editable || mayToggle?.(moduleKey) === false) return;
       setDraft((prev) => {
         const mod = prev[moduleKey] ?? {};
         const sub = { ...(mod[group] ?? {}) };
@@ -104,12 +117,12 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
         return cleanModule(prev, moduleKey, nextMod);
       });
     },
-    [editable, resolvedBase],
+    [editable, resolvedBase, mayToggle],
   );
 
   const handleSetAllForModule = useCallback(
     (moduleKey: string, value: boolean) => {
-      if (!editable) return;
+      if (!editable || mayToggle?.(moduleKey) === false) return;
       const schema = BASE_PERMISSIONS[moduleKey];
       if (!schema) return;
       setDraft((prev) => {
@@ -142,7 +155,7 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
         return cleanModule(prev, moduleKey, next);
       });
     },
-    [editable, resolvedBase],
+    [editable, resolvedBase, mayToggle],
   );
 
   const handleSave = useCallback(async () => {
@@ -191,6 +204,7 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
           const moduleCustom = editable && isModuleCustom(draft, moduleKey);
 
           const hasSubPerms = moduleHasSubPerms(mod);
+          const toggleable = canToggle(moduleKey);
 
           return (
             <Accordion.Item key={moduleKey} value={moduleKey}>
@@ -236,6 +250,7 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
                             size="sm"
                             variant="subtle"
                             color="green"
+                            disabled={!toggleable}
                             onClick={() => handleSetAllForModule(moduleKey, true)}
                           >
                             <IconCheck size={14} />
@@ -251,6 +266,7 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
                             size="sm"
                             variant="subtle"
                             color="red"
+                            disabled={!toggleable}
                             onClick={() => handleSetAllForModule(moduleKey, false)}
                           >
                             <IconX size={14} />
@@ -273,13 +289,13 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
                           <Checkbox
                             size="sm"
                             checked={mod[key]}
-                            disabled={!editable}
+                            disabled={!toggleable}
                             onChange={
-                              editable
+                              toggleable
                                 ? (e) => handleCrudToggle(moduleKey, key, e.currentTarget.checked)
                                 : undefined
                             }
-                            styles={{ input: { cursor: editable ? 'pointer' : 'default' } }}
+                            styles={{ input: { cursor: toggleable ? 'pointer' : 'default' } }}
                           />
                           {crudCustom && (
                             <Box
@@ -305,7 +321,7 @@ export function PermissionsPanel({ permissions, resolvedBase, onSave }: Permissi
                 <SubPermissions
                   mod={mod}
                   moduleKey={moduleKey}
-                  editable={editable}
+                  editable={toggleable}
                   overlay={editable ? draft : undefined}
                   onToggle={handleSubToggle}
                 />
@@ -402,14 +418,6 @@ function moduleHasSubPerms(mod: ModulePermissions | undefined): boolean {
   if (!mod) return false;
   if (mod.actions && Object.keys(mod.actions).length > 0) return true;
   if (mod.query && Object.keys(mod.query).length > 0) return true;
-  return false;
-}
-
-function hasAnyGranted(mod: ModulePermissions | undefined): boolean {
-  if (!mod) return false;
-  if (mod.canView || mod.canCreate || mod.canEdit || mod.canDelete) return true;
-  if (mod.actions && Object.values(mod.actions).some(Boolean)) return true;
-  if (mod.query && Object.values(mod.query).some(Boolean)) return true;
   return false;
 }
 

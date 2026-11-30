@@ -64,7 +64,7 @@ import {
 
 const isMobile = device.isMobile;
 
-export type ConfirmAction = 'ready' | 'cancel' | 'received' | 'unreceive';
+export type ConfirmAction = 'ready' | 'cancel' | 'received' | 'unreceive' | 'delete';
 
 const ACTION_TARGET = {
   ready: 'ready',
@@ -105,6 +105,11 @@ export function usePurchaseOrderDetail(t: TFunction) {
       .fetchById(id)
       .then(({ item }) => {
         if (cancelled) return;
+
+        if (poExtra(item).isDeleted === true) {
+          navigate(ROUTES.PURCHASE_ORDERS.LIST, { replace: true });
+          return;
+        }
 
         if (!canViewPurchaseOrder(item, getCurrentEmployeeId(), viewScope)) {
           notifications.show({
@@ -201,6 +206,12 @@ export function usePurchaseOrderDetail(t: TFunction) {
   const showReadyCta = !!order && status === 'draft' && canAuthor && showPurchaseOrderVendor();
   const showCancelCta =
     !!order && (status === 'draft' || status === 'ready') && perms.purchaseOrder.canEdit();
+
+  const showDeleteCta =
+    !!order &&
+    status === 'cancelled' &&
+    poReceiptIds(order).length === 0 &&
+    perms.purchaseOrder.canDelete();
   const canMarkPaid = !!order && perms.purchaseOrder.canMarkPaid();
 
   const receivedOffer = order
@@ -330,6 +341,23 @@ export function usePurchaseOrderDetail(t: TFunction) {
 
   const runAction = useCallback(async () => {
     if (!order) return;
+    if (confirmAction === 'delete') {
+      if (poStatus(order) !== 'cancelled' || poReceiptIds(order).length > 0) {
+        closeConfirm();
+        return;
+      }
+      const ok = await write({ extra: { ...poExtra(order), isDeleted: true } });
+      closeConfirm();
+      if (ok) {
+        logActivity('purchaseOrder.delete', order.id, stateMemo(order));
+        notifications.show({
+          color: 'green',
+          message: t('purchaseOrders.notifications.deleteSuccess'),
+        });
+        navigate(ROUTES.PURCHASE_ORDERS.LIST);
+      }
+      return;
+    }
     const target = ACTION_TARGET[confirmAction];
     if (!canTransitionPurchaseOrder(poStatus(order), target)) {
       closeConfirm();
@@ -355,7 +383,7 @@ export function usePurchaseOrderDetail(t: TFunction) {
       logActivity(ACTION_LOG[confirmAction], order.id, stateMemo(order));
       notifications.show({ color: 'green', message: t(ACTION_SUCCESS[confirmAction]) });
     }
-  }, [order, confirmAction, write, closeConfirm, t]);
+  }, [order, confirmAction, write, closeConfirm, t, navigate]);
 
   const savePayment = useCallback(
     async (next: PurchaseOrderPaymentNext) => {
@@ -415,6 +443,7 @@ export function usePurchaseOrderDetail(t: TFunction) {
     showEditCta,
     showReadyCta,
     showCancelCta,
+    showDeleteCta,
     receivedOffer,
     canMarkPaid,
     trackAgain,

@@ -82,6 +82,12 @@ export function PurchaseOrderDataTable({
                 {item.reference}
               </Text>
             )}
+            {/* The internal note, never printed: the Sales Order list's line. */}
+            {item.notes && (
+              <Text size="xs" c="dimmed" lineClamp={1}>
+                {t('__new__.01-common.labels.note')}: {item.notes}
+              </Text>
+            )}
           </Stack>
         ),
       },

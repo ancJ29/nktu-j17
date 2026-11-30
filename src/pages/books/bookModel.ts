@@ -104,12 +104,14 @@ export function validateBookDraft(
 
 export const isVisibleBookRow = (row: BookEntry): boolean => row.extra?.isDeleted !== true;
 
-export function sortBookRows(rows: readonly BookEntry[]): BookEntry[] {
+export function sortBookRows(rows: readonly BookEntry[], dir: 'asc' | 'desc' = 'asc'): BookEntry[] {
+  const sign = dir === 'asc' ? 1 : -1;
   return [...rows].sort(
     (a, b) =>
-      a.recordDate.localeCompare(b.recordDate) ||
-      (a.createdAt ?? 0) - (b.createdAt ?? 0) ||
-      a.id.localeCompare(b.id),
+      sign *
+      (a.recordDate.localeCompare(b.recordDate) ||
+        (a.createdAt ?? 0) - (b.createdAt ?? 0) ||
+        a.id.localeCompare(b.id)),
   );
 }
 

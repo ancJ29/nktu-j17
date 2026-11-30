@@ -34,6 +34,7 @@ import {
   IconArrowBackUp,
   IconPackageImport,
   IconSend,
+  IconTrash,
   IconTruckDelivery,
   IconX,
 } from '@tabler/icons-react';
@@ -130,6 +131,12 @@ const CONFIRM_TEXT = {
     message: 'purchaseOrders.confirm.unreceiveMessage',
     button: 'purchaseOrders.actions.undoReceived',
     color: 'blue',
+  },
+  delete: {
+    title: 'purchaseOrders.confirm.deleteTitle',
+    message: 'purchaseOrders.confirm.deleteMessage',
+    button: 'purchaseOrders.actions.delete',
+    color: 'red',
   },
 } as const satisfies Record<
   ConfirmAction,
@@ -330,6 +337,17 @@ export function PurchaseOrderDetailPage() {
         {t('purchaseOrders.actions.cancel')}
       </Button>
     ) : null,
+    delete: d.showDeleteCta ? (
+      <Button
+        variant="light"
+        color="red"
+        size={size}
+        leftSection={<IconTrash size={14} />}
+        onClick={() => d.openConfirm('delete')}
+      >
+        {t('purchaseOrders.actions.delete')}
+      </Button>
+    ) : null,
     markReady: d.showReadyCta ? (
       <Button
         color="blue"
@@ -373,6 +391,7 @@ export function PurchaseOrderDetailPage() {
       {phoneButtons.makeReceipt}
       {phoneButtons.edit}
       {phoneButtons.cancel}
+      {phoneButtons.delete}
       {phoneButtons.undoReceived}
       {phoneButtons.markReady}
       {phoneButtons.markReceived}
@@ -723,7 +742,8 @@ export function PurchaseOrderDetailPage() {
     desk.markReceived ||
     desk.undoReceived ||
     desk.makeReceipt ||
-    desk.cancel
+    desk.cancel ||
+    desk.delete
   );
   const paymentBadgeColor = poPaymentUntracked(order)
     ? 'gray'
@@ -1005,6 +1025,7 @@ export function PurchaseOrderDetailPage() {
           {desk.makeReceipt}
           {desk.undoReceived}
           {desk.cancel}
+          {desk.delete}
         </Group>
       )}
 
@@ -1043,7 +1064,13 @@ export function PurchaseOrderDetailPage() {
               color={CONFIRM_TEXT[d.confirmAction].color}
               loading={d.actionLoading}
               leftSection={
-                d.confirmAction === 'cancel' ? <IconX size={14} /> : <IconCheck size={14} />
+                d.confirmAction === 'cancel' ? (
+                  <IconX size={14} />
+                ) : d.confirmAction === 'delete' ? (
+                  <IconTrash size={14} />
+                ) : (
+                  <IconCheck size={14} />
+                )
               }
               onClick={d.runAction}
             >

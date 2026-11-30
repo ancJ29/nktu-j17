@@ -1,5 +1,7 @@
-import { Button, Stack } from '@mantine/core';
-import { IconDownload } from '@tabler/icons-react';
+import { Button, Group, Stack } from '@mantine/core';
+import { IconDownload, IconShield } from '@tabler/icons-react';
+import { Link } from 'react-router';
+import { featureFlags } from '@/utils/features';
 import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,13 +9,11 @@ import { ROUTES } from '@/constants/routes';
 import type { Employee } from '@/types';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { appConfig } from '@/config';
-import { useIsRoot } from '@/hooks/useIsRoot';
+import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
 import { logActivity } from '@/utils/activityLogger';
 import { exportEmployeePermissionsToExcel } from '@/utils/employeePermissionsExcel';
 import type { CMngtAppConfig } from '@credo/kits/types';
 import {
-  isPermissionManagementEnabled,
-  isPermissionManagementRootUserOnly,
   hasEmailForEmployees,
   hasDepartmentForEmployees,
   hasPositionForEmployees,
@@ -43,9 +43,6 @@ const hasPosition = hasPositionForEmployees();
 const isMobile = device.isMobile;
 const canCreate = perms.employee.canCreate();
 
-const hasViewPermsRight = isPermissionManagementEnabled() && perms.permissionManagement.canView();
-const permMngtRootUserOnly = isPermissionManagementRootUserOnly();
-
 type FilterStatus = 'all' | 'active' | 'inactive';
 
 type EmployeeFilters = {
@@ -69,8 +66,10 @@ export function EmployeeListPage() {
   const { departmentOptions, positionOptions, resolveDepartment, resolvePosition } =
     useEmployeeFieldOptions();
 
-  const isRootUser = useIsRoot();
-  const canExportPerms = !isMobile && hasViewPermsRight && (!permMngtRootUserOnly || isRootUser);
+  const permRight = usePermissionManagerRight();
+  const canExportPerms = !isMobile && permRight.canView;
+
+  const canOpenOrgPerms = canExportPerms && featureFlags.employees.selfManage;
 
   const {
     items: allEmployees,
@@ -272,16 +271,29 @@ export function EmployeeListPage() {
             onRefresh={handleForceRefresh}
             extraActions={
               canExportPerms ? (
-                <Button
-                  variant="default"
-                  size="sm"
-                  leftSection={<IconDownload size={16} />}
-                  onClick={handleExportPermissions}
-                  loading={isExporting}
-                  disabled={allEmployees.length === 0}
-                >
-                  {t('employees.exportPermissions.button')}
-                </Button>
+                <Group gap="xs" wrap="nowrap">
+                  {canOpenOrgPerms && (
+                    <Button
+                      component={Link}
+                      to={ROUTES.EMPLOYEES.ORG_SETTINGS}
+                      variant="default"
+                      size="sm"
+                      leftSection={<IconShield size={16} />}
+                    >
+                      {t('employees.org.permissionOverlays')}
+                    </Button>
+                  )}
+                  <Button
+                    variant="default"
+                    size="sm"
+                    leftSection={<IconDownload size={16} />}
+                    onClick={handleExportPermissions}
+                    loading={isExporting}
+                    disabled={allEmployees.length === 0}
+                  >
+                    {t('employees.exportPermissions.button')}
+                  </Button>
+                </Group>
               ) : undefined
             }
             createCta={{

@@ -67,6 +67,8 @@ export type CMngtPermissionManagementFeatures = {
   showRestrictedItems: boolean;
 
   useServerPermissions?: boolean;
+
+  delegates?: string[];
 };
 
 export type CMngtActivityLogFeatures = {

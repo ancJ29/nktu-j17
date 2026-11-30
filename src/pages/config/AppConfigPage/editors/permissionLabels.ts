@@ -75,3 +75,30 @@ export const PERM_FLAG_LABELS: Record<string, string> = {
   canAssignWarehouseStaff: 'Assign Warehouse Staff',
   canViewAllAsWarehouse: 'View all records (warehouse)',
 };
+
+export type PermissionEditorLabels = {
+  module: (key: string) => string;
+  flag: (key: string) => string;
+  crud: (key: string) => string;
+  actions: string;
+  query: string;
+  enable: string;
+  disable: string;
+  enableAll: string;
+  disableAll: string;
+  noClientPermissions: string;
+};
+
+export const EN_PERMISSION_EDITOR_LABELS: PermissionEditorLabels = {
+  module: (key) => PERM_MODULE_LABELS[key] ?? key,
+  flag: (key) => PERM_FLAG_LABELS[key] ?? key,
+  crud: (key) => PERM_LABELS[key] ?? key,
+  actions: 'Actions',
+  query: 'Query',
+  enable: 'Enable',
+  disable: 'Disable',
+  enableAll: 'Enable all',
+  disableAll: 'Disable all',
+  noClientPermissions:
+    'Client has no permissions to restrict. Grant client-level access in the Client Permissions section first.',
+};

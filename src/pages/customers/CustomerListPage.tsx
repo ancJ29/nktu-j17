@@ -1,6 +1,7 @@
-import { Stack } from '@mantine/core';
+import { Button, Stack } from '@mantine/core';
+import { IconDownload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import { useCustomerStore } from '@/stores/useCustomerStore';
@@ -13,6 +14,8 @@ import { ListPageHeader } from '@/components/ListPageHeader';
 import { StickyListChrome } from '@/components/StickyListChrome';
 import { MobileFilterBar } from '@/components/MobileFilterBar';
 import { perms } from '@/utils/permission';
+import { logActivity } from '@/utils/activityLogger';
+import { exportCustomersToExcel } from '@/utils/customerExcel';
 
 import { useListScrollRestoration } from '@/hooks';
 import { CustomerCardList } from './CustomerCardList';
@@ -20,6 +23,8 @@ import { CustomerDataTable } from './CustomerDataTable';
 
 const isMobile = device.isMobile;
 const canCreate = perms.customer.canCreate();
+
+const canExport = perms.customer.canExport();
 
 type FilterStatus = 'all' | 'active' | 'inactive';
 
@@ -31,7 +36,7 @@ type CustomerFilters = {
 const FILTER_DEFAULTS: CustomerFilters = { status: 'all', search: '', page: 1 };
 
 export function CustomerListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const scrollViewportRef = useListScrollRestoration(ROUTES.CUSTOMERS.LIST);
   const {
     items: allCustomers,
@@ -59,28 +64,53 @@ export function CustomerListPage() {
     [allCustomers],
   );
 
-  const { search, setSearch, page, setPage, pageSize, setPageSize, paginated, totalPages } =
-    useListFilter(allCustomers, {
-      filters: { status: filter },
-      filterFn: (item, f) => {
-        if (item.extra?.isDeleted) return false;
-        if (f.status === 'active' && !item.isActive) return false;
-        if (f.status === 'inactive' && item.isActive) return false;
-        return true;
-      },
-      searchFields: (item) => [
-        item.name,
-        item.code,
-        item.extra?.shortName,
-        item.phone,
-        item.contactPerson,
-        item.address,
-      ],
-      search: filterState.search,
-      onSearchChange,
-      page: filterState.page,
-      onPageChange,
-    });
+  const {
+    search,
+    setSearch,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    filtered,
+    paginated,
+    totalPages,
+  } = useListFilter(allCustomers, {
+    filters: { status: filter },
+    filterFn: (item, f) => {
+      if (item.extra?.isDeleted) return false;
+      if (f.status === 'active' && !item.isActive) return false;
+      if (f.status === 'inactive' && item.isActive) return false;
+      return true;
+    },
+    searchFields: (item) => [
+      item.name,
+      item.code,
+      item.extra?.shortName,
+      item.phone,
+      item.contactPerson,
+      item.address,
+    ],
+    search: filterState.search,
+    onSearchChange,
+    page: filterState.page,
+    onPageChange,
+  });
+
+  const [isExporting, setIsExporting] = useState(false);
+  const handleExport = useCallback(() => {
+    setIsExporting(true);
+    try {
+      const count = exportCustomersToExcel(filtered, { language: i18n.language });
+      logActivity('customer.export', undefined, { count });
+    } catch {
+      notifications.show({
+        color: 'red',
+        message: t('customers.notifications.exportError'),
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  }, [filtered, i18n.language, t]);
 
   useEffect(() => {
     if (!initialized && !error) loadAll();
@@ -103,6 +133,20 @@ export function CustomerListPage() {
           cachedAt={cachedAt}
           loading={loading}
           onRefresh={forceRefresh}
+          extraActions={
+            canExport ? (
+              <Button
+                variant="default"
+                size="sm"
+                leftSection={<IconDownload size={16} />}
+                onClick={handleExport}
+                loading={isExporting}
+                disabled={filtered.length === 0}
+              >
+                {t('common.actions.exportExcel')}
+              </Button>
+            ) : undefined
+          }
           createCta={{
             to: ROUTES.CUSTOMERS.NEW,
             label: t('customers.addItem'),

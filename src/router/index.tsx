@@ -345,9 +345,13 @@ const employeesEnabled = featureFlags.employees.enabled;
 
 const employeeSelfManageEnabled = employeesEnabled && (featureFlags.employees.selfManage ?? false);
 const permissionManagementEnabled = appConfig.features?.permissionManagement?.enabled ?? false;
+
+const hasPermissionDelegates =
+  (appConfig.features?.permissionManagement?.delegates?.length ?? 0) > 0;
 const employeeOrgGate = {
   view: () =>
-    permissionManagementEnabled && (getModulePermissions('permissionManagement').canView ?? false),
+    permissionManagementEnabled &&
+    (hasPermissionDelegates || (getModulePermissions('permissionManagement').canView ?? false)),
 };
 const productsEnabled = featureFlags.products.enabled;
 const locationsEnabled = featureFlags.locations.enabled;

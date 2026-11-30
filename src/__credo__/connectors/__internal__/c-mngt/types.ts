@@ -724,9 +724,8 @@ export type GetAppConfigResponse = {
 };
 
 export type SetEmployeeConfigRequest = {
-  employees: Pick<
-    CMngtEmployeeFeatures,
-    'departmentOptions' | 'positionOptions' | 'driverDepartments'
+  employees: Partial<
+    Pick<CMngtEmployeeFeatures, 'departmentOptions' | 'positionOptions' | 'driverDepartments'>
   >;
 };
 export type SetEmployeeConfigResponse = {

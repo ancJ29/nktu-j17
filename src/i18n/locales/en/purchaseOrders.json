@@ -4,7 +4,8 @@
     "makeReceipt": "Create goods receipt",
     "markReady": "Mark as sent",
     "markReceived": "Mark as received",
-    "undoReceived": "Not received yet"
+    "undoReceived": "Not received yet",
+    "delete": "Delete order"
   },
   "addItem": "New purchase order",
   "columns": {
@@ -30,7 +31,9 @@
     "receivedMessage": "Mark this order's goods as arrived? This makes no goods receipt and does not change stock.",
     "receivedTitle": "Mark as received",
     "unreceiveMessage": "Take this order back to \"Sent to vendor\"? It is not cancelled; only the received mark is removed.",
-    "unreceiveTitle": "Undo the received mark"
+    "unreceiveTitle": "Undo the received mark",
+    "deleteTitle": "Delete order",
+    "deleteMessage": "Delete this cancelled purchase order? It leaves the list and its figures."
   },
   "detail": {
     "availableActions": "Available actions",
@@ -48,6 +51,7 @@
     "activityVerbs": {
       "cancel": "Cancelled order",
       "create": "Created order",
+      "delete": "Deleted order",
       "payment": "Updated payment of",
       "ready": "Marked as sent to vendor",
       "receiptLinked": "Recorded a goods receipt on",
@@ -147,7 +151,8 @@
     "receivedSuccess": "Order marked as received",
     "unreceivedSuccess": "Order back to \"Sent to vendor\"",
     "updateError": "Could not save the change",
-    "updateSuccess": "Purchase order updated"
+    "updateSuccess": "Purchase order updated",
+    "deleteSuccess": "Order deleted"
   },
   "payment": {
     "amount": "Paid so far",

@@ -254,7 +254,8 @@ type PurchaseOrderVerbKey =
   | 'unreceived'
   | 'cancel'
   | 'payment'
-  | 'receiptLinked';
+  | 'receiptLinked'
+  | 'delete';
 
 type TransportOrderVerbKey =
   'create' | 'update' | 'updateInline' | 'statusChange' | 'cancel' | 'delete';
@@ -848,6 +849,13 @@ const ENTITY_VERB_CONFIG: Record<string, EntityVerbConfig> = {
     icon: <IconBan size={16} />,
     color: 'red',
     i18nKey: 'purchaseOrders.detail.activityVerbs.cancel',
+    targetType: 'purchaseOrder',
+    showPurchaseOrderMemo: true,
+  },
+  'purchaseOrder.delete': {
+    icon: <IconTrash size={16} />,
+    color: 'red',
+    i18nKey: 'purchaseOrders.detail.activityVerbs.delete',
     targetType: 'purchaseOrder',
     showPurchaseOrderMemo: true,
   },

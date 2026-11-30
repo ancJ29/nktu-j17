@@ -9,7 +9,7 @@ import { deepMergePermissions } from '@/utils/permission';
 import { Box, Button, Checkbox, Group, Paper, Stack, Text } from '@mantine/core';
 import { useMemo } from 'react';
 import { buildFullOverlay, buildModuleOverlay, cleanAndEmit } from '../helpers';
-import { PERM_FLAG_LABELS, PERM_LABELS, PERM_MODULE_LABELS } from './permissionLabels';
+import { EN_PERMISSION_EDITOR_LABELS, type PermissionEditorLabels } from './permissionLabels';
 
 function moduleHasAccess(mod: ModulePermissions | undefined): boolean {
   if (!mod) return false;
@@ -24,12 +24,22 @@ export function PermissionOverlayEditor({
   onChange,
   resolvedBase,
   showBulkToggle = false,
+  lockedModules,
+  readOnly = false,
+  labels = EN_PERMISSION_EDITOR_LABELS,
 }: {
   permissions: PartialPermissions;
   onChange: (p: PartialPermissions) => void;
   resolvedBase?: Permissions;
   showBulkToggle?: boolean;
+
+  lockedModules?: ReadonlySet<string>;
+
+  readOnly?: boolean;
+  labels?: PermissionEditorLabels;
 }) {
+  const isLocked = (moduleKey: string) => readOnly || (lockedModules?.has(moduleKey) ?? false);
+
   const base = resolvedBase ?? BASE_PERMISSIONS;
   const resolved = deepMergePermissions(base, permissions);
 
@@ -43,7 +53,14 @@ export function PermissionOverlayEditor({
   const visibleKeys = useMemo(() => visibleEntries.map(([k]) => k), [visibleEntries]);
 
   const setAllModules = (enable: boolean) => {
-    onChange(enable === storeValue ? buildFullOverlay(storeValue, visibleKeys) : {});
+    const unlocked = visibleKeys.filter((k) => !isLocked(k));
+    const next: PartialPermissions =
+      enable === storeValue ? buildFullOverlay(storeValue, unlocked) : {};
+
+    for (const key of lockedModules ?? []) {
+      if (permissions[key]) next[key] = permissions[key];
+    }
+    onChange(next);
   };
   const setModule = (moduleKey: string, enable: boolean) => {
     if (enable === storeValue) {
@@ -87,47 +104,49 @@ export function PermissionOverlayEditor({
 
   return (
     <Stack gap="sm">
-      {showBulkToggle && visibleEntries.length > 0 && (
+      {showBulkToggle && !readOnly && visibleEntries.length > 0 && (
         <Group gap="xs">
           <Button size="xs" variant="light" color="teal" onClick={() => setAllModules(true)}>
-            Enable all
+            {labels.enableAll}
           </Button>
           <Button size="xs" variant="light" color="red" onClick={() => setAllModules(false)}>
-            Disable all
+            {labels.disableAll}
           </Button>
         </Group>
       )}
       {resolvedBase && visibleEntries.length === 0 && (
         <Text fz="sm" c="dimmed" fs="italic">
-          Client has no permissions to restrict. Grant client-level access in the Client Permissions
-          section first.
+          {labels.noClientPermissions}
         </Text>
       )}
       {visibleEntries.map(([moduleKey, baseMod]) => {
         const resolvedMod = resolved[moduleKey];
+        const locked = isLocked(moduleKey);
         return (
           <Paper key={moduleKey} p="xs" withBorder>
             <Group justify="space-between" mb={4} wrap="nowrap">
               <Text fz="sm" fw={600}>
-                {PERM_MODULE_LABELS[moduleKey] ?? moduleKey}
+                {labels.module(moduleKey)}
               </Text>
-              {showBulkToggle && (
+              {showBulkToggle && !readOnly && (
                 <Group gap={4} wrap="nowrap">
                   <Button
                     size="compact-xs"
                     variant="subtle"
                     color="teal"
+                    disabled={locked}
                     onClick={() => setModule(moduleKey, true)}
                   >
-                    Enable
+                    {labels.enable}
                   </Button>
                   <Button
                     size="compact-xs"
                     variant="subtle"
                     color="red"
+                    disabled={locked}
                     onClick={() => setModule(moduleKey, false)}
                   >
-                    Disable
+                    {labels.disable}
                   </Button>
                 </Group>
               )}
@@ -136,8 +155,9 @@ export function PermissionOverlayEditor({
               {CRUD_KEYS.map((key) => (
                 <Checkbox
                   key={key}
-                  label={PERM_LABELS[key] ?? key}
+                  label={labels.crud(key)}
                   checked={resolvedMod[key]}
+                  disabled={locked}
                   onChange={(e) => toggleCrud(moduleKey, key, e.currentTarget.checked)}
                   size="sm"
                 />
@@ -146,14 +166,15 @@ export function PermissionOverlayEditor({
             {baseMod.actions && Object.keys(baseMod.actions).length > 0 && (
               <Box mt="xs">
                 <Text fz="xs" fw={500} c="dimmed" mb={4}>
-                  Actions
+                  {labels.actions}
                 </Text>
                 <Group gap="xs" wrap="wrap">
                   {Object.keys(baseMod.actions).map((key) => (
                     <Checkbox
                       key={key}
-                      label={PERM_FLAG_LABELS[key] ?? key}
+                      label={labels.flag(key)}
                       checked={resolvedMod.actions?.[key] ?? false}
+                      disabled={locked}
                       onChange={(e) =>
                         toggleSub(moduleKey, 'actions', key, e.currentTarget.checked)
                       }
@@ -166,14 +187,15 @@ export function PermissionOverlayEditor({
             {baseMod.query && Object.keys(baseMod.query).length > 0 && (
               <Box mt="xs">
                 <Text fz="xs" fw={500} c="dimmed" mb={4}>
-                  Query
+                  {labels.query}
                 </Text>
                 <Group gap="xs" wrap="wrap">
                   {Object.keys(baseMod.query).map((key) => (
                     <Checkbox
                       key={key}
-                      label={PERM_FLAG_LABELS[key] ?? key}
+                      label={labels.flag(key)}
                       checked={resolvedMod.query?.[key] ?? false}
+                      disabled={locked}
                       onChange={(e) => toggleSub(moduleKey, 'query', key, e.currentTarget.checked)}
                       size="xs"
                     />

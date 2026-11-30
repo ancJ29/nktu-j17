@@ -64,6 +64,7 @@
     "deleteError": "Failed to delete customer",
     "deleteSuccess": "Customer deleted successfully",
     "disableSuccess": "Customer deactivated.",
+    "exportError": "Failed to export customers",
     "enableSuccess": "Customer activated.",
     "fetchError": "Failed to load customers",
     "infoCopied": "Customer information copied",

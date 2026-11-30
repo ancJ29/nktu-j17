@@ -64,6 +64,7 @@
     "deleteError": "Không thể xóa khách hàng",
     "deleteSuccess": "Xóa khách hàng thành công",
     "disableSuccess": "Đã ngừng kích hoạt khách hàng.",
+    "exportError": "Không thể xuất danh sách khách hàng",
     "enableSuccess": "Đã kích hoạt khách hàng.",
     "fetchError": "Không thể tải danh sách khách hàng",
     "infoCopied": "Đã sao chép thông tin khách hàng",

@@ -10,38 +10,41 @@ import { device } from '@credo/base-ui/utils';
 import { appConfig } from '@/config';
 import { ROUTES } from '@/constants/routes';
 import { ConfigOptionEditor } from '@/pages/config/AppConfigPage/editors/ConfigOptionEditor';
-import { DeptPermissionsSection } from '@/pages/config/AppConfigPage/sections/DeptPermissionsSection';
-import { useIsRoot } from '@/hooks/useIsRoot';
-import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import {
-  isPermissionManagementEnabled,
-  isPermissionManagementRootUserOnly,
-  perms,
-} from '@/utils/permission';
+  DeptPermissionsSection,
+  type DeptPermissionsLabels,
+} from '@/pages/config/AppConfigPage/sections/DeptPermissionsSection';
+import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
+import { useEmployeeStore } from '@/stores/useEmployeeStore';
+import { deepMergePermissions } from '@/utils/permission';
+import { BASE_PERMISSIONS } from '@/types/permissions';
+import { clampDelegateDepartments, PERMISSION_MANAGEMENT_MODULE } from '@/utils/permissionDelegate';
 import { scheduleReload } from '@/utils/scheduleReload';
 import { GuardedDepartmentEditor } from './GuardedDepartmentEditor';
 import { collectDepartmentConfigRefs, countEmployeesByDepartment } from './orgReferences';
 
 const isMobile = device.isMobile;
+const LOCKED_FOR_DELEGATE: ReadonlySet<string> = new Set([PERMISSION_MANAGEMENT_MODULE]);
 
 export function EmployeeOrgSettingsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isRootUser = useIsRoot();
 
-  const rootLocked = isPermissionManagementRootUserOnly() && !isRootUser;
+  const permRight = usePermissionManagerRight();
+  const delegate = permRight.delegate;
+  const locked = !permRight.canView;
 
   useEffect(() => {
-    if (isMobile || rootLocked) {
+    if (isMobile || locked) {
       navigate(ROUTES.EMPLOYEES.LIST, { replace: true });
     }
-  }, [navigate, rootLocked]);
+  }, [navigate, locked]);
 
   const employees = appConfig.features.employees;
   const languages = appConfig.languages;
   const clientPermissions = appConfig.permissions ?? {};
 
-  const canModify = isPermissionManagementEnabled() && perms.permissionManagement.canModify();
+  const canModify = permRight.canModify;
 
   const [departmentOptions, setDepartmentOptions] = useState<DepartmentOption[]>(
     employees.departmentOptions ?? [],
@@ -101,12 +104,45 @@ export function EmployeeOrgSettingsPage() {
     [departmentOptions],
   );
 
+  const permissionLabels = useMemo<DeptPermissionsLabels>(
+    () => ({
+      selectDepartment: t('employees.org.selectDepartment'),
+      selectPlaceholder: t('employees.org.selectDepartmentPlaceholder'),
+      restrictHint: t('employees.org.restrictHint'),
+      noDepartments: t('employees.org.noDepartmentsForPermissions'),
+      editor: {
+        module: (key) => t(`profile.perm.modules.${key}`, key),
+        flag: (key) => t(`profile.perm.flags.${key}`, key),
+        crud: (key) => t(`profile.perm.${key}`, key),
+        actions: t('profile.perm.actionsGroup'),
+        query: t('profile.perm.queryGroup'),
+        enable: t('employees.org.enableModule'),
+        disable: t('employees.org.disableModule'),
+        enableAll: t('employees.org.enableAll'),
+        disableAll: t('employees.org.disableAll'),
+        noClientPermissions: t('employees.org.noClientPermissions'),
+      },
+    }),
+    [t],
+  );
+
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await cMngtConnector.setEmployeeConfig({
-        employees: { departmentOptions, positionOptions, driverDepartments },
-      });
+      const res = await cMngtConnector.setEmployeeConfig(
+        delegate
+          ? {
+              employees: {
+                departmentOptions: clampDelegateDepartments(
+                  departmentOptions,
+                  employees.departmentOptions ?? [],
+                  delegate,
+                  deepMergePermissions(BASE_PERMISSIONS, clientPermissions),
+                ),
+              },
+            }
+          : { employees: { departmentOptions, positionOptions, driverDepartments } },
+      );
       if (res.success) {
         notifications.show({ color: 'green', message: t('employees.org.saved') });
 
@@ -125,10 +161,14 @@ export function EmployeeOrgSettingsPage() {
     <Stack gap="md">
       <Group justify="space-between" align="flex-start">
         <Stack gap={2}>
-          <Title order={3}>{t('employees.org.title')}</Title>
-          <Text c="dimmed" fz="sm">
-            {t('employees.org.description')}
-          </Text>
+          <Title order={3}>
+            {delegate ? t('employees.org.permissionOverlays') : t('employees.org.title')}
+          </Title>
+          {!delegate && (
+            <Text c="dimmed" fz="sm">
+              {t('employees.org.description')}
+            </Text>
+          )}
         </Stack>
         {canModify && (
           <Button onClick={handleSave} loading={saving}>
@@ -143,56 +183,66 @@ export function EmployeeOrgSettingsPage() {
         </Alert>
       )}
 
-      <Paper withBorder p="md">
-        <GuardedDepartmentEditor
-          options={departmentOptions}
-          onChange={setDepartmentOptions}
-          languages={languages}
-          label={t('employees.org.departments')}
-          lockedValues={lockedValues}
-          getRemovalBlockers={getRemovalBlockers}
-        />
-      </Paper>
+      {!delegate && (
+        <>
+          <Paper withBorder p="md">
+            <GuardedDepartmentEditor
+              options={departmentOptions}
+              onChange={setDepartmentOptions}
+              languages={languages}
+              label={t('employees.org.departments')}
+              lockedValues={lockedValues}
+              getRemovalBlockers={getRemovalBlockers}
+            />
+          </Paper>
 
-      <Paper withBorder p="md">
-        <ConfigOptionEditor
-          options={positionOptions}
-          onChange={setPositionOptions}
-          languages={languages}
-          label={t('employees.org.positions')}
-        />
-      </Paper>
+          <Paper withBorder p="md">
+            <ConfigOptionEditor
+              options={positionOptions}
+              onChange={setPositionOptions}
+              languages={languages}
+              label={t('employees.org.positions')}
+            />
+          </Paper>
 
-      {employees.driverProfile && (
-        <Paper withBorder p="md">
-          <Text fz="sm" fw={600} mb={4}>
-            {t('employees.org.driverDepartments')}
-          </Text>
-          <Text fz="xs" c="dimmed" mb="xs">
-            {t('employees.org.driverDepartmentsHint')}
-          </Text>
-          <MultiSelect
-            data={departmentMultiSelectData}
-            value={driverDepartments}
-            onChange={setDriverDepartments}
-            placeholder={t('employees.org.driverDepartmentsPlaceholder')}
-            nothingFoundMessage={t('employees.org.noDepartments')}
-            searchable
-            clearable
-            size="sm"
-          />
-        </Paper>
+          {employees.driverProfile && (
+            <Paper withBorder p="md">
+              <Text fz="sm" fw={600} mb={4}>
+                {t('employees.org.driverDepartments')}
+              </Text>
+              <Text fz="xs" c="dimmed" mb="xs">
+                {t('employees.org.driverDepartmentsHint')}
+              </Text>
+              <MultiSelect
+                data={departmentMultiSelectData}
+                value={driverDepartments}
+                onChange={setDriverDepartments}
+                placeholder={t('employees.org.driverDepartmentsPlaceholder')}
+                nothingFoundMessage={t('employees.org.noDepartments')}
+                searchable
+                clearable
+                size="sm"
+              />
+            </Paper>
+          )}
+        </>
       )}
 
       <Paper withBorder p="md">
-        <Text fz="sm" fw={600} mb="xs">
-          {t('employees.org.permissionOverlays')}
-        </Text>
+        {!delegate && (
+          <Text fz="sm" fw={600} mb="xs">
+            {t('employees.org.permissionOverlays')}
+          </Text>
+        )}
         <DeptPermissionsSection
           departmentOptions={departmentOptions}
           clientPermissions={clientPermissions}
           onDepartmentOptionsChange={setDepartmentOptions}
           languages={languages}
+          lockedDepartment={delegate?.department}
+          lockedDepartmentNote={t('employees.org.ownDepartmentLocked')}
+          lockedModules={delegate ? LOCKED_FOR_DELEGATE : undefined}
+          labels={permissionLabels}
         />
       </Paper>
     </Stack>

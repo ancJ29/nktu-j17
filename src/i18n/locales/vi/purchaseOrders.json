@@ -4,7 +4,8 @@
     "makeReceipt": "Tạo phiếu nhập",
     "markReady": "Đánh dấu đã gửi",
     "markReceived": "Đã nhận hàng",
-    "undoReceived": "Chưa nhận hàng"
+    "undoReceived": "Chưa nhận hàng",
+    "delete": "Xóa đơn"
   },
   "addItem": "Tạo đơn đặt hàng NCC",
   "columns": {
@@ -30,7 +31,9 @@
     "receivedMessage": "Đánh dấu hàng của đơn này đã về? Việc này không tạo phiếu nhập kho và không đổi tồn kho.",
     "receivedTitle": "Đánh dấu đã nhận hàng",
     "unreceiveMessage": "Đưa đơn về lại \"Đã gửi NCC\"? Đơn không bị hủy, chỉ bỏ dấu đã nhận hàng.",
-    "unreceiveTitle": "Bỏ đánh dấu đã nhận hàng"
+    "unreceiveTitle": "Bỏ đánh dấu đã nhận hàng",
+    "deleteTitle": "Xóa đơn",
+    "deleteMessage": "Xóa đơn đặt hàng đã hủy này? Đơn sẽ không còn trong danh sách và các số liệu."
   },
   "detail": {
     "availableActions": "Hành động khả dụng",
@@ -48,6 +51,7 @@
     "activityVerbs": {
       "cancel": "Hủy đơn",
       "create": "Tạo đơn",
+      "delete": "Xóa đơn",
       "payment": "Cập nhật thanh toán của",
       "ready": "Đánh dấu đã gửi NCC",
       "receiptLinked": "Ghi nhận phiếu nhập kho cho",
@@ -147,7 +151,8 @@
     "receivedSuccess": "Đã đánh dấu đã nhận hàng",
     "unreceivedSuccess": "Đã đưa đơn về \"Đã gửi NCC\"",
     "updateError": "Không lưu được thay đổi",
-    "updateSuccess": "Đã cập nhật đơn đặt hàng"
+    "updateSuccess": "Đã cập nhật đơn đặt hàng",
+    "deleteSuccess": "Đã xóa đơn"
   },
   "payment": {
     "amount": "Đã thanh toán",

@@ -30,6 +30,10 @@ export function isPermissionManagementRootUserOnly() {
   return featureFlags?.permissionManagement?.rootUserOnly ?? true;
 }
 
+export function getPermissionDelegates(): readonly string[] {
+  return featureFlags?.permissionManagement?.delegates ?? [];
+}
+
 export function usesServerPermissions() {
   return featureFlags?.permissionManagement?.useServerPermissions ?? false;
 }
@@ -617,7 +621,15 @@ export const perms = {
       canManageInventory: () => resolve().actions?.canManageInventory ?? false,
     };
   })(),
-  customer: createModulePerms('customer'),
+  customer: (() => {
+    let cached: ModulePermissions | undefined;
+    const resolve = () => (cached ??= getModulePermissions('customer'));
+    return {
+      ...createModulePerms('customer'),
+
+      canExport: () => resolve().actions?.canExport ?? false,
+    };
+  })(),
   vendor: createModulePerms('vendor'),
   salesOrder: (() => {
     let cached: ModulePermissions | undefined;

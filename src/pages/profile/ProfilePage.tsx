@@ -1,6 +1,6 @@
 import { appConfig, featureFlags } from '@/config';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { useIsRoot } from '@/hooks/useIsRoot';
+import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
 import { isAutoLoginEmail } from '@/utils/loginEmail';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
 import { sharedUserStorage, SharedStorageKey } from '@/utils/storage';
@@ -31,9 +31,6 @@ import {
   hasDepartmentForEmployees,
   hasEmailForEmployees,
   hasPositionForEmployees,
-  isPermissionManagementEnabled,
-  isPermissionManagementRootUserOnly,
-  perms,
 } from '@/utils/permission';
 import { EmployeeProfileImageModal } from '@/pages/employees/EmployeeProfileImageModal';
 import type { Employee } from '@/types';
@@ -49,16 +46,12 @@ const hasPosition = hasPositionForEmployees();
 const hasEmail = hasEmailForEmployees();
 const hasAvatar = hasAvatarForEmployees();
 const hasLanguageSwitcher = featureFlags.common.languageSwitcher;
-const permMngtEnabled = isPermissionManagementEnabled();
-const permMngtRootUserOnly = isPermissionManagementRootUserOnly();
-const hasViewPermsRight = permMngtEnabled && perms.permissionManagement.canView();
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { resolveDepartment, resolvePosition } = useEmployeeFieldOptions();
   const { user } = useAuthStore();
-  const isRootUser = useIsRoot();
-  const canViewPerms = hasViewPermsRight && (!permMngtRootUserOnly || isRootUser);
+  const canViewPerms = usePermissionManagerRight().canView;
   const [profileImageOpened, { open: openProfileImage, close: closeProfileImage }] =
     useDisclosure(false);
   const [employeeOverride, setEmployeeOverride] = useState<Employee | null>(null);

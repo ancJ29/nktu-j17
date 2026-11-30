@@ -19,10 +19,11 @@ import {
   hasDriverProfileForEmployees,
   deepMergePermissions,
   isActivityLoggingEnabled,
-  isPermissionManagementEnabled,
-  isPermissionManagementRootUserOnly,
+  getPermissionDelegates,
   perms,
 } from '@/utils/permission';
+import { clampDelegateOverlay, mayEditEmployee, mayToggleModule } from '@/utils/permissionDelegate';
+import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
 import { appConfig } from '@/config';
 import { BASE_PERMISSIONS, type PartialPermissions } from '@/types/permissions';
 import type { CMngtAppConfig } from '@credo/kits/types';
@@ -57,12 +58,8 @@ const isMobile = device.isMobile;
 const canEdit = perms.employee.canEdit();
 const canIssueMagicLink = perms.employee.canIssueMagicLink();
 const canViewActivityLog = perms.employee.canViewActivityLog();
-const permMngtEnabled = isPermissionManagementEnabled();
-const permMngtRootUserOnly = isPermissionManagementRootUserOnly();
 const activityLoggingEnabled = isActivityLoggingEnabled();
 const activityTabVisible = activityLoggingEnabled && canViewActivityLog;
-const hasViewPermsRight = permMngtEnabled && perms.permissionManagement.canView();
-const hasModifyPermsRight = hasViewPermsRight && perms.permissionManagement.canModify();
 
 export type EmployeeDetailParts =
   | { ready: false; loading: boolean }
@@ -103,8 +100,12 @@ export function useEmployeeDetail(): EmployeeDetailParts {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isRootUser = useIsRoot();
-  const canViewPerms = hasViewPermsRight && (!permMngtRootUserOnly || isRootUser);
-  const canModifyPerms = hasModifyPermsRight && (!permMngtRootUserOnly || isRootUser);
+  const permRight = usePermissionManagerRight();
+  const permDelegate = permRight.delegate;
+  const canViewPerms = permRight.canView;
+
+  const canModifyPerms =
+    permRight.canModify && mayEditEmployee(permDelegate, id, getPermissionDelegates());
   const { resolveDepartment, resolvePosition } = useEmployeeFieldOptions();
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [loading, setLoading] = useState(true);
@@ -151,6 +152,15 @@ export function useEmployeeDetail(): EmployeeDetailParts {
     return deepMergePermissions(afterClient, deptOpt?.permissions);
   }, [department]);
 
+  const mayToggle = useMemo(() => {
+    if (!permDelegate) return undefined;
+    const clientResolved = deepMergePermissions(
+      BASE_PERMISSIONS,
+      (appConfig as CMngtAppConfig).permissions,
+    );
+    return (moduleKey: string) => mayToggleModule(moduleKey, clientResolved);
+  }, [permDelegate]);
+
   const inlineEditLabels = useMemo(
     () => ({
       edit: t('common.actions.edit'),
@@ -190,7 +200,14 @@ export function useEmployeeDetail(): EmployeeDetailParts {
   );
 
   const handlePermissionsSave = useCallback(
-    async (next: PartialPermissions) => {
+    async (draft: PartialPermissions) => {
+      const next = permDelegate
+        ? clampDelegateOverlay(
+            draft,
+            employee?.extra?.permissions,
+            deepMergePermissions(BASE_PERMISSIONS, (appConfig as CMngtAppConfig).permissions),
+          )
+        : draft;
       const permissions = Object.keys(next).length > 0 ? next : undefined;
       await patchEmployee(
         {
@@ -206,7 +223,7 @@ export function useEmployeeDetail(): EmployeeDetailParts {
         },
       );
     },
-    [employee, patchEmployee],
+    [employee, patchEmployee, permDelegate],
   );
 
   const handleEndSessions = useCallback(async () => {
@@ -319,6 +336,7 @@ export function useEmployeeDetail(): EmployeeDetailParts {
       permissions={employee.extra?.permissions ?? {}}
       resolvedBase={resolvedDeptPerms}
       onSave={canModifyPerms ? handlePermissionsSave : undefined}
+      mayToggle={mayToggle}
     />
   ) : null;
 

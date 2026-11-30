@@ -3,6 +3,7 @@ import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmModal } from '@/components/ConfirmModal';
+import { SortHeader } from '@/components/SortHeader';
 import { GroupedNumberInput } from '@/components/GroupedNumberInput';
 import type { BookEntry } from '@/types';
 import { formatDateTime } from '@/utils/dateFormat';
@@ -10,6 +11,7 @@ import { formatNumber } from '@/utils/number';
 import {
   bookTotals,
   bookTotalsBy,
+  sortBookRows,
   validateBookDraft,
   type BookDraft,
   type BookField,
@@ -178,6 +180,12 @@ export function BookTable({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<BookEntry | null>(null);
+
+  const [sort, setSort] = useState('recordDate_asc');
+  const ordered = useMemo(
+    () => (sort === 'recordDate_desc' ? sortBookRows(rows, 'desc') : rows),
+    [rows, sort],
+  );
   const rowRef = useRef<HTMLTableRowElement | null>(null);
   const openRef = useRef(open);
   useEffect(() => {
@@ -428,7 +436,12 @@ export function BookTable({
           <Table.Thead bg="var(--mantine-color-gray-0)">
             <Table.Tr>
               <Table.Th c="gray.7" fw={500}>
-                {tr(`${prefix}.columns.date`)}
+                <SortHeader
+                  label={tr(`${prefix}.columns.date`)}
+                  field="recordDate"
+                  current={sort}
+                  onChange={setSort}
+                />
               </Table.Th>
               {pickColumn && (
                 <Table.Th c="gray.7" fw={500}>
@@ -460,7 +473,7 @@ export function BookTable({
                 </Table.Td>
               </Table.Tr>
             )}
-            {rows.map((row) =>
+            {ordered.map((row) =>
               open?.id === row.id ? (
                 <Fragment key={row.id}>{editRow}</Fragment>
               ) : (
