@@ -183,7 +183,7 @@
     "ready": "Đã gửi NCC",
     "received": "Đã nhận hàng"
   },
-  "title": "Đặt hàng NCC",
+  "title": "Mua hàng",
   "validation": {
     "itemCodeUnitDuplicate": "Sản phẩm này đã có ở dòng khác cùng đơn vị tính",
     "itemsRequired": "Thêm ít nhất một dòng hàng",
