@@ -3,9 +3,6 @@ import { type DateRangeValue } from '@/types/date-range';
 import {
   type SerializedDateRange,
   EMPTY_DATE_RANGE,
-  defaultLastNDaysRange,
-  ensureValidDateRange,
-  isDefaultLastNDaysRange,
   isInDateRange,
   restoreDateRange,
   serializeDateRange,
@@ -58,7 +55,6 @@ type TransportOrderUrlState = {
   cz?: string;
   hc?: boolean;
   sr?: string;
-  cd?: SerializedDateRange;
   ed?: SerializedDateRange;
   pg?: number;
 };
@@ -78,17 +74,12 @@ function compactState(state: TransportOrderUrlState): TransportOrderUrlState {
   if (state.cz) r.cz = state.cz;
   if (state.hc) r.hc = true;
   if (state.sr && state.sr !== DEFAULT_SORT) r.sr = state.sr;
-  if (state.cd?.preset) r.cd = state.cd;
   if (state.ed?.preset) r.ed = state.ed;
   if (state.pg && state.pg > DEFAULT_PAGE) r.pg = state.pg;
   return r;
 }
 
-export function useTransportOrderListFilters(
-  storeOrders: TransportOrder[],
-
-  defaultDateRangeDays: number,
-) {
+export function useTransportOrderListFilters(storeOrders: TransportOrder[]) {
   const { state, updateState, clearFilters } = useUrlBlobFilters<TransportOrderUrlState>({
     cacheKey: 'cmngt:transport-order-filters',
     compactState,
@@ -109,10 +100,6 @@ export function useTransportOrderListFilters(
   const hideCancelled = state.hc ?? false;
   const sortField = state.sr ?? DEFAULT_SORT;
   const page = state.pg ?? DEFAULT_PAGE;
-  const createdDateRange = useMemo(
-    () => restoreDateRange(state.cd, defaultLastNDaysRange(defaultDateRangeDays)),
-    [state.cd, defaultDateRangeDays],
-  );
   const entryDateRange = useMemo(() => restoreDateRange(state.ed, EMPTY_DATE_RANGE), [state.ed]);
 
   const setSearch = useCallback(
@@ -162,11 +149,6 @@ export function useTransportOrderListFilters(
     [updateState],
   );
 
-  const setCreatedDateRange = useCallback(
-    (next: DateRangeValue) =>
-      updateState({ cd: serializeDateRange(ensureValidDateRange(next)), pg: undefined }),
-    [updateState],
-  );
   const setEntryDateRange = useCallback(
     (next: DateRangeValue) => updateState({ ed: serializeDateRange(next), pg: undefined }),
     [updateState],
@@ -185,7 +167,6 @@ export function useTransportOrderListFilters(
       if (driverFilter && !usesDriver(o, driverFilter)) return false;
       if (shipmentFilter !== 'all' && o.shipmentType !== shipmentFilter) return false;
       if (truckingSizeFilter && readTruckingSize(o) !== truckingSizeFilter) return false;
-      if (!isInDateRange(o.createdAt, createdDateRange)) return false;
       if (entryDateRange.preset && o.entryDate && !isInDateRange(o.entryDate, entryDateRange))
         return false;
       return true;
@@ -211,7 +192,6 @@ export function useTransportOrderListFilters(
     driverFilter,
     shipmentFilter,
     truckingSizeFilter,
-    createdDateRange,
     entryDateRange,
     sortField,
   ]);
@@ -230,8 +210,7 @@ export function useTransportOrderListFilters(
     shipmentFilter !== 'all' ||
     truckingSizeFilter ||
     hideCancelled ||
-    entryDateRange.preset ||
-    !isDefaultLastNDaysRange(createdDateRange, defaultDateRangeDays)
+    entryDateRange.preset
   );
 
   return {
@@ -257,8 +236,6 @@ export function useTransportOrderListFilters(
     setHideCancelled,
     sortField,
     setSortField,
-    createdDateRange,
-    setCreatedDateRange,
     entryDateRange,
     setEntryDateRange,
     page,

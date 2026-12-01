@@ -23,6 +23,8 @@ export type PartitionedRecordRow = { id: string; version: string } & Record<stri
 
 type Range = { from: string; to: string };
 
+const MAX_KEYS_PER_SYNC = 92;
+
 export type PartitionedRecordsStoreConfig = {
   entity: string;
 
@@ -73,6 +75,24 @@ export function createPartitionedRecordsStore<T extends PartitionedRecordRow>(
   let lastCombinedHash: string | null = null;
 
   async function syncPartitions(keys: string[]): Promise<{
+    merged: T[];
+    hashes: Record<string, string>;
+    emptyKeys: string[];
+  }> {
+    if (keys.length <= MAX_KEYS_PER_SYNC) return syncChunk(keys);
+    const merged: T[] = [];
+    const hashes: Record<string, string> = {};
+    const emptyKeys: string[] = [];
+    for (let i = 0; i < keys.length; i += MAX_KEYS_PER_SYNC) {
+      const part = await syncChunk(keys.slice(i, i + MAX_KEYS_PER_SYNC));
+      merged.push(...part.merged);
+      Object.assign(hashes, part.hashes);
+      emptyKeys.push(...part.emptyKeys);
+    }
+    return { merged, hashes, emptyKeys };
+  }
+
+  async function syncChunk(keys: string[]): Promise<{
     merged: T[];
     hashes: Record<string, string>;
     emptyKeys: string[];

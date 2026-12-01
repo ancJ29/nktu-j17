@@ -66,7 +66,8 @@ export function ProductStockLogTab({ product }: { readonly product: Product }) {
   }, [kind, product.id]);
   const { save, remove } = useBookWrites({
     kind,
-    currentKey: () => product.id,
+    holds: (key) => key === product.id,
+    shows: () => true,
     setRows,
     reload,
   });

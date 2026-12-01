@@ -762,7 +762,15 @@ export const perms = {
       canViewSelf: () => resolve().query?.canViewSelf ?? false,
     };
   })(),
-  cashBook: createModulePerms('cashBook'),
+  cashBook: (() => {
+    let cached: ModulePermissions | undefined;
+    const resolve = () => (cached ??= getModulePermissions('cashBook'));
+    return {
+      ...createModulePerms('cashBook'),
+
+      canExport: () => resolve().actions?.canExport ?? false,
+    };
+  })(),
   productStockLog: createModulePerms('productStockLog'),
   lookupV2: createModulePerms('lookupV2'),
 

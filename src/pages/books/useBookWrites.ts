@@ -10,13 +10,15 @@ import { buildBookDelete, buildBookWrite, type ValidBookDraft } from './bookMode
 type Args = {
   readonly kind: BookKind;
 
-  readonly currentKey: () => string;
+  readonly holds: (key: string) => boolean;
+
+  readonly shows: (recordDate: string) => boolean;
   readonly setRows: Dispatch<SetStateAction<BookEntry[]>>;
 
   readonly reload: () => Promise<void>;
 };
 
-export function useBookWrites({ kind, currentKey, setRows, reload }: Args) {
+export function useBookWrites({ kind, holds, shows, setRows, reload }: Args) {
   const { t } = useTranslation();
   const tr = useCallback(
     (key: string, options?: Record<string, unknown>) =>
@@ -38,12 +40,14 @@ export function useBookWrites({ kind, currentKey, setRows, reload }: Args) {
     [reload, tr],
   );
 
-  const moved = useCallback(
-    (key: string) =>
+  const leftView = useCallback(
+    (recordDate: string) => {
+      if (shows(recordDate)) return;
       notifications.show({
-        message: tr('books.table.movedMonth', { month: kind.partitionLabel?.(key) ?? key }),
-      }),
-    [kind, tr],
+        message: tr('books.table.movedOut', { date: recordDate.split('-').reverse().join('/') }),
+      });
+    },
+    [shows, tr],
   );
 
   const save = useCallback(
@@ -57,8 +61,8 @@ export function useBookWrites({ kind, currentKey, setRows, reload }: Args) {
       try {
         if (!existing) {
           const created = await kind.bundle.createSafely({ item: write, partitionKey: key });
-          if (key === currentKey()) setRows((prev) => [...prev, created]);
-          else moved(key);
+          if (holds(key)) setRows((prev) => [...prev, created]);
+          leftView(valid.recordDate);
           return;
         }
         const from = kind.partitionKeyOf(existing.recordDate);
@@ -71,8 +75,9 @@ export function useBookWrites({ kind, currentKey, setRows, reload }: Args) {
         });
         if (key === from) {
           setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+          leftView(valid.recordDate);
         } else {
-          moved(key);
+          leftView(valid.recordDate);
           setRows((prev) => prev.filter((r) => r.id !== updated.id));
           await reload();
         }
@@ -81,7 +86,7 @@ export function useBookWrites({ kind, currentKey, setRows, reload }: Args) {
         throw err;
       }
     },
-    [kind, currentKey, setRows, moved, reload, conflict],
+    [kind, holds, setRows, leftView, reload, conflict],
   );
 
   const remove = useCallback(

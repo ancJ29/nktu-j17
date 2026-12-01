@@ -8,12 +8,12 @@
       "note": "Ghi chú",
       "out": "Chi"
     },
-    "empty": "Chưa có dòng nào trong tháng này.",
+    "empty": "Chưa có dòng nào trong khoảng ngày này.",
     "homeCard": {
       "open": "Mở sổ",
       "title": "Chi phí tháng này"
     },
-    "monthLabel": "Tháng",
+    "rangeLabel": "Khoảng ngày",
     "title": "Chi phí"
   },
   "stockLog": {
@@ -40,8 +40,11 @@
     "cancel": "Hủy",
     "confirmDelete": "Xóa dòng này? Dòng bị xóa không hiện trong sổ và không tính vào tổng.",
     "confirmDeleteTitle": "Xóa dòng",
+    "copy": "Sao chép",
     "delete": "Xóa",
     "deleted": "Đã xóa dòng.",
+    "edit": "Sửa",
+    "exportFailed": "Không xuất được sổ ra Excel.",
     "hint": "Bấm vào dòng để sửa; rời khỏi dòng là lưu.",
     "issue": {
       "bothValues": "Chỉ nhập một trong hai cột Thu / Chi.",
@@ -54,10 +57,8 @@
       "valueNeeded": "Nhập số ở cột Thu hoặc Chi."
     },
     "loadFailed": "Không tải được dữ liệu.",
-    "monthTotal": "Trong tháng",
-    "movedMonth": "Dòng đã chuyển sang tháng {{month}}.",
-    "next": "Tháng sau",
-    "previous": "Tháng trước",
+    "movedOut": "Dòng ngày {{date}} nằm ngoài khoảng ngày đang xem.",
+    "rangeTotal": "Trong khoảng ngày",
     "saveFailed": "Không lưu được dòng. Thử lại.",
     "total": "Tổng",
     "whoWhen": "Tạo bởi {{who}} lúc {{when}}",

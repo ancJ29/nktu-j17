@@ -7,6 +7,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import {
+  TRANSPORT_ORDER_RANGE_DAYS,
   setTransportOrderQueryRange,
   useTransportOrderStore,
 } from '@/stores/useTransportOrderStore';
@@ -33,7 +34,6 @@ import {
 import { allOptionFilter, multiOptionFilter } from '@/components/mobileFilterDefs';
 import { MobileFilterMoreDrawer } from '@/components/MobileFilterMoreDrawer';
 import { FilterPill } from '@/components/FilterPill';
-import { TransactionalFilterPillsRow } from '@/components/TransactionalFilterPillsRow';
 import { device, logger } from '@credo/base-ui/utils';
 import { perms, resolveCustomerReportType } from '@/utils/permission';
 import { useListScrollRestoration } from '@/hooks';
@@ -49,6 +49,7 @@ import { TransportOrderDataTable } from './TransportOrderDataTable';
 import { formatMoney, orderTotals, orderTripLaborTotal } from './transportOrderPricing';
 import { transportOrderStatuses } from './transportOrderStatuses';
 import { useTransportOrderListFilters } from './useTransportOrderListFilters';
+import { transportOrderFetchWindow } from './fetchWindow';
 import { useTruckingSizeLabel, useTruckingSizeOptions } from './useTruckingSize';
 import { useFeeNameLabel, useFeeNameOptions } from './feeName';
 import { useShipmentTypeLabel, useShipmentTypeOptions } from './shipmentType';
@@ -64,8 +65,6 @@ const canCreate = perms.transportOrder.canCreate();
 const canExport = perms.transportOrder.canExport();
 
 const canViewPrice = perms.transportOrder.canViewPrice();
-
-const RANGE_DAYS = 14;
 
 const ALL_TRUCK_TYPES_TAB = '__all__';
 
@@ -86,7 +85,7 @@ export function TransportOrderListPage() {
       })),
     );
 
-  const filters = useTransportOrderListFilters(items, RANGE_DAYS);
+  const filters = useTransportOrderListFilters(items);
 
   const customers = useCustomerStore((s) => s.items);
   const customersInit = useCustomerStore((s) => s.initialized);
@@ -98,9 +97,6 @@ export function TransportOrderListPage() {
   const trucksInit = useTruckAssetStore((s) => s.initialized);
   const loadTrucks = useTruckAssetStore((s) => s.loadAll);
 
-  useEffect(() => {
-    if (!initialized && !error) loadAll();
-  }, [initialized, error, loadAll]);
   useEffect(() => {
     if (!customersInit) loadCustomers();
     if (!employeesInit) loadEmployees();
@@ -117,11 +113,24 @@ export function TransportOrderListPage() {
     }
   }, [error, t]);
 
+  const entryFromTime = filters.entryDateRange.from?.getTime() ?? null;
+  const fetchWindow = useMemo(
+    () =>
+      transportOrderFetchWindow(
+        entryFromTime === null ? null : new Date(entryFromTime),
+        TRANSPORT_ORDER_RANGE_DAYS,
+      ),
+    [entryFromTime],
+  );
   useTransactionalRangeRefetch({
-    range: filters.createdDateRange,
+    range: fetchWindow,
     setStoreRange: setTransportOrderQueryRange,
     forceRefresh,
   });
+
+  useEffect(() => {
+    if (!initialized && !error) loadAll();
+  }, [initialized, error, loadAll]);
 
   const {
     search,
@@ -494,13 +503,6 @@ export function TransportOrderListPage() {
   const moreFilters: MoreFilterDef[] = [
     {
       type: 'dateRange',
-      key: 'createdDate',
-      title: t('transportOrders.filters.createdDate'),
-      value: filters.createdDateRange,
-      onChange: filters.setCreatedDateRange,
-    },
-    {
-      type: 'dateRange',
       key: 'entryDate',
       title: t('transportOrders.columns.date'),
       value: filters.entryDateRange,
@@ -737,15 +739,7 @@ export function TransportOrderListPage() {
           />
         )}
 
-        {/* The created-range pill is always visible — it's the fetch window, so
-            collapsing it would hide WHY a row isn't on screen. */}
-        <TransactionalFilterPillsRow
-          defaultRange={{
-            label: t('transportOrders.filters.createdDate'),
-            range: filters.createdDateRange,
-            presetLabels,
-          }}
-        >
+        <Group gap="xs">
           {showStatusPills &&
             filters.statusFilter.map((s) => (
               <FilterPill
@@ -806,7 +800,7 @@ export function TransportOrderListPage() {
               {formatDateRangeLabel(filters.entryDateRange, presetLabels)}
             </FilterPill>
           )}
-        </TransactionalFilterPillsRow>
+        </Group>
       </StickyListChrome>
 
       {isMobile ? (

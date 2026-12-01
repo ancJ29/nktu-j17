@@ -123,7 +123,6 @@
     "vatable": "VAT"
   },
   "filters": {
-    "createdDate": "Created date",
     "hideCancelled": "Hide cancelled",
     "truckType": "Vehicle type"
   },

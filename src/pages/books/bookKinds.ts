@@ -3,7 +3,7 @@ import { productStockLogBundle } from '@/stores/useBookStores';
 import type { BookEntry, BookEntryExtra, Product } from '@/types';
 import { perms } from '@/utils/permission';
 import { vendorCodesOf } from '@/utils/productVendorCodes';
-import { formatMonthKey, monthKeyOf, type BookPick, type BookValueKind } from './bookModel';
+import { monthKeyOf, type BookPick, type BookValueKind } from './bookModel';
 
 export type BookPickColumn = {
   headerKey: string;
@@ -22,8 +22,6 @@ export type BookKind = {
   bundle: typeof cashBookBundle;
 
   partitionKeyOf: (recordDate: string) => string;
-
-  partitionLabel?: (key: string) => string;
   canCreate: () => boolean;
   canEdit: () => boolean;
   canDelete: () => boolean;
@@ -39,7 +37,6 @@ export const CASH_BOOK_KIND: BookKind = {
   valueKind: 'money',
   bundle: cashBookBundle,
   partitionKeyOf: monthKeyOf,
-  partitionLabel: formatMonthKey,
   canCreate: () => perms.cashBook.canCreate(),
   canEdit: () => perms.cashBook.canEdit(),
   canDelete: () => perms.cashBook.canDelete(),

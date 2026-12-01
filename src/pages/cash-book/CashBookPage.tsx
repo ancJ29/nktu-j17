@@ -1,16 +1,27 @@
-import { ActionIcon, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core';
-import { MonthPickerInput } from '@mantine/dates';
-import { IconCash, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { Button, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import { IconCash, IconDownload } from '@tabler/icons-react';
 import { device } from '@credo/base-ui/utils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DatePickerField } from '@/components/DatePickerField';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import type { BookEntry } from '@/types';
+import { logActivity } from '@/utils/activityLogger';
+import { exportCashBookToExcel } from './cashBookExcel';
 import { todayInVnDateString } from '@/utils/dateTimeField';
+import { perms } from '@/utils/permission';
 import { BookTable } from '@/pages/books/BookTable';
 import { useBookWrites } from '@/pages/books/useBookWrites';
 import { CASH_BOOK_KIND } from '@/pages/books/bookKinds';
-import { isVisibleBookRow, monthKeyOf, sortBookRows } from '@/pages/books/bookModel';
+import { isVisibleBookRow, sortBookRows } from '@/pages/books/bookModel';
+import {
+  cashBookPresetRange,
+  inRange,
+  monthKeysOfRange,
+  type CashBookPreset,
+  type CashBookRange,
+} from './cashBookRange';
 
 const kind = CASH_BOOK_KIND;
 const isMobile = device.isMobile;
@@ -18,11 +29,15 @@ const canCreate = kind.canCreate();
 const canEdit = kind.canEdit();
 const canDelete = kind.canDelete();
 
-const shiftMonth = (month: string, by: number): string => {
-  const [y, m] = month.split('-').map(Number) as [number, number];
-  const d = new Date(Date.UTC(y, m - 1 + by, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
-};
+const canExport = perms.cashBook.canExport();
+
+const PRESETS: readonly CashBookPreset[] = ['thisWeek', 'thisMonth', 'lastMonth'];
+const rangeId = (r: CashBookRange) => `${r.from}|${r.to}`;
+
+const readMonths = (r: CashBookRange) =>
+  Promise.all(monthKeysOfRange(r).map((key) => kind.bundle.loadPartition(key))).then((parts) =>
+    parts.flat(),
+  );
 
 export function CashBookPage() {
   const { t } = useTranslation();
@@ -32,31 +47,33 @@ export function CashBookPage() {
     [t],
   );
   const today = todayInVnDateString();
-  const [month, setMonth] = useState(monthKeyOf(today));
+  const [range, setRange] = useState<CashBookRange>(() => cashBookPresetRange('thisMonth', today));
+
+  const [pendingStart, setPendingStart] = useState<string | null>(null);
   const [rows, setRows] = useState<BookEntry[]>([]);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const monthRef = useRef(month);
+  const rangeRef = useRef(range);
   useEffect(() => {
-    monthRef.current = month;
-  }, [month]);
+    rangeRef.current = range;
+  }, [range]);
   const employees = useEmployeeStore((s) => s.items);
 
-  const load = useCallback(async (key: string) => {
+  const reload = useCallback(async () => {
+    const r = rangeRef.current;
     try {
-      const data = await kind.bundle.loadPartition(key);
-      if (monthRef.current !== key) return;
+      const data = await readMonths(r);
+      if (rangeId(rangeRef.current) !== rangeId(r)) return;
       setRows(data);
       setFailed(false);
     } catch {
-      if (monthRef.current === key) setFailed(true);
+      if (rangeId(rangeRef.current) === rangeId(r)) setFailed(true);
     }
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    kind.bundle
-      .loadPartition(month)
+    readMonths(range)
       .then((data) => {
         if (cancelled) return;
         setRows(data);
@@ -69,13 +86,27 @@ export function CashBookPage() {
     return () => {
       cancelled = true;
     };
-  }, [month]);
+  }, [range]);
 
-  const goMonth = useCallback((next: string) => {
+  const goRange = useCallback((next: CashBookRange) => {
+    if (rangeId(next) === rangeId(rangeRef.current)) return;
+
     setRows([]);
     setLoaded(false);
-    setMonth(next);
+    setRange(next);
   }, []);
+
+  const presets = useMemo(
+    () =>
+      PRESETS.map((p) => {
+        const r = cashBookPresetRange(p, today);
+        return {
+          value: [r.from, r.to] as [string, string],
+          label: tr(`common.datePreset.${p}`),
+        };
+      }),
+    [today, tr],
+  );
 
   const actorName = useCallback(
     (actor: string) => {
@@ -85,16 +116,42 @@ export function CashBookPage() {
     [employees],
   );
 
-  const reload = useCallback(() => load(monthRef.current), [load]);
   const { save, remove } = useBookWrites({
     kind,
-    currentKey: () => monthRef.current,
+    holds: (key) => monthKeysOfRange(rangeRef.current).includes(key),
+    shows: (recordDate) => inRange(recordDate, rangeRef.current),
     setRows,
     reload,
   });
 
-  const visible = sortBookRows(rows.filter(isVisibleBookRow));
-  const defaultDate = month === monthKeyOf(today) ? today : `${month}-01`;
+  const visible = sortBookRows(
+    rows.filter((r) => isVisibleBookRow(r) && inRange(r.recordDate, range)),
+  );
+  const defaultDate = inRange(today, range) ? today : range.from;
+
+  const exportRows = useCallback(
+    (ordered: readonly BookEntry[]) => {
+      try {
+        const count = exportCashBookToExcel(ordered, {
+          range,
+          labels: {
+            sheet: tr(`books.${kind.i18nPrefix}.title`),
+            date: tr(`books.${kind.i18nPrefix}.columns.date`),
+            description: tr(`books.${kind.i18nPrefix}.columns.description`),
+            in: tr(`books.${kind.i18nPrefix}.columns.in`),
+            out: tr(`books.${kind.i18nPrefix}.columns.out`),
+            note: tr(`books.${kind.i18nPrefix}.columns.note`),
+            total: tr('books.table.total'),
+            balance: tr(`books.${kind.i18nPrefix}.balance`),
+          },
+        });
+        logActivity('cashBook.export', undefined, { count, from: range.from, to: range.to });
+      } catch {
+        notifications.show({ color: 'red', message: tr('books.table.exportFailed') });
+      }
+    },
+    [range, tr],
+  );
 
   return (
     <Stack gap={isMobile ? 'md' : 'lg'} p="md">
@@ -105,30 +162,26 @@ export function CashBookPage() {
         <Title order={2}>{tr(`books.${kind.i18nPrefix}.title`)}</Title>
       </Group>
       <Group gap="xs" align="flex-end" wrap="nowrap">
-        <MonthPickerInput
-          label={tr(`books.${kind.i18nPrefix}.monthLabel`)}
-          valueFormat="MM/YYYY"
-          value={`${month}-01`}
-          onChange={(v) => v && goMonth(v.slice(0, 7))}
+        <DatePickerField
+          type="range"
+          label={tr(`books.${kind.i18nPrefix}.rangeLabel`)}
+          valueFormat="DD/MM/YYYY"
+          value={pendingStart ? [pendingStart, null] : [range.from, range.to]}
+          presets={presets}
           clearable={false}
-          w={160}
+          allowSingleDateInRange
+          dropdownType={isMobile ? 'modal' : 'popover'}
+          w={isMobile ? '100%' : 250}
+          onDropdownClose={() => setPendingStart(null)}
+          onChange={([from, to]) => {
+            if (from && to) {
+              setPendingStart(null);
+              goRange({ from, to });
+            } else {
+              setPendingStart(from);
+            }
+          }}
         />
-        <ActionIcon
-          variant="default"
-          size={36}
-          aria-label={tr('books.table.previous')}
-          onClick={() => goMonth(shiftMonth(month, -1))}
-        >
-          <IconChevronLeft size={16} />
-        </ActionIcon>
-        <ActionIcon
-          variant="default"
-          size={36}
-          aria-label={tr('books.table.next')}
-          onClick={() => goMonth(shiftMonth(month, 1))}
-        >
-          <IconChevronRight size={16} />
-        </ActionIcon>
       </Group>
       {failed ? (
         <Text c="red">{tr('books.table.loadFailed')}</Text>
@@ -144,6 +197,21 @@ export function CashBookPage() {
           onDelete={remove}
           actorName={actorName}
           loaded={loaded}
+          toolbar={
+            canExport
+              ? (ordered) => (
+                  <Button
+                    size="xs"
+                    variant="default"
+                    leftSection={<IconDownload size={14} />}
+                    disabled={ordered.length === 0}
+                    onClick={() => exportRows(ordered)}
+                  >
+                    {tr('common.actions.exportExcel')}
+                  </Button>
+                )
+              : undefined
+          }
         />
       )}
     </Stack>

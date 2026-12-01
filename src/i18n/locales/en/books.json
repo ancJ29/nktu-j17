@@ -8,12 +8,12 @@
       "note": "Note",
       "out": "Out"
     },
-    "empty": "No entries this month.",
+    "empty": "No rows in these dates yet.",
     "homeCard": {
       "open": "Open the book",
       "title": "Cash book this month"
     },
-    "monthLabel": "Month",
+    "rangeLabel": "Dates",
     "title": "Cash book"
   },
   "stockLog": {
@@ -40,8 +40,11 @@
     "cancel": "Cancel",
     "confirmDelete": "Delete this row? A deleted row leaves the book and the totals.",
     "confirmDeleteTitle": "Delete row",
+    "copy": "Copy",
     "delete": "Delete",
     "deleted": "Row deleted.",
+    "edit": "Edit",
+    "exportFailed": "Could not export the book to Excel.",
     "hint": "Click a row to edit it; leaving the row saves it.",
     "issue": {
       "bothValues": "Fill only one of In / Out.",
@@ -54,10 +57,8 @@
       "valueNeeded": "Fill a number in In or Out."
     },
     "loadFailed": "Could not load the data.",
-    "monthTotal": "This month",
-    "movedMonth": "The row moved to {{month}}.",
-    "next": "Next month",
-    "previous": "Previous month",
+    "movedOut": "The row dated {{date}} is outside the dates shown.",
+    "rangeTotal": "In these dates",
     "saveFailed": "Could not save the row. Try again.",
     "total": "Total",
     "whoWhen": "Created by {{who}} on {{when}}",

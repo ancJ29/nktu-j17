@@ -174,8 +174,6 @@ export function buildBookDelete(
   };
 }
 
-export const formatMonthKey = (key: string): string => key.split('-').reverse().join('/');
-
 export type BookTotalsGroup = BookTotals & { key: string };
 
 export function bookTotalsBy(

@@ -1,6 +1,15 @@
 import { ActionIcon, Box, Button, Card, Group, Table, Text } from '@mantine/core';
-import { IconPlus, IconTrash } from '@tabler/icons-react';
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { IconCopy, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
+import {
+  Fragment,
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { SortHeader } from '@/components/SortHeader';
@@ -37,6 +46,8 @@ type Props = {
   readonly actorName: (actor: string) => string;
 
   readonly loaded: boolean;
+
+  readonly toolbar?: (ordered: readonly BookEntry[]) => ReactNode;
 };
 
 type Col = 'recordDate' | 'pick' | 'description' | 'inValue' | 'outValue' | 'note';
@@ -88,29 +99,37 @@ const sameDraft = (a: BookDraft, b: BookDraft) =>
 
 const dayLabel = (d: string) => d.split('-').reverse().join('/');
 
+type RowActions = {
+  readonly copy: boolean;
+  readonly edit: boolean;
+  readonly remove: boolean;
+};
+
 type PlainRowProps = {
   readonly row: BookEntry;
   readonly editable: boolean;
-  readonly canDelete: boolean;
+  readonly actions: RowActions;
   readonly title: string;
 
   readonly pickLabel?: string;
 
   readonly unitSuffix: string;
-  readonly deleteLabel: string;
+  readonly labels: { copy: string; edit: string; delete: string };
   readonly onOpen: (row: BookEntry, col: Col) => void;
+  readonly onCopy: (row: BookEntry) => void;
   readonly onAskDelete: (row: BookEntry) => void;
 };
 
 const PlainRow = memo(function PlainRow({
   row,
   editable,
-  canDelete,
+  actions,
   title,
   pickLabel,
   unitSuffix,
-  deleteLabel,
+  labels,
   onOpen,
+  onCopy,
   onAskDelete,
 }: PlainRowProps) {
   const open = (col: Col) => () => editable && onOpen(row, col);
@@ -138,17 +157,46 @@ const PlainRow = memo(function PlainRow({
       <Table.Td style={style} onClick={open('note')}>
         {row.extra.note ?? ''}
       </Table.Td>
-      {canDelete && (
+      {(actions.copy || actions.edit || actions.remove) && (
         <Table.Td style={{ ...cellStyle, width: 1, whiteSpace: 'nowrap' }}>
-          <ActionIcon
-            variant="subtle"
-            color="red"
-            size="sm"
-            aria-label={deleteLabel}
-            onClick={() => onAskDelete(row)}
-          >
-            <IconTrash size={14} />
-          </ActionIcon>
+          <Group gap={2} wrap="nowrap">
+            {actions.copy && (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="sm"
+                aria-label={labels.copy}
+                title={labels.copy}
+                onClick={() => onCopy(row)}
+              >
+                <IconCopy size={14} />
+              </ActionIcon>
+            )}
+            {actions.edit && (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="sm"
+                aria-label={labels.edit}
+                title={labels.edit}
+                onClick={() => onOpen(row, 'description')}
+              >
+                <IconPencil size={14} />
+              </ActionIcon>
+            )}
+            {actions.remove && (
+              <ActionIcon
+                variant="subtle"
+                color="red"
+                size="sm"
+                aria-label={labels.delete}
+                title={labels.delete}
+                onClick={() => onAskDelete(row)}
+              >
+                <IconTrash size={14} />
+              </ActionIcon>
+            )}
+          </Group>
         </Table.Td>
       )}
     </Table.Tr>
@@ -166,6 +214,7 @@ export function BookTable({
   onDelete,
   actorName,
   loaded,
+  toolbar,
 }: Props) {
   const unitLabel = kind.unit;
   const pickColumn = kind.pickColumn;
@@ -176,6 +225,19 @@ export function BookTable({
     [t],
   );
   const prefix = `books.${kind.i18nPrefix}`;
+  const actions = useMemo<RowActions>(
+    () => ({ copy: canCreate, edit: canEdit, remove: canDelete }),
+    [canCreate, canEdit, canDelete],
+  );
+  const hasActions = canCreate || canEdit || canDelete;
+  const actionLabels = useMemo(
+    () => ({
+      copy: tr('books.table.copy'),
+      edit: tr('books.table.edit'),
+      delete: tr('books.table.delete'),
+    }),
+    [tr],
+  );
   const [open, setOpen] = useState<Open | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -228,6 +290,19 @@ export function BookTable({
     setSaveError(null);
     setOpen({ id: NEW, draft: emptyDraft(defaultDate), focus: col });
   };
+
+  const copyRow = useCallback(
+    (row: BookEntry) => {
+      if (!canCreate || saving || openRef.current?.id === NEW) return;
+      setSaveError(null);
+      setOpen({
+        id: NEW,
+        draft: { ...draftOf(row, pickColumn?.pickOf(row)?.key), recordDate: defaultDate },
+        focus: 'description',
+      });
+    },
+    [canCreate, saving, pickColumn, defaultDate],
+  );
 
   const existingOf = (id: string) => rows.find((r) => r.id === id);
 
@@ -386,11 +461,11 @@ export function BookTable({
           style={inputStyle}
         />
       </Table.Td>
-      {canDelete && <Table.Td />}
+      {hasActions && <Table.Td />}
     </Table.Tr>
   );
 
-  const colCount = 5 + (pickColumn ? 1 : 0) + (canDelete ? 1 : 0);
+  const colCount = 5 + (pickColumn ? 1 : 0) + (hasActions ? 1 : 0);
   const unit = unitLabel ? ` (${unitLabel})` : '';
 
   const amount = (n: number) => `${formatNumber(n)} đ`;
@@ -402,13 +477,13 @@ export function BookTable({
 
   return (
     <>
-      {/* The month's figure that matters, in the book's colour, with the one
+      {/* The range's figure that matters, in the book's colour, with the one
           primary action beside it (the odometer's "Ghi thanh toán" place). */}
       <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
         <Box>
           {kind.valueKind === 'money' && (
             <Text>
-              {tr('books.table.monthTotal')}: {tr(`${prefix}.balance`)}{' '}
+              {tr('books.table.rangeTotal')}: {tr(`${prefix}.balance`)}{' '}
               <Text span fw={700} c={bookBalanceColor(totals.balance)} style={TABULAR}>
                 {amount(totals.balance)}
               </Text>
@@ -420,15 +495,18 @@ export function BookTable({
             </Text>
           )}
         </Box>
-        {canCreate && (
-          <Button
-            size="xs"
-            leftSection={<IconPlus size={14} />}
-            onClick={() => openNew('description')}
-          >
-            {tr('books.table.addRow')}
-          </Button>
-        )}
+        <Group gap="xs">
+          {toolbar?.(ordered)}
+          {canCreate && (
+            <Button
+              size="xs"
+              leftSection={<IconPlus size={14} />}
+              onClick={() => openNew('description')}
+            >
+              {tr('books.table.addRow')}
+            </Button>
+          )}
+        </Group>
       </Group>
 
       <Card withBorder radius="md" padding={0} data-loaded={loaded ? 'true' : undefined}>
@@ -460,7 +538,7 @@ export function BookTable({
               <Table.Th c="gray.7" fw={500}>
                 {tr(`${prefix}.columns.note`)}
               </Table.Th>
-              {canDelete && <Table.Th w={40} />}
+              {hasActions && <Table.Th w={40} />}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -481,14 +559,15 @@ export function BookTable({
                   key={row.id}
                   row={row}
                   editable={canEdit}
-                  canDelete={canDelete}
+                  actions={actions}
                   title={whoWhen(row)}
                   pickLabel={pickColumn ? (pickColumn.pickOf(row)?.label ?? '') : undefined}
                   unitSuffix={
                     row.extra.unit && row.extra.unit !== unitLabel ? ` ${row.extra.unit}` : ''
                   }
-                  deleteLabel={tr('books.table.delete')}
+                  labels={actionLabels}
                   onOpen={openRow}
+                  onCopy={copyRow}
                   onAskDelete={askDelete}
                 />
               ),
@@ -505,7 +584,7 @@ export function BookTable({
                 <Table.Th style={{ ...headStyle, ...TABULAR }}>{formatNumber(g.inTotal)}</Table.Th>
                 <Table.Th style={{ ...headStyle, ...TABULAR }}>{formatNumber(g.outTotal)}</Table.Th>
                 <Table.Th
-                  colSpan={canDelete ? 2 : 1}
+                  colSpan={hasActions ? 2 : 1}
                   c={bookBalanceColor(g.balance)}
                   style={TABULAR}
                 >

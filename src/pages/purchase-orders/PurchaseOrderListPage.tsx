@@ -281,25 +281,7 @@ export function PurchaseOrderListPage() {
       data: statusFilterData,
       placeholder: statusPlaceholder,
       visible: true,
-      w: 200,
       multi: true,
-    },
-    {
-      value: filters.paidFilter,
-      onChange: filters.setPaidFilter,
-      data: paidFilterData,
-      placeholder: t('purchaseOrders.columns.payment'),
-      visible: true,
-      w: 180,
-    },
-    {
-      value: filters.vendorFilter,
-      onChange: filters.setVendorFilter,
-      data: vendorFilterData,
-      placeholder: t('common.labels.vendor'),
-      visible: vendorFilterData.length > 0,
-      searchable: true,
-      w: 250,
     },
     {
       value: filters.staffFilter,
@@ -308,7 +290,6 @@ export function PurchaseOrderListPage() {
       placeholder: t('common.labels.assignedTo'),
       visible: staffFilterData.length > 0,
       searchable: true,
-      w: 220,
     },
     {
       value: filters.requestedByFilter,
@@ -317,9 +298,31 @@ export function PurchaseOrderListPage() {
       placeholder: t('purchaseOrders.form.requestedByLabel'),
       visible: requesterFilterData.length > 0,
       searchable: true,
-      w: 220,
     },
   ];
+
+  const vendorMoreFilters: MoreFilterDef[] = showVendor
+    ? [
+        {
+          type: 'select',
+          key: 'vendor',
+          title: t('common.labels.vendor'),
+          placeholder: t('common.labels.vendor'),
+          value: filters.vendorFilter,
+          options: vendorFilterData,
+          onChange: filters.setVendorFilter,
+        },
+      ]
+    : [];
+  const paidMoreFilter: MoreFilterDef = {
+    type: 'select',
+    key: 'paid',
+    title: t('purchaseOrders.columns.payment'),
+    placeholder: t('purchaseOrders.columns.payment'),
+    value: filters.paidFilter,
+    options: paidFilterData,
+    onChange: filters.setPaidFilter,
+  };
 
   const mobileFilters: (MobileFilterDef | MobileMultiFilterDef)[] = [
     multiOptionFilter({
@@ -359,29 +362,8 @@ export function PurchaseOrderListPage() {
   ];
 
   const mobileMoreFilters: MoreFilterDef[] = [
-    {
-      type: 'select',
-      key: 'paid',
-      title: t('purchaseOrders.columns.payment'),
-      placeholder: t('purchaseOrders.columns.payment'),
-      value: filters.paidFilter,
-      options: paidFilterData,
-      onChange: filters.setPaidFilter,
-    },
-    ...(showVendor
-      ? [
-          {
-            type: 'select' as const,
-            key: 'vendor',
-            title: t('common.labels.vendor'),
-            placeholder: t('common.labels.vendor'),
-            value: filters.vendorFilter,
-            options: vendorFilterData,
-            onChange: filters.setVendorFilter,
-          },
-        ]
-      : []),
-    customerMoreFilter,
+    paidMoreFilter,
+    ...vendorMoreFilters,
     {
       type: 'select',
       key: 'staff',
@@ -478,10 +460,14 @@ export function PurchaseOrderListPage() {
             search={search}
             onSearchChange={setSearch}
             searchPlaceholder={t('purchaseOrders.list.searchPlaceholder')}
+            searchMinWidth={200}
             hideStatus
             filters={desktopFilters}
             moreSection={
-              <DesktopFilterMorePopover filters={dateAndExtraFilters} presetLabels={presetLabels} />
+              <DesktopFilterMorePopover
+                filters={[...vendorMoreFilters, paidMoreFilter, ...dateAndExtraFilters]}
+                presetLabels={presetLabels}
+              />
             }
             hasActiveFilters={hasActiveFilters}
             onClear={filters.clearFilters}
