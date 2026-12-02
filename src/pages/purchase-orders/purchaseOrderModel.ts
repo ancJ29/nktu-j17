@@ -1,3 +1,4 @@
+import type { PaymentStateTone } from '@/utils/paymentStateColor';
 import type { DateRangeValue } from '@/types/date-range';
 import { addDaysToDay, paymentTermDaysOf, proposeDeadline } from '@/utils/paymentTerms';
 import type {
@@ -292,6 +293,30 @@ export function poPayment(po: Loose): {
 
 export function poPaymentUntracked(po: Loose): boolean {
   return po?.paymentUntracked === true;
+}
+
+export type PoPaymentLabelKey =
+  | 'purchaseOrders.payment.untracked'
+  | 'purchaseOrders.payment.paid'
+  | 'purchaseOrders.payment.overdue'
+  | 'purchaseOrders.payment.partial'
+  | 'purchaseOrders.payment.unpaid';
+
+export function poPaymentReading(
+  po: Loose,
+  todayVn: string,
+): { tone: PaymentStateTone; labelKey: PoPaymentLabelKey } {
+  if (poPaymentUntracked(po)) {
+    return { tone: 'untracked', labelKey: 'purchaseOrders.payment.untracked' };
+  }
+  if (poIsPaid(po)) return { tone: 'paid', labelKey: 'purchaseOrders.payment.paid' };
+  if (isOverdue(po, todayVn)) {
+    return { tone: 'overdue', labelKey: 'purchaseOrders.payment.overdue' };
+  }
+  if (poPayment(po).state === 'partial') {
+    return { tone: 'partial', labelKey: 'purchaseOrders.payment.partial' };
+  }
+  return { tone: 'unpaid', labelKey: 'purchaseOrders.payment.unpaid' };
 }
 
 export function isOverdue(po: Loose, todayVn: string): boolean {

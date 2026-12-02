@@ -2148,8 +2148,6 @@ export type BulkPurchaseOrderItem = {
   memo?: string;
 
   unitPrice?: number;
-
-  taxAmount?: number;
 };
 
 const REQUIRED_PO_ITEM_FIELDS: ReadonlyArray<keyof BulkPurchaseOrderItem> = ['sku', 'quantity'];
@@ -2164,13 +2162,10 @@ const PO_ITEM_HEADERS: Record<string, keyof BulkPurchaseOrderItem> = {
   notes: 'memo',
   'unit price': 'unitPrice',
   price: 'unitPrice',
-  tax: 'taxAmount',
-  'tax amount': 'taxAmount',
   'số lượng': 'quantity',
   'đơn vị': 'unit',
   'ghi chú': 'memo',
   'đơn giá': 'unitPrice',
-  thuế: 'taxAmount',
 };
 
 export function parsePurchaseOrderItemsSheet(sheetData: string[][]): BulkPurchaseOrderItem[] {
@@ -2196,8 +2191,6 @@ export function parsePurchaseOrderItemsSheet(sheetData: string[][]): BulkPurchas
     let unit: string | undefined;
     let memo: string | undefined;
     let unitPrice: number | undefined;
-    let taxAmount: number | undefined;
-
     for (const [headerIndex, header] of headers.entries()) {
       const value = values[headerIndex];
       if (!value) continue;
@@ -2209,9 +2202,6 @@ export function parsePurchaseOrderItemsSheet(sheetData: string[][]): BulkPurchas
       } else if (field === 'unitPrice') {
         const n = Number(value.replace(/,/g, ''));
         if (Number.isFinite(n) && n >= 0) unitPrice = n;
-      } else if (field === 'taxAmount') {
-        const n = Number(value.replace(/,/g, ''));
-        if (Number.isFinite(n) && n >= 0) taxAmount = n;
       } else if (field === 'sku') sku = value;
       else if (field === 'unit') unit = value;
       else if (field === 'memo') memo = value;
@@ -2224,7 +2214,6 @@ export function parsePurchaseOrderItemsSheet(sheetData: string[][]): BulkPurchas
         ...(unit ? { unit } : {}),
         ...(memo ? { memo } : {}),
         ...(unitPrice !== undefined ? { unitPrice } : {}),
-        ...(taxAmount !== undefined ? { taxAmount } : {}),
       });
     }
   }

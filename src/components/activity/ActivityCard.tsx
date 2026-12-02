@@ -2866,6 +2866,8 @@ function DeliveryRequestInlineUpdateBody({ memo }: { readonly memo: DeliveryRequ
 type PurchaseOrderMemo = GoodsReceiptMemo & {
   orderNumber?: string;
   isPaid?: boolean;
+  /** The state a payment edit wrote; an entry from before it existed has none. */
+  payment?: 'paid' | 'partial' | 'unpaid';
   /** "Bỏ theo dõi" set or undone: a tracking-only entry, not a payment edit. */
   tracking?: 'untracked' | 'tracked';
   /** `YYYY-MM-DD` of the payment deadline, when one is set. */
@@ -2910,7 +2912,9 @@ function PurchaseOrderMemoLine({
           {t(
             memo.isPaid
               ? 'purchaseOrders.detail.activityMemo.markedPaid'
-              : 'purchaseOrders.detail.activityMemo.markedUnpaid',
+              : memo.payment === 'partial'
+                ? 'purchaseOrders.detail.activityMemo.markedPartial'
+                : 'purchaseOrders.detail.activityMemo.markedUnpaid',
           )}
         </Text>
         {memo.deadline && (

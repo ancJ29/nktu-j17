@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import type { PurchaseOrder } from '@/types';
 import { DataTable } from '@credo/base-ui/components';
-import { formatDate } from '@/utils/dateFormat';
+import { formatDate, formatDayMonth } from '@/utils/dateFormat';
 import {
   isLocationsEnabled,
   isPricingManagementEnabled,
@@ -47,6 +47,15 @@ type Props = {
 
   readonly onShowItems?: (order: PurchaseOrder) => void;
 };
+
+export function ShortDate({ iso }: { readonly iso: string | null | undefined }) {
+  if (!iso) return <Text fz="sm">—</Text>;
+  return (
+    <Text fz="sm" title={formatDate(iso)}>
+      {formatDayMonth(iso)}
+    </Text>
+  );
+}
 
 export function PurchaseOrderDataTable({
   orders,
@@ -139,29 +148,25 @@ export function PurchaseOrderDataTable({
         key: 'paid',
         header: t('purchaseOrders.columns.payment'),
         width: '170px',
-        render: (item: PurchaseOrder) => <PurchaseOrderPaymentState order={item} />,
+        render: (item: PurchaseOrder) => <PurchaseOrderPaymentState order={item} size="sm" />,
       },
       {
         key: 'orderDate',
         header: t('purchaseOrders.form.orderDateLabel'),
-        width: '95px',
-        render: (item: PurchaseOrder) => (
-          <Text fz="sm">{poOrderDateIso(item) ? formatDate(poOrderDateIso(item)) : '—'}</Text>
-        ),
+        width: '60px',
+        render: (item: PurchaseOrder) => <ShortDate iso={poOrderDateIso(item)} />,
       },
       {
         key: 'plannedArrival',
         header: t('purchaseOrders.form.plannedArrivalLabel'),
-        width: '95px',
-        render: (item: PurchaseOrder) => (
-          <Text fz="sm">{plannedArrivalIso(item) ? formatDate(plannedArrivalIso(item)) : '—'}</Text>
-        ),
+        width: '60px',
+        render: (item: PurchaseOrder) => <ShortDate iso={plannedArrivalIso(item)} />,
       },
       {
         key: 'actualArrival',
         header: t('purchaseOrders.form.actualArrivalLabel'),
-        width: '95px',
-        render: (item: PurchaseOrder) => <ArrivalText arrival={arrivalFor(arrivals, item)} />,
+        width: '60px',
+        render: (item: PurchaseOrder) => <ArrivalText short arrival={arrivalFor(arrivals, item)} />,
       },
       {
         key: 'pic',
@@ -198,7 +203,7 @@ export function PurchaseOrderDataTable({
           const status = findPurchaseOrderStatus(poStatus(item));
           return (
             <Box ta="center" pr="sm">
-              <Badge color={status.color} variant="light" styles={NO_CLAMP}>
+              <Badge color={status.color} variant="light" size="sm" styles={NO_CLAMP}>
                 {t(status.labelKey)}
               </Badge>
             </Box>

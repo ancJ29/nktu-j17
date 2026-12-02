@@ -7,6 +7,7 @@ import { ROUTES } from '@/constants/routes';
 import type { PurchaseOrder } from '@/types';
 import { formatDate } from '@/utils/dateFormat';
 import { businessDateString } from '@/utils/code';
+import { PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
 import { isLocationsEnabled, isPricingManagementEnabled, perms } from '@/utils/permission';
 import { findPurchaseOrderStatus } from './purchaseOrderStatuses';
 import { ArrivalText } from './ArrivalText';
@@ -18,6 +19,7 @@ import {
   poCurrency,
   poExtra,
   poIsPaid,
+  poPaymentReading,
   poPayment,
   poItems,
   plannedArrivalIso,
@@ -101,13 +103,8 @@ export function PurchaseOrderCardList({
         const status = findPurchaseOrderStatus(poStatus(o));
         const overdue = isOverdue(o, today);
         const currency = poCurrency(o);
-        const paidText = poIsPaid(o)
-          ? t('purchaseOrders.payment.paid')
-          : overdue
-            ? t('purchaseOrders.payment.overdue')
-            : poPayment(o).state === 'partial'
-              ? t('purchaseOrders.payment.partial')
-              : t('purchaseOrders.payment.unpaid');
+        const reading = poPaymentReading(o, today);
+        const untracked = reading.tone === 'untracked';
         const meta = [
           t('purchaseOrders.columns.itemsCount', { count: poItems(o).length }),
           locationsEnabled ? o.locationName : null,
@@ -198,10 +195,10 @@ export function PurchaseOrderCardList({
                 {meta}
               </Text>
               <Group gap={8} wrap="wrap">
-                <Badge variant="light" color={poIsPaid(o) ? 'green' : overdue ? 'red' : 'orange'}>
-                  {paidText}
+                <Badge variant="light" color={PAYMENT_STATE_COLOR[reading.tone]}>
+                  {t(reading.labelKey)}
                 </Badge>
-                {o.paymentDeadline && !poIsPaid(o) && (
+                {o.paymentDeadline && !poIsPaid(o) && !untracked && (
                   <Text size="xs" c={overdue ? 'red' : 'dimmed'}>
                     {t('purchaseOrders.payment.deadlineShort', {
                       date: formatDate(o.paymentDeadline),

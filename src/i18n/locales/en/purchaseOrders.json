@@ -2,6 +2,7 @@
   "actions": {
     "cancel": "Cancel order",
     "makeReceipt": "Create goods receipt",
+    "makeSalesOrder": "Create sales order",
     "markReady": "Mark as sent",
     "markReceived": "Mark as received",
     "undoReceived": "Not received yet",
@@ -44,6 +45,7 @@
       "deadline": "Deadline {{date}}",
       "markedPaid": "Marked paid",
       "markedUnpaid": "Marked unpaid",
+      "markedPartial": "Marked part paid",
       "receipt": "Receipt {{number}}",
       "trackedAgain": "Tracking payment again",
       "untracked": "Stopped tracking payment"
@@ -152,6 +154,8 @@
     "unreceivedSuccess": "Order back to \"Sent to vendor\"",
     "updateError": "Could not save the change",
     "updateSuccess": "Purchase order updated",
+    "deleteHasReceipt": "A goods receipt names this order, so it cannot be deleted.",
+    "deleteUnreadable": "The goods receipts of this order could not be read, so it cannot be deleted now. Reopen the page.",
     "deleteSuccess": "Order deleted"
   },
   "payment": {

@@ -744,7 +744,7 @@ export function PurchaseOrderFormPage() {
             unit,
             packageCount: undefined,
             unitPrice: showPrice ? row.unitPrice : undefined,
-            taxAmount: showPrice ? row.taxAmount : undefined,
+            taxAmount: undefined,
             note: row.memo ?? '',
           });
         }

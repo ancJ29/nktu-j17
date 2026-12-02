@@ -19,7 +19,11 @@ import {
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { purchaseOrderBundle } from '@/stores/usePurchaseOrderStore';
 import { featureFlags } from '@/utils/features';
-import { isPricingManagementEnabled, perms } from '@/utils/permission';
+import { isLocationsEnabled, isPricingManagementEnabled, perms } from '@/utils/permission';
+import { useLocationStore } from '@/stores/useLocationStore';
+import { useProductStore } from '@/stores/useProductStore';
+import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types';
+import { salesOrderOffered, salesOrderSeedFromPurchaseOrder } from './purchaseOrderSalesOrderSeed';
 import type {
   PurchaseOrder,
   PurchaseOrderAttachment,
@@ -143,7 +147,8 @@ export function usePurchaseOrderDetail(t: TFunction) {
 
     const isReady = poStatus(order) === 'ready' || poStatus(order) === 'received';
     const hasIds = poReceiptIds(order).length > 0;
-    if (!hasIds && !isReady) return;
+
+    if (!hasIds && !isReady && poStatus(order) !== 'cancelled') return;
     let cancelled = false;
     (async () => {
       const read = hasIds ? await readLinkedReceipts(order) : await findReceiptsForOrder(order);
@@ -211,6 +216,8 @@ export function usePurchaseOrderDetail(t: TFunction) {
     !!order &&
     status === 'cancelled' &&
     poReceiptIds(order).length === 0 &&
+    receipts?.kind === 'ok' &&
+    receipts.receipts.length === 0 &&
     perms.purchaseOrder.canDelete();
   const canMarkPaid = !!order && perms.purchaseOrder.canMarkPaid();
 
@@ -261,6 +268,26 @@ export function usePurchaseOrderDetail(t: TFunction) {
     };
     navigate(ROUTES.PURCHASE_ORDERS.NEW, { state: { copyFrom } });
   }, [order, navigate]);
+
+  const showSalesOrderCta = salesOrderOffered({
+    order,
+    isMobile,
+    moduleEnabled: featureFlags.salesOrders.enabled,
+    canCreateSalesOrder: perms.salesOrder.canCreate(),
+  });
+  const products = useProductStore((s) => s.items);
+  const locations = useLocationStore((s) => s.items);
+  const handleMakeSalesOrder = useCallback(() => {
+    if (!order) return;
+
+    const offered = new Set<string>();
+    if (isLocationsEnabled()) {
+      for (const l of locations) if (l.isActive) offered.add(l.code);
+      if (![...offered].some(isDefaultLocation)) offered.add(DEFAULT_LOCATION_CODE);
+    }
+    const seed = salesOrderSeedFromPurchaseOrder(order, products, offered);
+    navigate(ROUTES.SALES_ORDERS.NEW, { state: { copyFrom: seed } });
+  }, [order, products, locations, navigate]);
 
   const handleMakeReceipt = useCallback(() => {
     if (!order) return;
@@ -344,6 +371,21 @@ export function usePurchaseOrderDetail(t: TFunction) {
     if (confirmAction === 'delete') {
       if (poStatus(order) !== 'cancelled' || poReceiptIds(order).length > 0) {
         closeConfirm();
+        return;
+      }
+
+      const fresh = await findReceiptsForOrder(order);
+      if (fresh.kind !== 'ok' || fresh.receipts.length > 0) {
+        closeConfirm();
+        notifications.show({
+          color: 'red',
+          message: t(
+            fresh.kind === 'ok'
+              ? 'purchaseOrders.notifications.deleteHasReceipt'
+              : 'purchaseOrders.notifications.deleteUnreadable',
+          ),
+          autoClose: 8000,
+        });
         return;
       }
       const ok = await write({ extra: { ...poExtra(order), isDeleted: true } });
@@ -449,6 +491,8 @@ export function usePurchaseOrderDetail(t: TFunction) {
     trackAgain,
     showMakeReceiptCta,
     handleMakeReceipt,
+    showSalesOrderCta,
+    handleMakeSalesOrder,
     showCopyCta,
     handleCopy,
     receipts,

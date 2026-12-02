@@ -2,6 +2,7 @@
   "actions": {
     "cancel": "Hủy đơn",
     "makeReceipt": "Tạo phiếu nhập",
+    "makeSalesOrder": "Tạo đơn hàng",
     "markReady": "Đánh dấu đã gửi",
     "markReceived": "Đã nhận hàng",
     "undoReceived": "Chưa nhận hàng",
@@ -44,6 +45,7 @@
       "deadline": "Hạn {{date}}",
       "markedPaid": "Đánh dấu đã thanh toán",
       "markedUnpaid": "Đánh dấu chưa thanh toán",
+      "markedPartial": "Đánh dấu thanh toán một phần",
       "receipt": "Phiếu {{number}}",
       "trackedAgain": "Theo dõi lại thanh toán",
       "untracked": "Bỏ theo dõi thanh toán"
@@ -152,6 +154,8 @@
     "unreceivedSuccess": "Đã đưa đơn về \"Đã gửi NCC\"",
     "updateError": "Không lưu được thay đổi",
     "updateSuccess": "Đã cập nhật đơn đặt hàng",
+    "deleteHasReceipt": "Một phiếu nhập kho đã nêu đơn này nên không xóa được.",
+    "deleteUnreadable": "Không đọc được các phiếu nhập kho của đơn này nên chưa thể xóa. Mở lại trang.",
     "deleteSuccess": "Đã xóa đơn"
   },
   "payment": {

@@ -1,20 +1,28 @@
 import { Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '@/utils/dateFormat';
+import { formatDate, formatDayMonth } from '@/utils/dateFormat';
 import type { Arrival } from './purchaseOrderArrivals';
 
 export function ArrivalText({
   arrival,
   size = 'sm',
+  short = false,
 }: {
   readonly arrival: Arrival | null;
   readonly size?: 'xs' | 'sm';
+
+  readonly short?: boolean;
 }) {
   const { t } = useTranslation();
   if (arrival?.kind === 'received') {
+    const iso = new Date(`${arrival.day}T00:00:00+07:00`).toISOString();
     return (
-      <Text size={size} style={{ whiteSpace: 'nowrap' }}>
-        {formatDate(new Date(`${arrival.day}T00:00:00+07:00`).toISOString())}
+      <Text
+        size={size}
+        style={{ whiteSpace: 'nowrap' }}
+        title={short ? formatDate(iso) : undefined}
+      >
+        {short ? formatDayMonth(iso) : formatDate(iso)}
       </Text>
     );
   }

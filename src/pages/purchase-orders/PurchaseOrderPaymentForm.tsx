@@ -34,13 +34,15 @@ export function PurchaseOrderPaymentForm({
 }) {
   const { t } = useTranslation();
 
-  const [state, setState] = useState<PaymentDraftState>(
-    !showPrice && initialState === 'partial' ? 'unpaid' : initialState,
-  );
+  const keepsPart = !showPrice && initialState === 'partial';
+  const [state, setState] = useState<PaymentDraftState>(initialState);
   const [amount, setAmount] = useState<number | undefined>(initialAmount);
   const [deadline, setDeadline] = useState<string | null>(initialDeadline);
   const [error, setError] = useState<string | null>(null);
-  const advice = salesOrderPaymentAdviceOf({ state, amount, total });
+  const advice =
+    keepsPart && state === 'partial'
+      ? { kind: 'ok' as const }
+      : salesOrderPaymentAdviceOf({ state, amount, total });
   const submit = () => {
     if (advice.kind === 'blocked') {
       setError(
@@ -69,7 +71,9 @@ export function PurchaseOrderPaymentForm({
         }}
         data={[
           { value: 'unpaid', label: t('purchaseOrders.payment.unpaid') },
-          ...(showPrice ? [{ value: 'partial', label: t('purchaseOrders.payment.partial') }] : []),
+          ...(showPrice || keepsPart
+            ? [{ value: 'partial', label: t('purchaseOrders.payment.partial') }]
+            : []),
           { value: 'paid', label: t('purchaseOrders.payment.paid') },
         ]}
       />
@@ -78,7 +82,7 @@ export function PurchaseOrderPaymentForm({
           {t('purchaseOrders.payment.paidInFullHint')}
         </Text>
       )}
-      {state === 'partial' && (
+      {state === 'partial' && showPrice && (
         <NumberField
           label={`${t('purchaseOrders.payment.amount')} (${currency})`}
           value={amount}

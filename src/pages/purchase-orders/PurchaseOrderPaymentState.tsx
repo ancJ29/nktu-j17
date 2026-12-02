@@ -11,6 +11,7 @@ import {
   poCurrency,
   poIsPaid,
   poPayment,
+  poPaymentReading,
   poPaymentUntracked,
 } from './purchaseOrderModel';
 
@@ -21,14 +22,23 @@ export const NO_CLAMP = {
 
 const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
 
-export function PurchaseOrderPaymentState({ order: item }: { readonly order: PurchaseOrder }) {
+export function PurchaseOrderPaymentState({
+  order: item,
+  size,
+}: {
+  readonly order: PurchaseOrder;
+  readonly size?: 'sm' | 'md';
+}) {
   const { t } = useTranslation();
-  const overdue = isOverdue(item, businessDateString());
+  const today = businessDateString();
+  const overdue = isOverdue(item, today);
+  const reading = poPaymentReading(item, today);
 
   if (poPaymentUntracked(item)) {
     return (
       <Badge
         variant="light"
+        size={size}
         w="max-content"
         styles={NO_CLAMP}
         color={PAYMENT_STATE_COLOR.untracked}
@@ -41,27 +51,12 @@ export function PurchaseOrderPaymentState({ order: item }: { readonly order: Pur
     <Stack gap={2}>
       <Badge
         variant="light"
+        size={size}
         w="max-content"
         styles={NO_CLAMP}
-        color={
-          PAYMENT_STATE_COLOR[
-            poIsPaid(item)
-              ? 'paid'
-              : overdue
-                ? 'overdue'
-                : poPayment(item).state === 'partial'
-                  ? 'partial'
-                  : 'unpaid'
-          ]
-        }
+        color={PAYMENT_STATE_COLOR[reading.tone]}
       >
-        {poIsPaid(item)
-          ? t('purchaseOrders.payment.paid')
-          : overdue
-            ? t('purchaseOrders.payment.overdue')
-            : poPayment(item).state === 'partial'
-              ? t('purchaseOrders.payment.partial')
-              : t('purchaseOrders.payment.unpaid')}
+        {t(reading.labelKey)}
       </Badge>
       {showPrice && poPayment(item).state === 'partial' && (
         <Text size="xs" c="dimmed">

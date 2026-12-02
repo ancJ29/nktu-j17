@@ -33,6 +33,7 @@ import {
   IconPrinter,
   IconArrowBackUp,
   IconPackageImport,
+  IconShoppingCartPlus,
   IconSend,
   IconTrash,
   IconTruckDelivery,
@@ -77,6 +78,7 @@ import {
   isLocationsEnabled,
 } from '@/utils/permission';
 import { businessDateString } from '@/utils/code';
+import { PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
 import { PurchaseOrderReceiptsInfo } from './PurchaseOrderReceiptsInfo';
 import { PurchaseOrderStatusStrip } from './PurchaseOrderStatusStrip';
 import {
@@ -101,6 +103,7 @@ import {
   leadTimeLabel,
   poOrderDateIso,
   poPayment,
+  poPaymentReading,
   poPaymentUntracked,
   poVendorNote,
 } from './purchaseOrderModel';
@@ -209,6 +212,7 @@ export function PurchaseOrderDetailPage() {
 
   const currency = poCurrency(order);
   const overdue = isOverdue(order, businessDateString());
+  const reading = poPaymentReading(order, businessDateString());
   const extra = poExtra(order);
   const headerColor = statusOption.color;
 
@@ -242,15 +246,9 @@ export function PurchaseOrderDetailPage() {
             variant="light"
             size={isMobile ? 'sm' : 'md'}
             radius="sm"
-            color={poIsPaid(order) ? 'green' : overdue ? 'red' : 'orange'}
+            color={PAYMENT_STATE_COLOR[reading.tone]}
           >
-            {poIsPaid(order)
-              ? t('purchaseOrders.payment.paid')
-              : overdue
-                ? t('purchaseOrders.payment.overdue')
-                : poPayment(order).state === 'partial'
-                  ? t('purchaseOrders.payment.partial')
-                  : t('purchaseOrders.payment.unpaid')}
+            {t(reading.labelKey)}
           </Badge>
           {showVendor && (
             <>
@@ -313,6 +311,16 @@ export function PurchaseOrderDetailPage() {
         onClick={d.handleMakeReceipt}
       >
         {t('purchaseOrders.actions.makeReceipt')}
+      </Button>
+    ) : null,
+    makeSalesOrder: d.showSalesOrderCta ? (
+      <Button
+        variant="default"
+        size={size}
+        leftSection={<IconShoppingCartPlus size={14} />}
+        onClick={d.handleMakeSalesOrder}
+      >
+        {t('purchaseOrders.actions.makeSalesOrder')}
       </Button>
     ) : null,
     edit: d.showEditCta ? (
@@ -494,27 +502,8 @@ export function PurchaseOrderDetailPage() {
         <Stack gap={4}>
           <FieldLabel>{t('purchaseOrders.columns.payment')}</FieldLabel>
           <Group gap={6}>
-            <Badge
-              variant="light"
-              color={
-                poPaymentUntracked(order)
-                  ? 'gray'
-                  : poIsPaid(order)
-                    ? 'green'
-                    : overdue
-                      ? 'red'
-                      : 'orange'
-              }
-            >
-              {poPaymentUntracked(order)
-                ? t('purchaseOrders.payment.untracked')
-                : poIsPaid(order)
-                  ? t('purchaseOrders.payment.paid')
-                  : overdue
-                    ? t('purchaseOrders.payment.overdue')
-                    : poPayment(order).state === 'partial'
-                      ? t('purchaseOrders.payment.partial')
-                      : t('purchaseOrders.payment.unpaid')}
+            <Badge variant="light" color={PAYMENT_STATE_COLOR[reading.tone]}>
+              {t(reading.labelKey)}
             </Badge>
             {poPaymentUntracked(order) && d.canMarkPaid && (
               <Button variant="light" size="compact-sm" onClick={() => void d.trackAgain()}>
@@ -742,29 +731,16 @@ export function PurchaseOrderDetailPage() {
     desk.markReceived ||
     desk.undoReceived ||
     desk.makeReceipt ||
+    desk.makeSalesOrder ||
     desk.cancel ||
     desk.delete
   );
-  const paymentBadgeColor = poPaymentUntracked(order)
-    ? 'gray'
-    : poIsPaid(order)
-      ? 'green'
-      : overdue
-        ? 'red'
-        : 'orange';
-  const paymentBadgeLabel = poPaymentUntracked(order)
-    ? t('purchaseOrders.payment.untracked')
-    : poIsPaid(order)
-      ? t('purchaseOrders.payment.paid')
-      : overdue
-        ? t('purchaseOrders.payment.overdue')
-        : poPayment(order).state === 'partial'
-          ? t('purchaseOrders.payment.partial')
-          : t('purchaseOrders.payment.unpaid');
+  const paymentBadgeColor = PAYMENT_STATE_COLOR[reading.tone];
+  const paymentBadgeLabel = t(reading.labelKey);
 
   const infoCard = (
     <Card withBorder padding="md">
-      <Stack gap="md">
+      <Stack gap={14}>
         <Group justify="flex-start" align="flex-start" wrap="wrap" gap="xl">
           {showVendor && (
             <Stack gap={2} style={{ minWidth: 0 }}>
@@ -794,7 +770,7 @@ export function PurchaseOrderDetailPage() {
 
         <Divider variant="dashed" />
 
-        <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
+        <SimpleGrid cols={{ base: 2, md: 5 }} spacing="md">
           <Stack gap={4}>
             <FieldLabel>{t('common.labels.assignedTo')}</FieldLabel>
             {extra.assignedTo ? (
@@ -837,11 +813,11 @@ export function PurchaseOrderDetailPage() {
 
         <Grid gutter="md">
           {order.reference?.trim() && (
-            <Grid.Col span={{ base: 12, md: 6 }}>
+            <Grid.Col span={{ base: 12, md: 4 }}>
               <Field label={t('purchaseOrders.form.referenceLabel')} value={order.reference} mono />
             </Grid.Col>
           )}
-          <Grid.Col span={{ base: 12, md: 6 }}>
+          <Grid.Col span={{ base: 12, md: 4 }}>
             <Stack gap={4}>
               <FieldLabel>{t('purchaseOrders.form.vendorNoteLabel')}</FieldLabel>
               {poVendorNote(order).trim() ? (
@@ -855,7 +831,7 @@ export function PurchaseOrderDetailPage() {
               )}
             </Stack>
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 6 }}>
+          <Grid.Col span={{ base: 12, md: 4 }}>
             <Stack gap={4}>
               <FieldLabel>{t('__new__.01-common.labels.note')}</FieldLabel>
               {order.notes?.trim() ? (
@@ -1023,6 +999,7 @@ export function PurchaseOrderDetailPage() {
           {desk.markReady}
           {desk.markReceived}
           {desk.makeReceipt}
+          {desk.makeSalesOrder}
           {desk.undoReceived}
           {desk.cancel}
           {desk.delete}

@@ -87,6 +87,13 @@ export function formatDate(value: NullableDateTimeInput): string {
   return applyDateFormat(p, getSettings().dateFormat);
 }
 
+export function formatDayMonth(value: NullableDateTimeInput): string {
+  if (!value) return '-';
+  const p = parts(value);
+  if (!p) return '-';
+  return getSettings().dateFormat.startsWith('MM') ? `${p.MM}/${p.DD}` : `${p.DD}/${p.MM}`;
+}
+
 export function formatTime(value: NullableDateTimeInput): string {
   if (!value) return '';
   const p = parts(value);
