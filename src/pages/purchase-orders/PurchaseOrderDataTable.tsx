@@ -28,11 +28,16 @@ import {
   orderTotal,
 } from './purchaseOrderModel';
 import { useColumnWidths } from '@/hooks/useColumnWidths';
+import { useProductStore } from '@/stores/useProductStore';
+import { PurchaseOrderProducts } from './PurchaseOrderProducts';
+import { purchaseOrderProductsSummary } from './purchaseOrderProductsSummary';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
 
 const locationsEnabled = isLocationsEnabled();
 const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
 const showVendor = showPurchaseOrderVendor();
+
+const PRODUCTS_WIDTH = { base: 90, xl: 140 };
 
 type Props = {
   readonly orders: PurchaseOrder[];
@@ -69,6 +74,8 @@ export function PurchaseOrderDataTable({
   const { t } = useTranslation();
   const resizableColumns = useColumnWidths('purchase-orders');
   const navigate = useNavigate();
+  const products = useProductStore((s) => s.items);
+  const productByCode = useMemo(() => new Map(products.map((p) => [p.code, p])), [products]);
 
   const columns = useMemo(
     () => [
@@ -129,6 +136,19 @@ export function PurchaseOrderDataTable({
           <Text fz="sm">{poCustomer(item)?.name || poCustomer(item)?.code || '—'}</Text>
         ),
       },
+      {
+        key: 'products',
+        header: t('purchaseOrders.columns.products'),
+        width: '110px',
+        render: (item: PurchaseOrder) => {
+          const summary = purchaseOrderProductsSummary(item, productByCode);
+          return summary.names.length === 0 ? (
+            <Text fz="sm">—</Text>
+          ) : (
+            <PurchaseOrderProducts summary={summary} width={PRODUCTS_WIDTH} />
+          );
+        },
+      },
       ...(showPrice
         ? [
             {
@@ -157,16 +177,15 @@ export function PurchaseOrderDataTable({
         render: (item: PurchaseOrder) => <ShortDate iso={poOrderDateIso(item)} />,
       },
       {
-        key: 'plannedArrival',
-        header: t('purchaseOrders.form.plannedArrivalLabel'),
+        key: 'arrival',
+        header: t('purchaseOrders.columns.arrival'),
         width: '60px',
-        render: (item: PurchaseOrder) => <ShortDate iso={plannedArrivalIso(item)} />,
-      },
-      {
-        key: 'actualArrival',
-        header: t('purchaseOrders.form.actualArrivalLabel'),
-        width: '60px',
-        render: (item: PurchaseOrder) => <ArrivalText short arrival={arrivalFor(arrivals, item)} />,
+        render: (item: PurchaseOrder) => (
+          <Stack gap={2}>
+            <ShortDate iso={plannedArrivalIso(item)} />
+            <ArrivalText short arrival={arrivalFor(arrivals, item)} />
+          </Stack>
+        ),
       },
       {
         key: 'pic',
@@ -234,7 +253,7 @@ export function PurchaseOrderDataTable({
           ]
         : []),
     ],
-    [t, onShowItems, arrivals, employeeNameById, employeeListNameById],
+    [t, onShowItems, arrivals, employeeNameById, employeeListNameById, productByCode],
   );
 
   return (

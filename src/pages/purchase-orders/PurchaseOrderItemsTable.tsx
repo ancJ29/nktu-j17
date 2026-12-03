@@ -7,7 +7,7 @@ import { useProductStore } from '@/stores/useProductStore';
 import { hasImagesForProducts } from '@/utils/permission';
 import { ProductThumb } from '@/pages/products/ProductThumb';
 import { ProductPhotoModal } from '@/pages/sales-orders/ProductPhotoModal';
-import type { PurchaseOrder } from '@/types';
+import type { PurchaseOrder, PurchaseOrderItem } from '@/types';
 import { packageCountOf } from '@/pages/goods-receipts/goodsReceiptPackageCount';
 import {
   formatMoney,
@@ -21,24 +21,31 @@ import {
   poItems,
   poVatRate,
 } from './purchaseOrderModel';
+import type { LineStock } from './purchaseOrderLineStock';
+import { PurchaseOrderStockValue } from './PurchaseOrderStockValue';
 
 export type PurchaseOrderItemsProps = {
   readonly order: PurchaseOrder;
   readonly unitLabels: ReturnType<typeof useLookupV2Labels>;
 
   readonly showPrice: boolean;
+
+  readonly stockOf?: (item: PurchaseOrderItem) => LineStock;
 };
 
 export function PurchaseOrderItemsTableDesktop({
   order,
   unitLabels,
   showPrice,
+  stockOf,
 }: PurchaseOrderItemsProps) {
   const { t } = useTranslation();
   const items = poItems(order);
   const currency = poCurrency(order);
   const rate = poVatRate(order);
   const showPackageCount = items.some((it) => packageCountOf(it) !== null);
+
+  const footSpan = 5 + (showPackageCount ? 1 : 0) + (stockOf ? 1 : 0);
   return (
     <Box style={{ overflowX: 'auto' }}>
       <Table striped highlightOnHover verticalSpacing="sm">
@@ -49,6 +56,11 @@ export function PurchaseOrderItemsTableDesktop({
             <Table.Th w={140} ta="right">
               {t('common.labels.quantity')}
             </Table.Th>
+            {stockOf && (
+              <Table.Th w={120} ta="right">
+                {t('purchaseOrders.columns.stock')}
+              </Table.Th>
+            )}
             {showPackageCount && (
               <Table.Th w={110} ta="right">
                 {t('purchaseOrders.columns.packageCount')}
@@ -95,6 +107,11 @@ export function PurchaseOrderItemsTableDesktop({
                   </Text>
                 </Group>
               </Table.Td>
+              {stockOf && (
+                <Table.Td ta="right">
+                  <PurchaseOrderStockValue stock={stockOf(item)} unitLabels={unitLabels} />
+                </Table.Td>
+              )}
               {showPackageCount && (
                 <Table.Td ta="right">
                   <Text size="sm">{packageCountOf(item)?.toLocaleString() ?? ''}</Text>
@@ -136,7 +153,7 @@ export function PurchaseOrderItemsTableDesktop({
         {showPrice && items.length > 0 && (
           <Table.Tfoot>
             <Table.Tr>
-              <Table.Td colSpan={showPackageCount ? 6 : 5} ta="right">
+              <Table.Td colSpan={footSpan} ta="right">
                 <Text size="sm" fw={600}>
                   {t('purchaseOrders.columns.subtotal')}
                 </Text>
@@ -147,7 +164,7 @@ export function PurchaseOrderItemsTableDesktop({
               <Table.Td />
             </Table.Tr>
             <Table.Tr>
-              <Table.Td colSpan={showPackageCount ? 6 : 5} ta="right">
+              <Table.Td colSpan={footSpan} ta="right">
                 <Text size="sm" fw={600}>
                   {t('purchaseOrders.columns.tax')}
                 </Text>
@@ -158,7 +175,7 @@ export function PurchaseOrderItemsTableDesktop({
               <Table.Td />
             </Table.Tr>
             <Table.Tr>
-              <Table.Td colSpan={showPackageCount ? 6 : 5} ta="right">
+              <Table.Td colSpan={footSpan} ta="right">
                 <Text size="sm" fw={600}>
                   {t('purchaseOrders.form.totalLabel', { currency })}
                 </Text>
@@ -181,6 +198,7 @@ export function PurchaseOrderItemsListMobile({
   order,
   unitLabels,
   showPrice,
+  stockOf,
 }: PurchaseOrderItemsProps) {
   const { t } = useTranslation();
   const currency = poCurrency(order);
@@ -234,6 +252,14 @@ export function PurchaseOrderItemsListMobile({
                   </Text>
                 )}
               </Group>
+              {stockOf && (
+                <Group gap={6} wrap="nowrap" align="center">
+                  <Text size="sm" c="dimmed">
+                    {t('purchaseOrders.columns.stock')}:
+                  </Text>
+                  <PurchaseOrderStockValue stock={stockOf(item)} unitLabels={unitLabels} />
+                </Group>
+              )}
               {showPrice && typeof item.unitPrice === 'number' && (
                 <Text size="sm">
                   {formatMoney(item.unitPrice, currency)} × {(item.quantity ?? 0).toLocaleString()}{' '}

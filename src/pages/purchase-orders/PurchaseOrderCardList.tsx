@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { ActionIcon, Badge, Card, Group, Skeleton, Stack, Text } from '@mantine/core';
 import { IconCopy, IconListDetails } from '@tabler/icons-react';
 import { useNavigate } from 'react-router';
@@ -21,13 +21,15 @@ import {
   poIsPaid,
   poPaymentReading,
   poPayment,
-  poItems,
   plannedArrivalIso,
   poCustomer,
   poOrderDateIso,
   poStatus,
 } from './purchaseOrderModel';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
+import { useProductStore } from '@/stores/useProductStore';
+import { PurchaseOrderProducts } from './PurchaseOrderProducts';
+import { purchaseOrderProductsSummary } from './purchaseOrderProductsSummary';
 
 const locationsEnabled = isLocationsEnabled();
 const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
@@ -79,6 +81,8 @@ export function PurchaseOrderCardList({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const today = businessDateString();
+  const products = useProductStore((s) => s.items);
+  const productByCode = useMemo(() => new Map(products.map((p) => [p.code, p])), [products]);
 
   if (isLoading) {
     return (
@@ -105,12 +109,7 @@ export function PurchaseOrderCardList({
         const currency = poCurrency(o);
         const reading = poPaymentReading(o, today);
         const untracked = reading.tone === 'untracked';
-        const meta = [
-          t('purchaseOrders.columns.itemsCount', { count: poItems(o).length }),
-          locationsEnabled ? o.locationName : null,
-        ]
-          .filter(Boolean)
-          .join(' · ');
+        const summary = purchaseOrderProductsSummary(o, productByCode);
         return (
           <Card
             key={o.id}
@@ -191,9 +190,12 @@ export function PurchaseOrderCardList({
                   {employeeListNameById.get(poExtra(o).requestedBy!) ?? '—'}
                 </Text>
               )}
-              <Text size="xs" c="dimmed" lh={1.3}>
-                {meta}
-              </Text>
+              {summary.names.length > 0 && <PurchaseOrderProducts summary={summary} size="xs" />}
+              {locationsEnabled && o.locationName && (
+                <Text size="xs" c="dimmed" lh={1.3}>
+                  {o.locationName}
+                </Text>
+              )}
               <Group gap={8} wrap="wrap">
                 <Badge variant="light" color={PAYMENT_STATE_COLOR[reading.tone]}>
                   {t(reading.labelKey)}

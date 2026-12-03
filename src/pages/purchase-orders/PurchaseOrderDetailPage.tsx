@@ -81,10 +81,7 @@ import { businessDateString } from '@/utils/code';
 import { PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
 import { PurchaseOrderReceiptsInfo } from './PurchaseOrderReceiptsInfo';
 import { PurchaseOrderStatusStrip } from './PurchaseOrderStatusStrip';
-import {
-  PurchaseOrderItemsListMobile,
-  PurchaseOrderItemsTableDesktop,
-} from './PurchaseOrderItemsTable';
+import { PurchaseOrderItemsWithStock } from './PurchaseOrderItemsWithStock';
 import { usePurchaseOrderDetail, type ConfirmAction } from './usePurchaseOrderDetail';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
 import { printOffered } from './purchaseOrderStatuses';
@@ -575,14 +572,9 @@ export function PurchaseOrderDetailPage() {
         <Text size="sm" c="dimmed" fs="italic">
           —
         </Text>
-      ) : isMobile ? (
-        <PurchaseOrderItemsListMobile
-          order={order}
-          unitLabels={unitLabels}
-          showPrice={d.showPrice}
-        />
       ) : (
-        <PurchaseOrderItemsTableDesktop
+        <PurchaseOrderItemsWithStock
+          mobile={isMobile}
           order={order}
           unitLabels={unitLabels}
           showPrice={d.showPrice}

@@ -28,7 +28,7 @@ export function ArrivalText({
   }
   if (arrival?.kind === 'draft') {
     return (
-      <Text size={size} c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+      <Text size={size} c="dimmed" style={short ? undefined : { whiteSpace: 'nowrap' }}>
         {t('purchaseOrders.columns.draftReceipt')}
       </Text>
     );
