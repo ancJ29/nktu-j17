@@ -6,6 +6,8 @@ const ALWAYS_OWNED = [
   'isIndividualCustomer',
   'quotationId',
   'quotationCode',
+  'purchaseOrderId',
+  'purchaseOrderCode',
   'orderDate',
   'paymentDeadline',
   'customerPONumber',

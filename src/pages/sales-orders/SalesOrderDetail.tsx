@@ -33,6 +33,7 @@ import {
   IconCopy,
   IconEdit,
   IconFileInvoice,
+  IconFileText,
   IconFileSpreadsheet,
   IconHistory,
   IconLock,
@@ -1444,6 +1445,23 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
     </Group>
   ) : null;
 
+  const purchaseOrderLinkRow = extra.purchaseOrderId ? (
+    <Group justify="flex-start" wrap="nowrap" gap="xs" data-testid="so-purchase-order">
+      <IconFileText size={14} color="var(--mantine-color-dimmed)" />
+      <Text size="sm">{t('purchaseOrders.link.purchaseOrder')}:</Text>
+      <Text
+        size="sm"
+        fw={600}
+        component={Link}
+        to={ROUTES.PURCHASE_ORDERS.DETAIL.replace(':id', extra.purchaseOrderId)}
+        c="blue"
+        style={{ textDecoration: 'none' }}
+      >
+        {extra.purchaseOrderCode ?? '—'}
+      </Text>
+    </Group>
+  ) : null;
+
   const customerHeaderDesktop = (
     <Group justify="space-between" align="flex-start" wrap="nowrap" gap="md">
       <Stack gap={2} style={{ minWidth: 0, flex: 1 }}>
@@ -1460,6 +1478,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
           </Group>
         )}
         {quotationLinkRow}
+        {purchaseOrderLinkRow}
       </Stack>
       {tagsRow && <Box style={{ flexShrink: 0 }}>{tagsRow}</Box>}
     </Group>
@@ -1471,6 +1490,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
         <FieldLabel>{t('common.labels.customer')}</FieldLabel>
         <CustomerLink code={extra.customerCode} name={extra.customerName} size="xs" />
         {quotationLinkRow}
+        {purchaseOrderLinkRow}
       </Stack>
       {tagsRow && <Box>{tagsRow}</Box>}
     </Group>

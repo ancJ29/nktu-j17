@@ -76,6 +76,7 @@ import {
   statusHasCapability,
   type TransitionFailure,
 } from './transitionEngine';
+import { salesOrderCopyFrom } from './salesOrderCopyFrom';
 import { deriveSoDeliveryIssues, type SoDeliveryIssue } from './deliveryReconciliation';
 import { dispatchSoFollowUp } from './followUps';
 import { advanceSoIfFullyDelivered, resolveActualDeliveryDate } from './reconcileFromDeliveries';
@@ -1354,26 +1355,7 @@ export function useSalesOrderDetail(opts: UseSalesOrderDetailOptions = {}) {
 
   const handleCopyOrder = useCallback(() => {
     if (!order) return;
-    const e = order.extra ?? {};
-    navigate(ROUTES.SALES_ORDERS.NEW, {
-      state: {
-        copyFrom: {
-          customerCode: e.customerCode,
-
-          customerName: order.customerName,
-          isIndividualCustomer: e.isIndividualCustomer,
-          isInternalDelivery: e.isInternalDelivery,
-          deliveryAddress: e.deliveryAddress,
-          googleMapUrl: e.googleMapUrl,
-          deliveryMethod: e.deliveryMethod,
-          assignedStaff: e.assignedStaff,
-          isUrgent: e.isUrgent,
-          tags: e.tags,
-          notes: order.notes,
-          items: order.items,
-        },
-      },
-    });
+    navigate(ROUTES.SALES_ORDERS.NEW, { state: { copyFrom: salesOrderCopyFrom(order) } });
   }, [order, navigate]);
 
   const canCreateDR = useMemo(() => {

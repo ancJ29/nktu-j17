@@ -142,6 +142,7 @@ import { formatPlanFailures } from './planFailures';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { logActivity } from '@/utils/activityLogger';
 import { markQuotationConverted } from '@/pages/quotations/useQuotationStore';
+import { linkSalesOrderToPurchaseOrder } from '@/pages/purchase-orders/purchaseOrderSalesOrderLink';
 import {
   customerMemo,
   diffCustomer,
@@ -157,6 +158,7 @@ import {
   readWarehouseStaff,
 } from './salesOrderWarehouseStaff';
 import {
+  salesOrderPurchaseLink,
   buildSalesOrderFormExtra,
   DEFAULT_VAT_PERCENT,
   isWarehouseNoteMissing,
@@ -428,6 +430,8 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
 
   const quotationLinkRef = useRef<{ id: string; code?: string } | null>(null);
 
+  const purchaseOrderLinkRef = useRef<{ id: string; code?: string } | null>(null);
+
   const [lockedByReservation, setLockedByReservation] = useState(false);
 
   const [skipInitial, setSkipInitial] = useState(!!createSkipInitialTarget);
@@ -589,6 +593,8 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
 
     const link = copyFrom.quotationLink as { id?: string; code?: string } | undefined;
     quotationLinkRef.current = link?.id ? { id: link.id, code: link.code } : null;
+    const poLink = copyFrom.purchaseOrderLink as { id?: string; code?: string } | undefined;
+    purchaseOrderLinkRef.current = poLink?.id ? { id: poLink.id, code: poLink.code } : null;
     const items =
       (copyFrom.items as {
         productCode: string;
@@ -1379,6 +1385,10 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
           const qCode = snapExtra?.quotationCode ?? snapExtra?.clientSpecific?.NKTU?.quotationCode;
           return qId ? { id: qId, code: qCode } : null;
         })();
+      const purchaseOrderLink = salesOrderPurchaseLink(
+        purchaseOrderLinkRef.current,
+        snapshotRef.current?.extra,
+      );
 
       const productWarehouseMemos = buildSalesOrderWarehouseMemo(items, productByCode);
 
@@ -1386,6 +1396,7 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
         productWarehouseMemos,
         selectedCustomer,
         quotationLink,
+        purchaseOrderLink,
         formAttachments,
         pricingEnabled,
         deliveryRequestsEnabled,
@@ -1637,6 +1648,13 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
               id: res.salesOrder.id,
               number: res.salesOrder.orderNumber,
               poDate: poDateRaw ? new Date(poDateRaw).getTime() : Date.now(),
+            });
+          }
+
+          if (purchaseOrderLink) {
+            void linkSalesOrderToPurchaseOrder(purchaseOrderLink.id, {
+              id: res.salesOrder.id,
+              number: res.salesOrder.orderNumber,
             });
           }
 

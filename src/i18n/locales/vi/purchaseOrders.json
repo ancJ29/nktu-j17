@@ -121,6 +121,12 @@
   "leadTime": {
     "range": "{{min}}~{{max}} ngày"
   },
+  "link": {
+    "deleted": "Đã xóa",
+    "purchaseOrder": "Mua hàng",
+    "salesOrder": "Đơn hàng",
+    "unreadable": "Không đọc được trạng thái"
+  },
   "list": {
     "arrivalsUnreadable": "Không đọc được phiếu nhập nên chưa hiện số đơn chưa đến.",
     "cancelledTotal": "Đơn đã hủy",

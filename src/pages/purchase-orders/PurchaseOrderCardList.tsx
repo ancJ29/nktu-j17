@@ -11,6 +11,7 @@ import { PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
 import { isLocationsEnabled, isPricingManagementEnabled, perms } from '@/utils/permission';
 import { findPurchaseOrderStatus } from './purchaseOrderStatuses';
 import { ArrivalText } from './ArrivalText';
+import { RecordRefLine } from '@/components/RecordRefLine';
 import { arrivalFor, type ArrivalsState } from './purchaseOrderArrivals';
 import {
   formatMoney,
@@ -24,6 +25,7 @@ import {
   plannedArrivalIso,
   poCustomer,
   poOrderDateIso,
+  poSalesOrder,
   poStatus,
 } from './purchaseOrderModel';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
@@ -110,6 +112,7 @@ export function PurchaseOrderCardList({
         const reading = poPaymentReading(o, today);
         const untracked = reading.tone === 'untracked';
         const summary = purchaseOrderProductsSummary(o, productByCode);
+        const salesOrder = poSalesOrder(o);
         return (
           <Card
             key={o.id}
@@ -133,6 +136,13 @@ export function PurchaseOrderCardList({
                     <Text size="xs" c="dimmed" ff="monospace" lineClamp={1}>
                       {o.reference}
                     </Text>
+                  )}
+                  {salesOrder && (
+                    <RecordRefLine
+                      label={t('purchaseOrders.link.salesOrder')}
+                      text={salesOrder.number}
+                      to={ROUTES.SALES_ORDERS.DETAIL.replace(':id', salesOrder.id)}
+                    />
                   )}
                 </Stack>
                 <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>

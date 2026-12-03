@@ -77,7 +77,7 @@ import { PAYMENT_FILTERS, parsePaymentFilter } from './salesOrderPaymentFilter';
 import { featureFlags } from '@/utils/features';
 import { SalesOrderItemsPreviewDrawer } from './SalesOrderItemsPreviewDrawer';
 import { salesOrderFieldOptions } from './useSalesOrderFieldOptions';
-import { buildSalesOrderWarehouseColumnFilterDefs } from './salesOrderWarehouseColumnFilters';
+import { buildSalesOrderColumnFilterDefs } from './salesOrderColumnFilters';
 import { useSalesOrderListFilters } from './useSalesOrderListFilters';
 import { advanceDeliveredSalesOrders } from './reconcileFromDeliveries';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
@@ -266,18 +266,21 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
     });
   }, [drsReady, initialized, visibleStoreOrders, currentEmployee, t]);
 
-  const columnFiltersShown = !isMobile && viewMode === 'warehouse';
+  const columnFiltersShown = !isMobile && variant.showColumnHeaderFilters;
   const columnFilterLabels = useColumnFilterLabels();
   const columnFilterDefs = useMemo(
     () =>
       columnFiltersShown
-        ? buildSalesOrderWarehouseColumnFilterDefs({
+        ? buildSalesOrderColumnFilterDefs({
+            view: viewMode,
             priceVisible: showPrice,
             vatRate: pricingVatRate,
+            termsOn: featureFlags.paymentTerms.enabled,
+            invoiceIssuedLabel: t('salesOrders.billing.invoiceIssued'),
             labels: columnFilterLabels,
           })
         : [],
-    [columnFiltersShown, columnFilterLabels],
+    [columnFiltersShown, viewMode, columnFilterLabels, t],
   );
   const columnFilterValues = useMemo(
     () => parseColumnFilters(filters.columnFilters),

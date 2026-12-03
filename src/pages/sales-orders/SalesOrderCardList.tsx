@@ -14,6 +14,7 @@ import { InfiniteScrollSentinel } from '@credo/base-ui/components';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
+import { RecordRefLine } from '@/components/RecordRefLine';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import type { SalesOrder, Employee } from '@/types';
 import type { ResolvedStatusOption, ResolvedTagOption } from '@/utils/permission';
@@ -224,6 +225,13 @@ export function SalesOrderCardList({
               </Group>
 
               <Stack gap={4}>
+                {extra.purchaseOrderId && (
+                  <RecordRefLine
+                    label={t('purchaseOrders.link.purchaseOrder')}
+                    text={extra.purchaseOrderCode ?? '—'}
+                    to={ROUTES.PURCHASE_ORDERS.DETAIL.replace(':id', extra.purchaseOrderId)}
+                  />
+                )}
                 <FieldRow
                   label={t('common.labels.customer')}
                   value={resolveSalesOrderCustomerName(order, getCustomerByCode) || '-'}

@@ -365,3 +365,10 @@ export function formatMoney(value: number, currency: PurchaseOrderCurrency): str
   const d = currencyDecimals(currency);
   return value.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
+
+export function poSalesOrder(po: PurchaseOrder): { id: string; number: string } | undefined {
+  const id = typeof po.salesOrderId === 'string' ? po.salesOrderId : '';
+  if (!id) return undefined;
+  const number = typeof po.salesOrderNumber === 'string' ? po.salesOrderNumber : '';
+  return { id, number: number || '—' };
+}

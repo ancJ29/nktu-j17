@@ -93,6 +93,9 @@ export type PurchaseOrder = PartitionedRecordRow & {
   attachments?: PurchaseOrderAttachment[];
 
   receiptIds: string[];
+
+  salesOrderId?: string;
+  salesOrderNumber?: string;
   readyAt?: string;
 
   receivedAt?: string | null;

@@ -121,6 +121,12 @@
   "leadTime": {
     "range": "{{min}}–{{max}} days"
   },
+  "link": {
+    "deleted": "Deleted",
+    "purchaseOrder": "Purchase order",
+    "salesOrder": "Sales order",
+    "unreadable": "Status unreadable"
+  },
   "list": {
     "arrivalsUnreadable": "The receipts could not be read, so the not-arrived figure is not shown.",
     "cancelledTotal": "Cancelled",

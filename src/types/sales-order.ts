@@ -253,6 +253,9 @@ export type SalesOrderExtra = {
   quotationId?: string;
   quotationCode?: string;
 
+  purchaseOrderId?: string;
+  purchaseOrderCode?: string;
+
   clientSpecific?: {
     NKTU?: {
       warehouseNote?: string;

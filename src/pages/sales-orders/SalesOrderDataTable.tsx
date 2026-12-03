@@ -17,6 +17,7 @@ import {
   tableDensity,
 } from '@/utils/permission';
 import { SalesOrderStatusBadgeBase } from '@/components/sales-orders/SalesOrderStatusBadgeBase';
+import { RecordRefLine } from '@/components/RecordRefLine';
 import { SortHeader } from '@/components/SortHeader';
 import { selectionColumn } from '@/components/selectionColumn';
 import { useCustomerStore } from '@/stores/useCustomerStore';
@@ -228,6 +229,13 @@ export function SalesOrderDataTable({
               {item.extra.customerPONumber}
             </Text>
           )}
+          {item.extra?.purchaseOrderId && (
+            <RecordRefLine
+              label={t('purchaseOrders.link.purchaseOrder')}
+              text={item.extra.purchaseOrderCode ?? '—'}
+              to={ROUTES.PURCHASE_ORDERS.DETAIL.replace(':id', item.extra.purchaseOrderId)}
+            />
+          )}
           {item.extra?.deliveryPackageSize && (
             <Text size="xs" c="dimmed" lineClamp={1}>
               {t('salesOrders.detail.deliveryPackageSize')}: {item.extra.deliveryPackageSize}
@@ -396,6 +404,7 @@ export function SalesOrderDataTable({
           ? [
               {
                 key: 'financeDueDate',
+                filter: getColumnFilter?.('financeDueDate'),
                 header: (
                   <SortHeader
                     label={t('salesOrders.finance.dueDateLabel')}
@@ -433,6 +442,7 @@ export function SalesOrderDataTable({
         vatColumn,
         {
           key: 'financeGrandTotal',
+          filter: getColumnFilter?.('financeGrandTotal'),
           header: t('salesOrders.finance.grandTotalLabel'),
           ta: 'right',
           width: '150px',
@@ -444,6 +454,7 @@ export function SalesOrderDataTable({
         },
         {
           key: 'financeInvoice',
+          filter: getColumnFilter?.('financeInvoice'),
           header: t('salesOrders.billing.invoiceLabel'),
           width: '120px',
           render: (item: SalesOrder) =>
@@ -595,6 +606,7 @@ export function SalesOrderDataTable({
         ? [
             {
               key: 'totalIncl',
+              filter: getColumnFilter?.('totalIncl'),
               header: (
                 <SortHeader
                   label={t('salesOrders.billing.totalInclLabel')}

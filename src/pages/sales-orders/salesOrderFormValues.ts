@@ -141,6 +141,7 @@ export function buildSalesOrderFormExtra(
     productWarehouseMemos: string;
     selectedCustomer: Pick<Customer, 'code'> | undefined;
     quotationLink: { id: string; code?: string } | null;
+    purchaseOrderLink: { id: string; code?: string } | null;
     formAttachments: SalesOrderAttachment[];
     pricingEnabled: boolean;
     deliveryRequestsEnabled: boolean;
@@ -152,6 +153,7 @@ export function buildSalesOrderFormExtra(
     productWarehouseMemos,
     selectedCustomer,
     quotationLink,
+    purchaseOrderLink,
     formAttachments,
     pricingEnabled,
     deliveryRequestsEnabled,
@@ -166,6 +168,10 @@ export function buildSalesOrderFormExtra(
     ...(quotationLink && {
       quotationId: quotationLink.id,
       ...(quotationLink.code && { quotationCode: quotationLink.code }),
+    }),
+    ...(purchaseOrderLink && {
+      purchaseOrderId: purchaseOrderLink.id,
+      ...(purchaseOrderLink.code && { purchaseOrderCode: purchaseOrderLink.code }),
     }),
     ...(deliveryRequestsEnabled &&
       (!internalDeliveryAllowed || !values.isInternalDelivery) && {
@@ -214,4 +220,14 @@ export function buildSalesOrderFormExtra(
       },
     }),
   } satisfies SalesOrderExtra;
+}
+
+export function salesOrderPurchaseLink(
+  seeded: { id: string; code?: string } | null,
+  stored: Pick<SalesOrderExtra, 'purchaseOrderId' | 'purchaseOrderCode'> | undefined,
+): { id: string; code?: string } | null {
+  if (seeded) return seeded;
+  return stored?.purchaseOrderId
+    ? { id: stored.purchaseOrderId, code: stored.purchaseOrderCode }
+    : null;
 }

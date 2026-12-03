@@ -1,14 +1,15 @@
 /**
  * What "Tạo đơn hàng" on a purchase order hands the Sales Order form: the customer and the
- * lines, in the form's `copyFrom` envelope (the quotation's route to the same form). The
+ * lines, and the link back to the order, in the form's `copyFrom` envelope (the quotation's route to the same form). The
  * vendor, the purchase prices and the PO's notes never cross; see
  * docs/memo/modules/purchase-orders.md.
  */
-import type { Product, PurchaseOrder } from '@/types';
+import type { Product, PurchaseOrder, SalesOrder } from '@/types';
 import { getProductDefaultUnitPrice } from '@/utils/productPricing';
 import { poCustomer, poItems, poStatus } from './purchaseOrderModel';
 
 export type PurchaseOrderSalesOrderSeed = {
+  purchaseOrderLink: { id: string; code: string };
   customerCode: string;
   customerName: string;
   items: {
@@ -21,14 +22,34 @@ export type PurchaseOrderSalesOrderSeed = {
   }[];
 };
 
-/** Offered on the desktop to a person who may create sales orders, on every status but cancelled. */
+/** What the order's page knows of its linked sales order; an unfinished or failed read is never "none". */
+export type LinkedSalesOrder =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'pending' }
+  | { readonly kind: 'unreadable' }
+  | { readonly kind: 'ok'; readonly order: SalesOrder };
+
+/** Live = neither cancelled nor deleted. */
+function salesOrderLive(order: SalesOrder): boolean {
+  return !order.extra?.isDeleted && order.extra?.cancellation == null;
+}
+
+/**
+ * Offered on the desktop to a person who may create sales orders, on every status but cancelled,
+ * while the order has no live sales order: one at a time (Hau, 12-03).
+ */
 export function salesOrderOffered(args: {
   order: PurchaseOrder | null | undefined;
   isMobile: boolean;
   moduleEnabled: boolean;
   canCreateSalesOrder: boolean;
+  linked: LinkedSalesOrder;
 }): boolean {
+  const free =
+    args.linked.kind === 'none' ||
+    (args.linked.kind === 'ok' && !salesOrderLive(args.linked.order));
   return (
+    free &&
     !!args.order &&
     poStatus(args.order) !== 'cancelled' &&
     !args.isMobile &&
@@ -52,6 +73,7 @@ export function salesOrderSeedFromPurchaseOrder(
   const where = typeof order.locationCode === 'string' ? order.locationCode : '';
   const fromLocationCode = where && offeredLocationCodes.has(where) ? where : undefined;
   return {
+    purchaseOrderLink: { id: order.id, code: order.orderNumber },
     customerCode: customer?.code ?? '',
     customerName: customer?.name ?? '',
     // A material line has no selling product: only product lines cross.

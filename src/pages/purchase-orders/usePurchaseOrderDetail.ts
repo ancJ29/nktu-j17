@@ -24,6 +24,7 @@ import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types';
 import { salesOrderOffered, salesOrderSeedFromPurchaseOrder } from './purchaseOrderSalesOrderSeed';
+import { useLinkedSalesOrder } from './useLinkedSalesOrder';
 import type {
   PurchaseOrder,
   PurchaseOrderAttachment,
@@ -50,6 +51,7 @@ import {
   poItems,
   poLeadTime,
   poReceiptIds,
+  poSalesOrder,
   poStatus,
   poVatRate,
   poVendorNote,
@@ -269,7 +271,10 @@ export function usePurchaseOrderDetail(t: TFunction) {
     navigate(ROUTES.PURCHASE_ORDERS.NEW, { state: { copyFrom } });
   }, [order, navigate]);
 
+  const salesOrderLink = order ? poSalesOrder(order) : undefined;
+  const linkedSalesOrder = useLinkedSalesOrder(salesOrderLink?.id);
   const showSalesOrderCta = salesOrderOffered({
+    linked: linkedSalesOrder,
     order,
     isMobile,
     moduleEnabled: featureFlags.salesOrders.enabled,
@@ -493,6 +498,8 @@ export function usePurchaseOrderDetail(t: TFunction) {
     handleMakeReceipt,
     showSalesOrderCta,
     handleMakeSalesOrder,
+    salesOrderLink,
+    linkedSalesOrder,
     showCopyCta,
     handleCopy,
     receipts,

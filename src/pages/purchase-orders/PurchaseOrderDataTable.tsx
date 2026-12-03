@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
 import type { PurchaseOrder } from '@/types';
 import { DataTable } from '@credo/base-ui/components';
+import type { DataTableColumnFilterConfig } from '@credo/base-ui/hooks';
+import { RecordRefLine } from '@/components/RecordRefLine';
 import { formatDate, formatDayMonth } from '@/utils/dateFormat';
 import {
   isLocationsEnabled,
@@ -24,6 +26,7 @@ import {
   plannedArrivalIso,
   poCustomer,
   poOrderDateIso,
+  poSalesOrder,
   poStatus,
   orderTotal,
 } from './purchaseOrderModel';
@@ -51,6 +54,8 @@ type Props = {
   readonly viewportRef?: Ref<HTMLDivElement>;
 
   readonly onShowItems?: (order: PurchaseOrder) => void;
+
+  readonly getColumnFilter?: (key: string) => DataTableColumnFilterConfig | undefined;
 };
 
 export function ShortDate({ iso }: { readonly iso: string | null | undefined }) {
@@ -70,6 +75,7 @@ export function PurchaseOrderDataTable({
   isLoading,
   viewportRef,
   onShowItems,
+  getColumnFilter,
 }: Props) {
   const { t } = useTranslation();
   const resizableColumns = useColumnWidths('purchase-orders');
@@ -81,6 +87,7 @@ export function PurchaseOrderDataTable({
     () => [
       {
         key: 'orderNumber',
+        filter: getColumnFilter?.('orderNumber'),
         header: t('purchaseOrders.columns.orderNumber'),
         width: '140px',
         render: (item: PurchaseOrder) => (
@@ -103,6 +110,15 @@ export function PurchaseOrderDataTable({
               <Text size="xs" c="dimmed" lineClamp={1}>
                 {t('__new__.01-common.labels.note')}: {item.notes}
               </Text>
+            )}
+            {/* 11 px so the whole number fits the column the 1366 px laptop leaves. */}
+            {poSalesOrder(item) && (
+              <RecordRefLine
+                fz={11}
+                label={t('purchaseOrders.link.salesOrder')}
+                text={poSalesOrder(item)!.number}
+                to={ROUTES.SALES_ORDERS.DETAIL.replace(':id', poSalesOrder(item)!.id)}
+              />
             )}
           </Stack>
         ),
@@ -138,6 +154,7 @@ export function PurchaseOrderDataTable({
       },
       {
         key: 'products',
+        filter: getColumnFilter?.('products'),
         header: t('purchaseOrders.columns.products'),
         width: '110px',
         render: (item: PurchaseOrder) => {
@@ -153,6 +170,7 @@ export function PurchaseOrderDataTable({
         ? [
             {
               key: 'total',
+              filter: getColumnFilter?.('total'),
               header: t('purchaseOrders.columns.total'),
               width: '110px',
               ta: 'right' as const,
@@ -253,7 +271,15 @@ export function PurchaseOrderDataTable({
           ]
         : []),
     ],
-    [t, onShowItems, arrivals, employeeNameById, employeeListNameById, productByCode],
+    [
+      t,
+      onShowItems,
+      arrivals,
+      employeeNameById,
+      employeeListNameById,
+      productByCode,
+      getColumnFilter,
+    ],
   );
 
   return (

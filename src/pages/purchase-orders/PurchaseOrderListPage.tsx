@@ -13,6 +13,8 @@ import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { ListPagination } from '@/components/custom/ListPagination';
 import { device } from '@credo/base-ui/utils';
+import { parseColumnFilters, useColumnFilters } from '@credo/base-ui/hooks';
+import { useColumnFilterLabels } from '@/hooks/useColumnFilterLabels';
 import { useListFilter } from '@/hooks/useListFilter';
 import { useTransactionalRangeRefetch } from '@/hooks/useTransactionalRangeRefetch';
 import {
@@ -37,6 +39,7 @@ import { EMPTY_DATE_RANGE, formatDateRangeLabel } from '@/utils/listFilterDateRa
 import {
   getSalesOrderPicDepartments,
   isLocationsEnabled,
+  isPricingManagementEnabled,
   makeEmployeeDepartmentFilter,
   makePurchaseOrderPicFilter,
   perms,
@@ -45,6 +48,7 @@ import { useListScrollRestoration } from '@/hooks';
 import type { PurchaseOrder } from '@/types';
 import { PurchaseOrderCardList } from './PurchaseOrderCardList';
 import { PurchaseOrderDataTable } from './PurchaseOrderDataTable';
+import { buildPurchaseOrderColumnFilterDefs } from './purchaseOrderColumnFilters';
 import { PURCHASE_ORDER_STATUSES, findPurchaseOrderStatus } from './purchaseOrderStatuses';
 import { PurchaseOrderPreviewDrawer } from './PurchaseOrderPreviewDrawer';
 import { poCustomer, poItems, poStatus, poVendorNote, vnDayOf } from './purchaseOrderModel';
@@ -62,6 +66,7 @@ const isMobile = device.isMobile;
 const canCreate = perms.purchaseOrder.canCreate();
 const locationsEnabled = isLocationsEnabled();
 const showVendor = showPurchaseOrderVendor();
+const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
 const viewScope = purchaseOrderViewScope();
 const picEmployeeFilter = makePurchaseOrderPicFilter();
 
@@ -165,6 +170,35 @@ export function PurchaseOrderListPage() {
     forceRefresh,
   });
 
+  const productByCode = useMemo(() => new Map(products.map((p) => [p.code, p])), [products]);
+  const columnFilterLabels = useColumnFilterLabels();
+  const columnFilterDefs = useMemo(
+    () =>
+      isMobile
+        ? []
+        : buildPurchaseOrderColumnFilterDefs({
+            orders: filters.allOrders,
+            productByCode,
+            priceVisible: showPrice,
+            labels: columnFilterLabels,
+          }),
+    [filters.allOrders, productByCode, columnFilterLabels],
+  );
+  const columnFilterValues = useMemo(
+    () => parseColumnFilters(filters.columnFilters),
+    [filters.columnFilters],
+  );
+  const columnFilters = useColumnFilters(filters.allOrders, columnFilterDefs, {
+    value: columnFilterValues,
+    onChange: filters.setColumnFilters,
+  });
+
+  const appliedColumnFilters = columnFilterDefs.some(
+    (def) => (columnFilterValues[def.key]?.length ?? 0) > 0,
+  )
+    ? filters.columnFilters
+    : '';
+
   const {
     search,
     setSearch,
@@ -176,8 +210,8 @@ export function PurchaseOrderListPage() {
     paginated,
     totalPages,
   } = useListFilter(filters.allOrders, {
-    filters: { _: 'noop' },
-    filterFn: () => true,
+    filters: { columnFilters: appliedColumnFilters },
+    filterFn: columnFilters.predicate,
 
     searchFields: (item) => {
       const fields: (string | undefined)[] = [
@@ -210,7 +244,7 @@ export function PurchaseOrderListPage() {
     [filtered],
   );
 
-  const hasActiveFilters = filters.hasActiveFilters || !!search;
+  const hasActiveFilters = filters.hasActiveFilters || !!search || appliedColumnFilters !== '';
   const showStatusPills = !isMobile;
 
   const statusFilterData = PURCHASE_ORDER_STATUSES.map((s) => ({
@@ -553,6 +587,7 @@ export function PurchaseOrderListPage() {
           isLoading={loading && !initialized}
           viewportRef={scrollViewportRef}
           onShowItems={setItemsOrder}
+          getColumnFilter={columnFilters.filterFor}
         />
       )}
 

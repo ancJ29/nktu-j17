@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { type ColumnFilterValues, serializeColumnFilters } from '@credo/base-ui/hooks';
 import { type DateRangeValue } from '@/types/date-range';
 import {
   EMPTY_DATE_RANGE,
@@ -41,6 +42,7 @@ type PurchaseOrderUrlState = {
   dd?: SerializedDateRange;
   od?: SerializedDateRange;
   rb?: string;
+  cf?: string;
   pg?: number;
 };
 
@@ -56,6 +58,7 @@ function compactState(state: PurchaseOrderUrlState): PurchaseOrderUrlState {
   if (state.dd?.preset) r.dd = state.dd;
   if (state.od?.preset) r.od = state.od;
   if (state.rb) r.rb = state.rb;
+  if (state.cf) r.cf = state.cf;
   if (state.pg && state.pg > DEFAULT_PAGE) r.pg = state.pg;
   return r;
 }
@@ -80,6 +83,8 @@ export function usePurchaseOrderListFilters(storeOrders: PurchaseOrder[], vendor
   const deadlineDateRange = useMemo(() => restoreDateRange(state.dd, EMPTY_DATE_RANGE), [state.dd]);
   const orderDateRange = useMemo(() => restoreDateRange(state.od, EMPTY_DATE_RANGE), [state.od]);
   const requestedByFilter = state.rb ?? null;
+
+  const columnFilters = state.cf ?? '';
   const page = state.pg ?? DEFAULT_PAGE;
 
   const setStatusFilter = useCallback(
@@ -128,6 +133,12 @@ export function usePurchaseOrderListFilters(storeOrders: PurchaseOrder[], vendor
   );
   const setRequestedByFilter = useCallback(
     (value: string | null) => updateState({ rb: value || undefined, pg: undefined }),
+    [updateState],
+  );
+
+  const setColumnFilters = useCallback(
+    (values: ColumnFilterValues) =>
+      updateState({ cf: serializeColumnFilters(values) || undefined, pg: undefined }),
     [updateState],
   );
   const setPage = useCallback(
@@ -207,6 +218,8 @@ export function usePurchaseOrderListFilters(storeOrders: PurchaseOrder[], vendor
     setOrderDateRange,
     requestedByFilter,
     setRequestedByFilter,
+    columnFilters,
+    setColumnFilters,
     page,
     setPage,
     allOrders,

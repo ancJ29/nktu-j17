@@ -11,10 +11,10 @@ export type PurchaseOrderProductsSummary = {
 
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 
-export function purchaseOrderProductsSummary(
+export function purchaseOrderProductNames(
   po: Partial<Record<keyof PurchaseOrder, unknown>>,
   productByCode: ReadonlyMap<string, { readonly name?: string }>,
-): PurchaseOrderProductsSummary {
+): ReadonlyMap<string, string> {
   const lineNames = new Map<string, string>();
   for (const item of poItems(po)) {
     const code = text(item.itemCode);
@@ -22,9 +22,19 @@ export function purchaseOrderProductsSummary(
     const key = code || name;
     if (key && !lineNames.get(key)) lineNames.set(key, name);
   }
-  const names = [...lineNames].map(
-    ([code, name]) => name || text(productByCode.get(code)?.name) || code,
+  return new Map(
+    [...lineNames].map(([code, name]) => [
+      code,
+      name || text(productByCode.get(code)?.name) || code,
+    ]),
   );
+}
+
+export function purchaseOrderProductsSummary(
+  po: Partial<Record<keyof PurchaseOrder, unknown>>,
+  productByCode: ReadonlyMap<string, { readonly name?: string }>,
+): PurchaseOrderProductsSummary {
+  const names = [...purchaseOrderProductNames(po, productByCode).values()];
   const shown = names.slice(0, 2);
   return { names, shown, more: names.length - shown.length };
 }

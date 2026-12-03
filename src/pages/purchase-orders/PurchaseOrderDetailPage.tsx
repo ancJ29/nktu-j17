@@ -82,6 +82,7 @@ import { PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
 import { PurchaseOrderReceiptsInfo } from './PurchaseOrderReceiptsInfo';
 import { PurchaseOrderStatusStrip } from './PurchaseOrderStatusStrip';
 import { PurchaseOrderItemsWithStock } from './PurchaseOrderItemsWithStock';
+import { PurchaseOrderLinkedSalesOrder } from './PurchaseOrderLinkedSalesOrder';
 import { usePurchaseOrderDetail, type ConfirmAction } from './usePurchaseOrderDetail';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
 import { printOffered } from './purchaseOrderStatuses';
@@ -404,6 +405,11 @@ export function PurchaseOrderDetailPage() {
   );
 
   const leadTime = poLeadTime(order);
+  const salesOrderField = d.salesOrderLink ? (
+    <PurchaseOrderLinkedSalesOrder link={d.salesOrderLink} linked={d.linkedSalesOrder} />
+  ) : null;
+
+  const noteSpan = salesOrderField && order.reference?.trim() ? 3 : 4;
   const generalCard = (
     <SectionCard
       icon={<IconClipboardList size={14} />}
@@ -451,6 +457,7 @@ export function PurchaseOrderDetailPage() {
         {order.reference?.trim() && (
           <Field label={t('purchaseOrders.form.referenceLabel')} value={order.reference} mono />
         )}
+        {salesOrderField}
         <Stack gap={4}>
           <FieldLabel>{t('common.labels.assignedTo')}</FieldLabel>
           {extra.assignedTo ? (
@@ -805,11 +812,14 @@ export function PurchaseOrderDetailPage() {
 
         <Grid gutter="md">
           {order.reference?.trim() && (
-            <Grid.Col span={{ base: 12, md: 4 }}>
+            <Grid.Col span={{ base: 12, md: noteSpan }}>
               <Field label={t('purchaseOrders.form.referenceLabel')} value={order.reference} mono />
             </Grid.Col>
           )}
-          <Grid.Col span={{ base: 12, md: 4 }}>
+          {salesOrderField && (
+            <Grid.Col span={{ base: 12, md: noteSpan }}>{salesOrderField}</Grid.Col>
+          )}
+          <Grid.Col span={{ base: 12, md: noteSpan }}>
             <Stack gap={4}>
               <FieldLabel>{t('purchaseOrders.form.vendorNoteLabel')}</FieldLabel>
               {poVendorNote(order).trim() ? (
@@ -823,7 +833,7 @@ export function PurchaseOrderDetailPage() {
               )}
             </Stack>
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 4 }}>
+          <Grid.Col span={{ base: 12, md: noteSpan }}>
             <Stack gap={4}>
               <FieldLabel>{t('__new__.01-common.labels.note')}</FieldLabel>
               {order.notes?.trim() ? (

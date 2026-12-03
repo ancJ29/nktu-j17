@@ -28,6 +28,8 @@ export type SalesOrderListVariant = {
   internalDeliveryFirstSort: boolean;
 
   showWarehouseView: boolean;
+
+  showColumnHeaderFilters: boolean;
 };
 
 export const DEFAULT_SALES_ORDER_LIST_VARIANT: SalesOrderListVariant = {
@@ -42,6 +44,7 @@ export const DEFAULT_SALES_ORDER_LIST_VARIANT: SalesOrderListVariant = {
   statusBadge: DEFAULT_SALES_ORDER_STATUS_BADGE_VARIANT,
   internalDeliveryFirstSort: false,
   showWarehouseView: false,
+  showColumnHeaderFilters: false,
 };
 
 export const NKTU_SALES_ORDER_LIST_VARIANT: SalesOrderListVariant = {
@@ -59,4 +62,5 @@ export const NKTU_SALES_ORDER_LIST_VARIANT: SalesOrderListVariant = {
   internalDeliveryFirstSort: true,
 
   showWarehouseView: true,
+  showColumnHeaderFilters: true,
 };
