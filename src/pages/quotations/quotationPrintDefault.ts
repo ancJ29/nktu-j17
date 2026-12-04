@@ -71,7 +71,7 @@ function buildParts(
           <td class="r">${money(data.subtotal)}</td>
         </tr>
         <tr class="sum">
-          <td class="r" colspan="${labelSpan}">Tiền thuế (${Math.round(data.vatPercent)}%)</td>
+          <td class="r" colspan="${labelSpan}">Tiền thuế (${data.vatPercent.toLocaleString('vi-VN')}%)</td>
           <td class="r">${money(data.vatAmount)}</td>
         </tr>`
     : '';

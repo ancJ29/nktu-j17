@@ -49,8 +49,15 @@ import {
   isBelowSuggestedPrice,
 } from '@/utils/productPricing';
 import { formatNumber } from '@/utils/number';
+import { NumberField } from '@/components/NumberField';
+import {
+  poVatRate,
+  vatRateOfPercent,
+  vatRatePercentOf,
+} from '@/pages/purchase-orders/purchaseOrderModel';
 import { useLookupV2Labels, lookupLabelOf } from '@/hooks';
 import {
+  getPricingVatRate,
   getSalesOrderPicDepartments,
   hasImagesForProducts,
   isQuotationTierPricingEnabled,
@@ -67,7 +74,8 @@ import {
 import {
   isQuotationEditable,
   normalizePriceTiers,
-  quotationTotal,
+  quotationRatePercent,
+  quotationTotals,
   resolveTierPrice,
   type Quotation,
   type QuotationExtra,
@@ -101,6 +109,8 @@ type FormValues = {
   companyId: string;
   note: string;
   lines: FormLine[];
+
+  vatRatePercent: number | undefined;
 };
 
 function detailRoute(id: string): string {
@@ -199,6 +209,7 @@ export function QuotationForm() {
   const [editCode, setEditCode] = useState('');
   const snapshotRef = useRef<Quotation | null>(null);
 
+  const clientVatRate = getPricingVatRate();
   const form = useForm<FormValues>({
     initialValues: {
       customerId: '',
@@ -207,6 +218,7 @@ export function QuotationForm() {
       companyId: '',
       note: QUOTATION_DEFAULT_NOTE,
       lines: [],
+      vatRatePercent: vatRatePercentOf(clientVatRate),
     },
   });
 
@@ -246,6 +258,8 @@ export function QuotationForm() {
         companyId: target.extra.companyId ?? '',
         note: target.extra.note ?? '',
         lines: (target.extra.lines ?? []).map(toFormLine),
+
+        vatRatePercent: vatRatePercentOf(poVatRate(target.extra)),
       };
     },
     () => {
@@ -268,6 +282,7 @@ export function QuotationForm() {
           companyId: copyFrom.extra.companyId ?? defaultCompanyId,
           note: copyFrom.extra.note ?? '',
           lines: (copyFrom.extra.lines ?? []).map(toFormLine),
+          vatRatePercent: vatRatePercentOf(poVatRate(copyFrom.extra) ?? clientVatRate),
         });
       } else {
         const me = getCurrentEmployeeId();
@@ -327,17 +342,15 @@ export function QuotationForm() {
     setTierEditor(null);
   };
 
-  const totalPreview = useMemo(
-    () =>
-      quotationTotal(
-        form.values.lines.map((l) => ({
-          productCode: l.productCode,
-          productName: l.productName,
-          quantity: l.quantity === '' ? 0 : Number(l.quantity),
-          unitPrice: l.unitPrice === '' ? 0 : Number(l.unitPrice),
-        })),
-      ),
-    [form.values.lines],
+  const totals = quotationTotals(
+    form.values.lines.map((l) => ({
+      productCode: l.productCode,
+      productName: l.productName,
+      quantity: l.quantity === '' ? 0 : Number(l.quantity),
+      unitPrice: l.unitPrice === '' ? 0 : Number(l.unitPrice),
+    })),
+    vatRateOfPercent(form.values.vatRatePercent),
+    clientVatRate,
   );
 
   const handleSubmit = useCallback(
@@ -370,6 +383,8 @@ export function QuotationForm() {
         values.customerName.trim() ||
         undefined;
 
+      const vatRate = vatRateOfPercent(values.vatRatePercent) ?? undefined;
+
       setLoading(true);
       try {
         if (isEdit && id) {
@@ -383,6 +398,7 @@ export function QuotationForm() {
             companyId: values.companyId || undefined,
             note: values.note.trim() || undefined,
             lines,
+            vatRate,
           };
 
           const updated = (await quotationBundle.updateSafely({
@@ -411,6 +427,7 @@ export function QuotationForm() {
               ...(values.companyId && { companyId: values.companyId }),
               ...(values.note.trim() && { note: values.note.trim() }),
               lines,
+              ...(vatRate !== undefined && { vatRate }),
             };
             try {
               created = (await quotationBundle.createSafely({
@@ -733,12 +750,50 @@ export function QuotationForm() {
                 </Table>
               )}
               {form.values.lines.length > 0 && (
-                <Group justify="flex-end" mt="md" gap="xs">
-                  <Text size="sm" c="dimmed">
-                    {t('quotations.form.totalLabel')}:
-                  </Text>
-                  <Text fw={700}>{formatNumber(totalPreview)}</Text>
-                </Group>
+                <Stack mt="md" gap="xs" align="flex-end">
+                  <Group gap="xs">
+                    <Text size="sm" c="dimmed">
+                      {t('quotations.form.subtotalLabel')}:
+                    </Text>
+                    <Text size="sm" data-testid="quotation-subtotal">
+                      {formatNumber(totals.subtotal)}
+                    </Text>
+                  </Group>
+                  <Group gap="xs">
+                    <Text size="sm" c="dimmed">
+                      {t('quotations.form.vatRateLabel')}
+                    </Text>
+                    <NumberField
+                      size="xs"
+                      w={80}
+                      min={0}
+                      max={100}
+                      decimalScale={2}
+                      placeholder={String(quotationRatePercent(clientVatRate))}
+                      aria-label={t('quotations.form.vatRateLabel')}
+                      data-testid="quotation-vat-rate"
+                      value={form.values.vatRatePercent}
+                      onChange={(next) => form.setFieldValue('vatRatePercent', next)}
+                    />
+                    <Text size="sm" c="dimmed">
+                      {t('quotations.form.taxLabel', {
+                        rate: formatNumber(quotationRatePercent(totals.rate)),
+                      })}
+                      :
+                    </Text>
+                    <Text size="sm" data-testid="quotation-tax">
+                      {formatNumber(Math.round(totals.tax))}
+                    </Text>
+                  </Group>
+                  <Group gap="xs">
+                    <Text size="sm" c="dimmed">
+                      {t('quotations.form.totalLabel')}:
+                    </Text>
+                    <Text fw={700} data-testid="quotation-total">
+                      {formatNumber(Math.round(totals.total))}
+                    </Text>
+                  </Group>
+                </Stack>
               )}
             </Card>
 

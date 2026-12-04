@@ -280,7 +280,7 @@ export function QuotationList() {
       },
       {
         key: 'total',
-        header: t('quotations.form.totalLabel'),
+        header: t('quotations.form.subtotalLabel'),
         ta: 'right' as const,
         width: '140px',
         render: (row: Quotation) => (

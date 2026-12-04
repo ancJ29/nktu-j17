@@ -70,8 +70,11 @@
     "productLabel": "Sản phẩm",
     "productPlaceholder": "Chọn sản phẩm",
     "quantityLabel": "Số lượng",
+    "subtotalLabel": "Tạm tính",
+    "taxLabel": "Thuế ({{rate}}%)",
     "totalLabel": "Tổng cộng",
-    "unitLabel": "Đơn vị"
+    "unitLabel": "Đơn vị",
+    "vatRateLabel": "Thuế suất (%)"
   },
   "fromQuotation": "Từ báo giá",
   "newTitle": "Báo giá mới",

@@ -5,13 +5,24 @@ import { useTranslation } from 'react-i18next';
 import { ProductLink } from '@/components/ProductLink';
 import { lookupLabelOf, useLookupV2Labels, useProductPhotoByCode } from '@/hooks';
 import { formatNumber } from '@/utils/number';
-import { hasImagesForProducts, isQuotationTierPricingEnabled } from '@/utils/permission';
-import { quotationTotal, type QuotationLine } from './types';
+import {
+  getPricingVatRate,
+  hasImagesForProducts,
+  isQuotationTierPricingEnabled,
+} from '@/utils/permission';
+import { quotationRatePercent, quotationTotals, type QuotationLine } from './types';
 
 const showProductPhoto = hasImagesForProducts();
 const showPriceTiers = isQuotationTierPricingEnabled();
 
-export function QuotationLinesTable({ lines }: { readonly lines: readonly QuotationLine[] }) {
+export function QuotationLinesTable({
+  lines,
+  vatRate,
+}: {
+  readonly lines: readonly QuotationLine[];
+
+  readonly vatRate: number | undefined;
+}) {
   const { t } = useTranslation();
   const unitLabels = useLookupV2Labels('product-unit');
   const photoByCode = useProductPhotoByCode();
@@ -23,6 +34,8 @@ export function QuotationLinesTable({ lines }: { readonly lines: readonly Quotat
       </Text>
     );
   }
+
+  const totals = quotationTotals([...lines], vatRate, getPricingVatRate());
 
   return (
     <Table striped withRowBorders={false}>
@@ -86,10 +99,28 @@ export function QuotationLinesTable({ lines }: { readonly lines: readonly Quotat
       <Table.Tfoot>
         <Table.Tr>
           <Table.Td colSpan={3} style={{ textAlign: 'right', fontWeight: 600 }}>
+            {t('quotations.form.subtotalLabel')}
+          </Table.Td>
+          <Table.Td style={{ textAlign: 'right' }} data-testid="quotation-subtotal">
+            <Text>{formatNumber(totals.subtotal)}</Text>
+          </Table.Td>
+        </Table.Tr>
+        <Table.Tr>
+          <Table.Td colSpan={3} style={{ textAlign: 'right', fontWeight: 600 }}>
+            {t('quotations.form.taxLabel', {
+              rate: formatNumber(quotationRatePercent(totals.rate)),
+            })}
+          </Table.Td>
+          <Table.Td style={{ textAlign: 'right' }} data-testid="quotation-tax">
+            <Text>{formatNumber(Math.round(totals.tax))}</Text>
+          </Table.Td>
+        </Table.Tr>
+        <Table.Tr>
+          <Table.Td colSpan={3} style={{ textAlign: 'right', fontWeight: 600 }}>
             {t('quotations.form.totalLabel')}
           </Table.Td>
-          <Table.Td style={{ textAlign: 'right' }}>
-            <Text fw={700}>{formatNumber(quotationTotal([...lines]))}</Text>
+          <Table.Td style={{ textAlign: 'right' }} data-testid="quotation-total">
+            <Text fw={700}>{formatNumber(Math.round(totals.total))}</Text>
           </Table.Td>
         </Table.Tr>
       </Table.Tfoot>

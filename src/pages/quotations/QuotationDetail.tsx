@@ -75,7 +75,8 @@ import {
   canTransitionQuotation,
   isQuotationEditable,
   quotationBadgeProps,
-  quotationTotal,
+  quotationPrintAmounts,
+  quotationSalesOrderCopy,
   type Quotation,
   type QuotationStatus,
 } from './types';
@@ -353,10 +354,7 @@ export function QuotationDetail() {
       photoUrl: photoByCode.get(l.productCode),
       ...(showPriceTiers && l.priceTiers?.length ? { priceTiers: l.priceTiers } : {}),
     }));
-    const subtotal = quotationTotal(q.extra.lines ?? []);
-    const vatRate = includeVat ? getPricingVatRate() : 0;
-    const vatAmount = subtotal * vatRate;
-    const grandTotal = subtotal + vatAmount;
+    const amounts = quotationPrintAmounts(q.extra, getPricingVatRate(), includeVat);
     const d = new Date(q.createdAt);
     const dateText = `Ngày ${String(d.getDate()).padStart(2, '0')} tháng ${d.getMonth() + 1} năm ${d.getFullYear()}`;
     return {
@@ -371,11 +369,8 @@ export function QuotationDetail() {
         phone: cust?.phone ?? '',
       },
       lines: noteLines,
-      subtotal,
-      vatPercent: +(vatRate * 100).toFixed(2),
-      vatAmount,
-      grandTotal,
-      amountInWords: readVietnameseMoney(grandTotal),
+      ...amounts,
+      amountInWords: readVietnameseMoney(amounts.grandTotal),
       showPhoto: showProductPhoto,
       showVat: includeVat,
     };
@@ -423,21 +418,7 @@ export function QuotationDetail() {
   const handleGenerateSalesOrder = useCallback(() => {
     if (!quotation) return;
     navigate(ROUTES.SALES_ORDERS.NEW, {
-      state: {
-        copyFrom: {
-          customerCode: quotation.extra.customerCode,
-          customerName: quotation.extra.customerName,
-          notes: quotation.extra.note || '',
-          items: (quotation.extra.lines ?? []).map((l) => ({
-            productCode: l.productCode,
-            productName: l.productName,
-            quantity: l.quantity,
-            unit: l.unit ?? '',
-            unitPrice: l.unitPrice,
-          })),
-          quotationLink: { id: quotation.id, code: quotation.extra.code },
-        },
-      },
+      state: { copyFrom: quotationSalesOrderCopy(quotation, getPricingVatRate()) },
     });
   }, [quotation, navigate]);
 
@@ -611,7 +592,7 @@ export function QuotationDetail() {
               icon={<IconListDetails size={14} />}
               title={t('quotations.form.linesLabel')}
             >
-              <QuotationLinesTable lines={lines} />
+              <QuotationLinesTable lines={lines} vatRate={quotation.extra.vatRate} />
             </SectionCard>
           </Grid.Col>
 

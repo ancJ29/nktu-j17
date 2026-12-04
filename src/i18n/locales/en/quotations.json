@@ -70,8 +70,11 @@
     "productLabel": "Product",
     "productPlaceholder": "Select product",
     "quantityLabel": "Quantity",
+    "subtotalLabel": "Subtotal",
+    "taxLabel": "Tax ({{rate}}%)",
     "totalLabel": "Total",
-    "unitLabel": "Unit"
+    "unitLabel": "Unit",
+    "vatRateLabel": "Tax rate (%)"
   },
   "fromQuotation": "From quotation",
   "newTitle": "New quotation",

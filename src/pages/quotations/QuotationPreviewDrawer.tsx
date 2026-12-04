@@ -107,7 +107,7 @@ export function QuotationPreviewDrawer({
 
           <Divider variant="dashed" />
 
-          <QuotationLinesTable lines={extra.lines ?? []} />
+          <QuotationLinesTable lines={extra.lines ?? []} vatRate={extra.vatRate} />
         </Stack>
       )}
     </Drawer>
