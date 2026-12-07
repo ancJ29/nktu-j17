@@ -199,6 +199,8 @@ export function createPartitionedRecordsStore<T extends PartitionedRecordRow>(
     item: Record<string, unknown>;
 
     partitionKey?: string;
+
+    retryListConflict?: boolean;
   }): Promise<T> {
     let attempt = 0;
     while (true) {
@@ -221,6 +223,7 @@ export function createPartitionedRecordsStore<T extends PartitionedRecordRow>(
         if (
           isListVersionConflict(err) &&
           args.partitionKey &&
+          args.retryListConflict !== false &&
           attempt < MAX_LIST_CONFLICT_RETRIES
         ) {
           await resyncPartition(args.partitionKey);

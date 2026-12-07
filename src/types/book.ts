@@ -25,6 +25,8 @@ export type BookEntryExtra = {
   vendorName?: string;
   vendorItemCode?: string;
 
+  sourceKey?: string;
+
   createdBy: string;
   updatedBy?: string;
 

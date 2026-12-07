@@ -28,11 +28,13 @@ import {
   formatMoney,
   orderTotal,
   poCurrency,
+  poExtra,
   poOrderDateIso,
 } from '@/pages/purchase-orders/purchaseOrderModel';
 import type { PurchaseOrder } from '@/types';
 import { businessDateString } from '@/utils/code';
 import { formatDate } from '@/utils/dateFormat';
+import { employeeDisplayName } from '@/utils/employeeDisplayName';
 import { OVERDUE_ROW_BG, PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
 import { defaultLastNDaysRange } from '@/utils/listFilterDateRange';
 import { perms } from '@/utils/permission';
@@ -43,8 +45,10 @@ import {
 } from '@/pages/purchase-orders/purchaseOrderViewScope';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
 import { PaymentNoteCell } from './PaymentNoteCell';
+import { PaymentStaffCell } from './PaymentStaffCell';
 import { PaymentsLoadError } from './PaymentsLoadError';
 import { bulkMark } from './bulkMarkPayments';
+import { usePaymentStaff } from './usePaymentStaff';
 import { createdInWindow, usePaymentsWindowLoad } from './paymentsWindow';
 import { usePaymentsUrlState } from './paymentsUrlState';
 import {
@@ -90,6 +94,7 @@ export function PayablesTab() {
     })),
   );
   const { items: vendors, loadAll: loadVendors, initialized: vendorsInit } = useVendorStore();
+  const employeeById = usePaymentStaff();
 
   useEffect(() => {
     if (showVendor && !vendorsInit) loadVendors();
@@ -176,6 +181,7 @@ export function PayablesTab() {
   const isOverdueRow = (po: PurchaseOrder) => payableOf(po, today)?.bucket === 'overdue';
   const rowBg = (po: PurchaseOrder) => (isOverdueRow(po) ? OVERDUE_ROW_BG : undefined);
   const leftOf = (po: PurchaseOrder) => payableOf(po, today)?.remaining ?? 0;
+  const staffOf = (po: PurchaseOrder) => employeeById.get(poExtra(po).assignedTo ?? '');
 
   const canBulk = !isMobile && canMark;
   const selectable = useMemo(
@@ -261,6 +267,12 @@ export function PayablesTab() {
           ]
         : []),
       {
+        key: 'pic',
+        header: t('common.labels.assignedTo'),
+        width: '100px',
+        render: (po) => <PaymentStaffCell employee={staffOf(po)} />,
+      },
+      {
         key: 'currency',
         header: t('payments.payable.columns.currency'),
         width: '90px',
@@ -310,12 +322,12 @@ export function PayablesTab() {
       {
         key: 'note',
         header: t('payments.columns.note'),
-        width: '240px',
+        width: '140px',
         render: (po) => <PaymentNoteCell text={po.notes} />,
       },
     ],
 
-    [t, today, vendorByCode],
+    [t, today, vendorByCode, employeeById],
   );
 
   const tableColumns = useMemo(() => {
@@ -519,6 +531,12 @@ export function PayablesTab() {
                     <PurchaseOrderPaymentState order={po} />
                   </Group>
                   {showVendor && <Text size="sm">{vendorName(po)}</Text>}
+                  {poExtra(po).assignedTo && (
+                    <Text size="xs" lh={1.3} truncate>
+                      {t('common.labels.assignedTo')}:{' '}
+                      {employeeDisplayName(staffOf(po), 'shortName') || '—'}
+                    </Text>
+                  )}
                   <Group justify="space-between">
                     <Text size="sm" c="dimmed">
                       {t('payments.payable.columns.total')}

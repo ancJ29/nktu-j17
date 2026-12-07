@@ -21,6 +21,8 @@ export type SalesOrderFormVariant = {
 
   customerPicker: 'selector' | 'nameCodeSelect';
 
+  paymentDeadlineRequired?: boolean;
+
   clientSpecific?: {
     NKTU?: {
       deliveryMethodDrivesInternalDelivery?: boolean;
@@ -60,6 +62,7 @@ export const NKTU_SALES_ORDER_FORM_VARIANT: SalesOrderFormVariant = {
   itemProductPhotoButton: true,
   headerLayout: 'compactFourColumn',
   customerPicker: 'nameCodeSelect',
+  paymentDeadlineRequired: true,
   clientSpecific: {
     NKTU: {
       deliveryMethodDrivesInternalDelivery: true,

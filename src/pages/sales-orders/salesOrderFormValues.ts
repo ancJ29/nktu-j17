@@ -13,6 +13,16 @@ export function isWarehouseNoteMissing(args: {
   return !!args.requiredOnCreate && !args.isEdit && !args.isDriverDept && !args.note.trim();
 }
 
+export function isPaymentDeadlineMissing(args: {
+  required: boolean | undefined;
+  fieldShown: boolean;
+  isEdit: boolean;
+  savedDay: string;
+  day: string;
+}): boolean {
+  return !!args.required && args.fieldShown && (!args.isEdit || !!args.savedDay) && !args.day;
+}
+
 export const DEFAULT_VAT_PERCENT = 8;
 
 export type ItemFormValues = {

@@ -1,4 +1,20 @@
 {
+  "cashBook": {
+    "action": "Ghi thu chi",
+    "amount": "Chi: {{amount}} đ",
+    "descAdvance": "Tạm ứng tiền xe - {{name}}",
+    "descDay": "Chi phí xe - {{name}} - {{date}}",
+    "descFuel": "Xăng dầu - {{name}}",
+    "descOther": "{{content}} - {{name}}",
+    "descPayment": "Trả tiền xe - {{name}}",
+    "description": "Diễn giải",
+    "logged": "Đã ghi thu chi",
+    "readFailed": "Không đọc được thu chi nên chưa ghi được. Hãy tải lại trang.",
+    "taken": "Khoản này đã được ghi thu chi.",
+    "title": "Ghi thu chi",
+    "writeFailed": "Không ghi được thu chi.",
+    "written": "Đã ghi thu chi."
+  },
   "columns": {
     "date": "Ngày",
     "distance": "Quãng đường",

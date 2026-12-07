@@ -22,6 +22,7 @@ import { SortHeader } from '@/components/SortHeader';
 import { selectionColumn } from '@/components/selectionColumn';
 import { useCustomerStore } from '@/stores/useCustomerStore';
 import { resolveSalesOrderCustomerName } from '@/utils/customerDisplay';
+import { employeeShortNameById } from '@/utils/employeeDisplayName';
 import { getSalesOrderReadyDate } from '@/utils/salesOrderReadyDate';
 import { isCheatCompletedSalesOrder } from '@/utils/salesOrderCheatMarker';
 import {
@@ -145,11 +146,11 @@ export function SalesOrderDataTable({
   const navigate = useNavigate();
   const { getByCode: getCustomerByCode } = useCustomerStore();
 
-  const employeeMap = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const e of employees) m.set(e.id, e.name);
-    return m;
-  }, [employees]);
+  const shortNameById = useMemo(() => employeeShortNameById(employees), [employees]);
+  const fullNameById = useMemo(
+    () => new Map(employees.map((e) => [e.id, e.name] as const)),
+    [employees],
+  );
 
   const financeMode = view === 'finance';
 
@@ -280,7 +281,11 @@ export function SalesOrderDataTable({
       ),
       render: (item: SalesOrder) => {
         const staffId = item.extra?.assignedStaff;
-        return <Text size="sm">{staffId ? (employeeMap.get(staffId) ?? '-') : '-'}</Text>;
+        return (
+          <Text size="sm" title={staffId ? fullNameById.get(staffId) : undefined}>
+            {staffId ? (shortNameById.get(staffId) ?? '-') : '-'}
+          </Text>
+        );
       },
     };
 
@@ -298,13 +303,17 @@ export function SalesOrderDataTable({
                 firstDir="asc"
               />
             ),
-            render: (item: SalesOrder) => (
-              <Text size="sm">
-                {formatWarehouseStaffNames(readWarehouseStaff(item.extra), (id) =>
-                  employeeMap.get(id),
-                ) || '-'}
-              </Text>
-            ),
+            render: (item: SalesOrder) => {
+              const ids = readWarehouseStaff(item.extra);
+              return (
+                <Text
+                  size="sm"
+                  title={formatWarehouseStaffNames(ids, (id) => fullNameById.get(id)) || undefined}
+                >
+                  {formatWarehouseStaffNames(ids, (id) => shortNameById.get(id)) || '-'}
+                </Text>
+              );
+            },
           },
         ]
       : [];
@@ -693,7 +702,8 @@ export function SalesOrderDataTable({
     sortField,
     onSortChange,
     getCustomerByCode,
-    employeeMap,
+    shortNameById,
+    fullNameById,
     resolveStatus,
     resolveDeliveryMethod,
     tagOptions,

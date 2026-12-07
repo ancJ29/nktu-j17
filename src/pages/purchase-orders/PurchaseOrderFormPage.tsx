@@ -9,6 +9,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Switch,
   Table,
   Text,
   TextInput,
@@ -114,6 +115,7 @@ import {
   vatRateOfPercent,
   vatRatePercentOf,
 } from './purchaseOrderModel';
+import { VatRateSelect } from './VatRateSelect';
 import { defaultPurchaseOrderPic } from './purchaseOrderPic';
 import { savePurchaseOrder } from './savePurchaseOrder';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
@@ -154,6 +156,7 @@ type FormValues = {
 
   customerCode: string;
   customerName: string;
+  isIndividualCustomer: boolean;
   locationCode: string;
   locationName: string;
   currency: PurchaseOrderCurrency;
@@ -495,6 +498,10 @@ export function PurchaseOrderFormPage() {
     () => ({
       vendorCode: (v) => (showVendor && !v ? t('purchaseOrders.validation.vendorRequired') : null),
       orderDate: (v) => (!v ? t('purchaseOrders.validation.orderDateRequired') : null),
+      customerName: (v, vals) =>
+        vals.isIndividualCustomer && !v.trim()
+          ? t('salesOrders.validation.customerNameRequired')
+          : null,
 
       notes: (v) => (!isEdit && !v.trim() ? t('purchaseOrders.validation.notesRequired') : null),
       ...(locationsEnabled && {
@@ -531,6 +538,7 @@ export function PurchaseOrderFormPage() {
       vendorName: '',
       customerCode: '',
       customerName: '',
+      isIndividualCustomer: false,
       locationCode: locationsEnabled ? '' : DEFAULT_LOCATION_CODE,
       locationName: '',
       currency: 'VND',
@@ -583,6 +591,7 @@ export function PurchaseOrderFormPage() {
         vendorName: r.vendorName ?? '',
         customerCode: poCustomer(r)?.code ?? '',
         customerName: poCustomer(r)?.name ?? '',
+        isIndividualCustomer: r.isIndividualCustomer === true,
         locationCode: r.locationCode ?? '',
         locationName: r.locationName ?? '',
         currency: poCurrency(r),
@@ -650,6 +659,7 @@ export function PurchaseOrderFormPage() {
       vendorName: copyFrom.vendorName,
       customerCode: copyFrom.customerCode ?? '',
       customerName: copyFrom.customerName ?? '',
+      isIndividualCustomer: copyFrom.isIndividualCustomer ?? false,
       locationCode: copyFrom.locationCode,
       locationName: copyFrom.locationName,
       currency: copyFrom.currency,
@@ -884,6 +894,7 @@ export function PurchaseOrderFormPage() {
 
             customerCode: values.customerCode.trim(),
             customerName: values.customerName.trim(),
+            isIndividualCustomer: values.isIndividualCustomer,
             locationCode,
             locationName,
             reference: values.reference.trim(),
@@ -1041,19 +1052,44 @@ export function PurchaseOrderFormPage() {
                   error={form.errors.vendorCode}
                 />
               )}
-              <CustomerSelector
-                label={t('purchaseOrders.form.customerLabel')}
-                placeholder={t('purchaseOrders.form.customerPlaceholder')}
-                clearable
+              <Stack gap="xs">
+                <Switch
+                  label={t('salesOrders.form.isIndividualCustomerLabel')}
+                  description={t('salesOrders.form.isIndividualCustomerDesc')}
+                  data-testid="po-individual-customer"
+                  checked={values.isIndividualCustomer}
 
-                value={
-                  values.customerCode ? (getCustomerByCode(values.customerCode)?.id ?? null) : null
-                }
-                onChange={(sel) => {
-                  form.setFieldValue('customerCode', sel?.customer.code ?? '');
-                  form.setFieldValue('customerName', sel?.name ?? '');
-                }}
-              />
+                  onChange={(e) => {
+                    form.setFieldValue('isIndividualCustomer', e.currentTarget.checked);
+                    form.setFieldValue('customerCode', '');
+                    form.setFieldValue('customerName', '');
+                  }}
+                />
+                {values.isIndividualCustomer ? (
+                  <TextInput
+                    label={t('salesOrders.form.customerNameLabel')}
+                    withAsterisk
+                    data-testid="po-customer-name"
+                    {...form.getInputProps('customerName')}
+                  />
+                ) : (
+                  <CustomerSelector
+                    label={t('purchaseOrders.form.customerLabel')}
+                    placeholder={t('purchaseOrders.form.customerPlaceholder')}
+                    clearable
+
+                    value={
+                      values.customerCode
+                        ? (getCustomerByCode(values.customerCode)?.id ?? null)
+                        : null
+                    }
+                    onChange={(sel) => {
+                      form.setFieldValue('customerCode', sel?.customer.code ?? '');
+                      form.setFieldValue('customerName', sel?.name ?? '');
+                    }}
+                  />
+                )}
+              </Stack>
               {locationsEnabled && (
                 <Select
                   label={t('purchaseOrders.form.locationLabel')}
@@ -1235,12 +1271,9 @@ export function PurchaseOrderFormPage() {
                             <Text size="sm" c="dimmed">
                               {t('purchaseOrders.form.vatRateLabel')}
                             </Text>
-                            <NumberField
+                            <VatRateSelect
                               size="xs"
-                              w={80}
-                              min={0}
-                              max={100}
-                              decimalScale={2}
+                              w={90}
                               aria-label={t('purchaseOrders.form.vatRateLabel')}
                               data-testid="po-vat-rate"
                               value={values.vatRatePercent}

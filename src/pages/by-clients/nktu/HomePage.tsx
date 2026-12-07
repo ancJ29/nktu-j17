@@ -37,6 +37,7 @@ import {
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { useCustomerStore } from '@/stores/useCustomerStore';
 import { resolveSalesOrderCustomerName } from '@/utils/customerDisplay';
+import { employeeShortNameById } from '@/utils/employeeDisplayName';
 import { getSalesOrderReadyMs } from '@/utils/salesOrderReadyDate';
 import { defaultLastNDaysRange } from '@/utils/listFilterDateRange';
 import { formatDate } from '@/utils/dateFormat';
@@ -153,11 +154,7 @@ export default function HomePage() {
 
   const canSeeRequests = salesDeptScoped || canViewAllRequests || canViewSelfRequests;
 
-  const employeeName = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const e of empStore.items) m.set(e.id, e.name);
-    return m;
-  }, [empStore.items]);
+  const employeeName = useMemo(() => employeeShortNameById(empStore.items), [empStore.items]);
 
   const getCustomerByCode = useCallback(
     (code: string): Customer | undefined => custStore.getByCode(code),

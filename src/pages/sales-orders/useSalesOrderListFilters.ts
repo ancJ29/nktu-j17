@@ -32,6 +32,7 @@ import {
   statusSelectionForPick,
 } from '@/utils/statusSelectionForPick';
 import { todayInVnDateString } from '@/utils/dateTimeField';
+import { employeeShortNameById } from '@/utils/employeeDisplayName';
 import {
   effectiveStatusSelection,
   matchesPaymentFilter,
@@ -112,8 +113,7 @@ export function useSalesOrderListFilters(
   const sortLookups = useMemo(() => {
     const customerByCode = new Map<string, Customer>();
     for (const c of customers) customerByCode.set(c.code, c);
-    const employeeNameById = new Map<string, string>();
-    for (const e of employees) employeeNameById.set(e.id, e.name);
+    const employeeNameById = employeeShortNameById(employees);
     return {
       resolveStatus: salesOrderFieldOptions.resolveStatus,
       statusOrder: STATUS_ORDER,

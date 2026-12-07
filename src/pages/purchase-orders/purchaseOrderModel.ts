@@ -187,6 +187,17 @@ export function vatRatePercentOf(rate: number | null): number | undefined {
   return rate === null ? undefined : Math.round(rate * 10_000) / 100;
 }
 
+const VAT_PERCENT_CHOICES = [0, 8, 10];
+
+export function vatPercentKey(percent: number): number {
+  return Math.round(percent * 100) / 100;
+}
+
+export function vatPercentChoices(clientRate: number, ...recordPercents: number[]): number[] {
+  const all = [...VAT_PERCENT_CHOICES, clientRate * 100, ...recordPercents].map(vatPercentKey);
+  return [...new Set(all)].sort((a, b) => a - b);
+}
+
 export function vatRateOfPercent(percent: number | undefined): number | null {
   return typeof percent === 'number' && Number.isFinite(percent) && percent >= 0 && percent <= 100
     ? percent / 100

@@ -640,7 +640,6 @@ export function PurchaseOrderDetailPage() {
           marker={order.orderNumber ?? ''}
           currentUserId={d.currentEmployee?.id}
           currentUserName={d.currentEmployee?.name}
-          uploadControl={isMobile ? 'button' : 'auto'}
         />
       </SectionCard>
     </div>

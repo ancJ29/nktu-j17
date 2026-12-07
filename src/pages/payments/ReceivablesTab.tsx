@@ -22,6 +22,7 @@ import { setSalesOrderQueryRange, useSalesOrderStore } from '@/stores/useSalesOr
 import { useCustomerStore } from '@/stores/useCustomerStore';
 import type { SalesOrder } from '@/types';
 import { resolveSalesOrderCustomerName } from '@/utils/customerDisplay';
+import { employeeDisplayName } from '@/utils/employeeDisplayName';
 import { formatDate } from '@/utils/dateFormat';
 import { todayInVnDateString } from '@/utils/dateTimeField';
 import { OVERDUE_ROW_BG, PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
@@ -30,8 +31,10 @@ import { getPricingVatRate, isPricingManagementEnabled, perms } from '@/utils/pe
 import { getSalesOrderReadyDate } from '@/utils/salesOrderReadyDate';
 import { computeSalesOrderTotals, isSalesOrderOverdue } from '@/utils/salesOrderPricing';
 import { PaymentNoteCell } from './PaymentNoteCell';
+import { PaymentStaffCell } from './PaymentStaffCell';
 import { PaymentsLoadError } from './PaymentsLoadError';
 import { bulkMark } from './bulkMarkPayments';
+import { usePaymentStaff } from './usePaymentStaff';
 import {
   PAID_IN_FULL_PATCH,
   isMarkable,
@@ -82,6 +85,7 @@ export function ReceivablesTab() {
     initialized: customersInit,
     getByCode,
   } = useCustomerStore();
+  const employeeById = usePaymentStaff();
 
   useEffect(() => {
     if (!customersInit) loadCustomers();
@@ -209,6 +213,7 @@ export function ReceivablesTab() {
   const rowBg = (o: SalesOrder) => (isOverdueRow(o) ? OVERDUE_ROW_BG : undefined);
   const customerName = (o: SalesOrder) => resolveSalesOrderCustomerName(o, getByCode) ?? '-';
   const leftOf = (o: SalesOrder) => receivableOf(o, todayVn, vatRate)?.remaining ?? 0;
+  const staffOf = (o: SalesOrder) => employeeById.get(o.extra?.assignedStaff ?? '');
 
   const columns = useMemo<Array<DataTableColumn<SalesOrder>>>(
     () => [
@@ -233,6 +238,12 @@ export function ReceivablesTab() {
         header: t('common.labels.customer'),
         width: '200px',
         render: (o) => <Text fz="md">{customerName(o)}</Text>,
+      },
+      {
+        key: 'pic',
+        header: t('common.labels.assignedTo'),
+        width: '100px',
+        render: (o) => <PaymentStaffCell employee={staffOf(o)} />,
       },
       {
         key: 'grandTotal',
@@ -278,12 +289,12 @@ export function ReceivablesTab() {
       {
         key: 'note',
         header: t('payments.columns.note'),
-        width: '240px',
+        width: '140px',
         render: (o) => <PaymentNoteCell text={o.notes} />,
       },
     ],
 
-    [t, todayVn, getByCode],
+    [t, todayVn, getByCode, employeeById],
   );
 
   const tableColumns = useMemo(() => {
@@ -471,6 +482,12 @@ export function ReceivablesTab() {
                     <SalesOrderPaymentMark order={o} vatRate={vatRate} todayVn={todayVn} />
                   </Group>
                   <Text size="sm">{customerName(o)}</Text>
+                  {o.extra?.assignedStaff && (
+                    <Text size="xs" lh={1.3} truncate>
+                      {t('common.labels.assignedTo')}:{' '}
+                      {employeeDisplayName(staffOf(o), 'shortName') || '—'}
+                    </Text>
+                  )}
                   <Group justify="space-between">
                     <Text size="sm" c="dimmed">
                       {t('payments.receivable.columns.total')}

@@ -12,6 +12,8 @@ export type PurchaseOrderSalesOrderSeed = {
   purchaseOrderLink: { id: string; code: string };
   customerCode: string;
   customerName: string;
+  /** A "Khách lẻ" order's sales order opens as one too. */
+  isIndividualCustomer?: boolean;
   items: {
     productCode: string;
     productName: string;
@@ -76,6 +78,7 @@ export function salesOrderSeedFromPurchaseOrder(
     purchaseOrderLink: { id: order.id, code: order.orderNumber },
     customerCode: customer?.code ?? '',
     customerName: customer?.name ?? '',
+    ...(order.isIndividualCustomer === true ? { isIndividualCustomer: true } : {}),
     // A material line has no selling product: only product lines cross.
     items: poItems(order)
       .filter((line) => line.itemType === 'product')

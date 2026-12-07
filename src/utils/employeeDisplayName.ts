@@ -11,3 +11,9 @@ export function employeeDisplayName(
   }
   return employee.name;
 }
+
+export function employeeShortNameById(
+  employees: ReadonlyArray<{ id: string; name: string; extra?: { shortName?: string } }>,
+): Map<string, string> {
+  return new Map(employees.map((e) => [e.id, employeeDisplayName(e, 'shortName')] as const));
+}

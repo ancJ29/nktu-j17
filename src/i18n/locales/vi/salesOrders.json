@@ -436,6 +436,7 @@
     "productCodeRequired": "Vui lòng nhập mã SP",
     "productNameRequired": "Vui lòng nhập tên SP",
     "unitPriceRequired": "Đơn giá không được âm",
+    "paymentDeadlineRequired": "Vui lòng chọn hạn thanh toán",
     "warehouseNoteRequired": "Vui lòng nhập ghi chú cho kho"
   }
 }

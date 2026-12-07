@@ -48,6 +48,7 @@ import { LogPhotoCell, LogPhotoGalleryModal } from '../operation-logs/OperationL
 import type { TFn } from '../operation-logs/operationLogConfig';
 import { OdometerCostLines } from './OdometerCostLines';
 import { balanceColor } from './balanceColor';
+import { CashBookCell, CashBookConfirm } from './CashBookLog';
 import { OdometerFuelLedger } from './OdometerFuelLedger';
 import { OdometerLogModal } from './OdometerLogModal';
 import {
@@ -55,9 +56,11 @@ import {
   buildPaybackHistory,
   dayKey,
   dayToDate,
+  historyInRange,
   type DayRange,
   type DayStatement,
 } from './fuelLedgerModel';
+import { useCashBookLink } from './useCashBookLink';
 import { useFuelLedgerData } from './useFuelLedgerData';
 import {
   buildComplianceGrid,
@@ -135,11 +138,14 @@ export function OdometerLogListPage() {
   );
 
   const ledger = useFuelLedgerData(canViewAll && tab !== 'compliance');
-  const dayStatements = useMemo(() => {
-    if (!ledger.data) return undefined;
-    const histories = buildPaybackHistory({ roster, ...ledger.data, resets: ledger.resets });
-    return buildDayStatements(histories, ledger.data.logs);
-  }, [roster, ledger.data, ledger.resets]);
+  const histories = useMemo(
+    () => ledger.data && buildPaybackHistory({ roster, ...ledger.data, resets: ledger.resets }),
+    [roster, ledger.data, ledger.resets],
+  );
+  const dayStatements = useMemo(
+    () => histories && ledger.data && buildDayStatements(histories, ledger.data.logs),
+    [histories, ledger.data],
+  );
 
   const scoped = useMemo(() => {
     const live = liveLogs(items as OdometerLog[]);
@@ -165,6 +171,18 @@ export function OdometerLogListPage() {
     }),
     [dateRange, today],
   );
+
+  const oldestShown = useMemo(() => {
+    if (tab !== 'fuel') return days.from;
+    return (histories ?? [])
+      .map((h) => historyInRange(h, days))
+      .flatMap((h) => [...h.periods, ...h.earlier.flatMap((count) => count.periods)])
+      .reduce((oldest, p) => (p.from < oldest ? p.from : oldest), days.from);
+  }, [tab, histories, days]);
+  const cashBook = useCashBookLink({
+    active: canViewAll && tab !== 'compliance',
+    since: oldestShown,
+  });
 
   const grid = useMemo(
     () =>
@@ -287,6 +305,7 @@ export function OdometerLogListPage() {
                 <Table.Th ta="right">{t('odometerLog.columns.remaining')}</Table.Th>
                 <Table.Th>{t('odometerLog.columns.photo')}</Table.Th>
                 <Table.Th>{t('odometerLog.columns.note')}</Table.Th>
+                {cashBook.enabled && <Table.Th />}
               </Table.Tr>
             ) : (
               <Table.Tr>
@@ -343,6 +362,11 @@ export function OdometerLogListPage() {
                         {log.extra?.note}
                       </Text>
                     </Table.Td>
+                    {cashBook.enabled && (
+                      <Table.Td ta="right">
+                        <CashBookCell link={cashBook} candidate={cashBook.day(log)} />
+                      </Table.Td>
+                    )}
                   </Table.Tr>
                 );
               }
@@ -502,6 +526,7 @@ export function OdometerLogListPage() {
               driverFilter={driverFilter}
               range={days}
               ledger={ledger}
+              cashBook={cashBook.enabled ? cashBook : undefined}
             />
           </Tabs.Panel>
         </Tabs>
@@ -514,6 +539,8 @@ export function OdometerLogListPage() {
           …
         </Text>
       )}
+
+      <CashBookConfirm link={cashBook} />
 
       <LogPhotoGalleryModal
         opened={galleryLog !== null}

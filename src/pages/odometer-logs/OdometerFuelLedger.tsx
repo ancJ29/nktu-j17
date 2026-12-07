@@ -68,6 +68,8 @@ import {
 } from './fuelLedgerModel';
 import { shiftDate } from './odometerLogModel';
 import { balanceColor } from './balanceColor';
+import { CashBookCell } from './CashBookLog';
+import type { CashBookLink } from './useCashBookLink';
 import type { FuelLedgerSource, LedgerData } from './useFuelLedgerData';
 
 const isMobile = device.isMobile;
@@ -84,7 +86,9 @@ export function OdometerFuelLedger({
   driverFilter,
   range,
   ledger,
+  cashBook,
 }: {
+  readonly cashBook?: CashBookLink;
   readonly roster: Employee[];
   readonly driverFilter: string;
   readonly range: DayRange;
@@ -227,6 +231,7 @@ export function OdometerFuelLedger({
               onToggle={toggle}
               onPay={() => startPay(visible.row.employeeId)}
               onStrike={setStriking}
+              cashBook={cashBook}
             />
           ))
         ))}
@@ -289,7 +294,9 @@ function DriverStatement({
   onToggle,
   onPay,
   onStrike,
+  cashBook,
 }: PeriodHandlers & {
+  readonly cashBook?: CashBookLink;
   readonly history: PaybackHistory;
 
   readonly periodsHidden: boolean;
@@ -379,6 +386,8 @@ function DriverStatement({
         <PeriodBlock
           key={period.from}
           employeeId={row.employeeId}
+          employeeName={row.employeeName}
+          cashBook={cashBook}
           period={period}
           canManage={canManage}
           isOpen={isOpen}
@@ -414,6 +423,8 @@ function DriverStatement({
                   <PeriodBlock
                     key={period.from}
                     employeeId={row.employeeId}
+                    employeeName={row.employeeName}
+                    cashBook={cashBook}
                     period={period}
                     readOnly
                     canManage={false}
@@ -439,6 +450,8 @@ function DriverStatement({
 
 function PeriodBlock({
   employeeId,
+  employeeName,
+  cashBook,
   period,
   readOnly = false,
   canManage,
@@ -447,6 +460,8 @@ function PeriodBlock({
   onStrike,
 }: PeriodHandlers & {
   readonly employeeId: string;
+  readonly employeeName: string;
+  readonly cashBook?: CashBookLink;
   readonly period: PaybackPeriod;
   readonly readOnly?: boolean;
   readonly canManage: boolean;
@@ -458,7 +473,16 @@ function PeriodBlock({
   return (
     <Box style={THIN_DIVIDER}>
       <PeriodRow period={period} open={open} onToggle={() => onToggle(key, byDefault)} />
-      {open && <PeriodLines period={period} canManage={canManage} onStrike={onStrike} />}
+      {open && (
+        <PeriodLines
+          period={period}
+          canManage={canManage}
+          onStrike={onStrike}
+          cashBook={cashBook}
+          employeeId={employeeId}
+          employeeName={employeeName}
+        />
+      )}
     </Box>
   );
 }
@@ -715,7 +739,13 @@ function PeriodLines({
   period,
   canManage,
   onStrike,
+  cashBook,
+  employeeId,
+  employeeName,
 }: {
+  readonly cashBook?: CashBookLink;
+  readonly employeeId: string;
+  readonly employeeName: string;
   readonly period: PaybackPeriod;
   readonly canManage: boolean;
   readonly onStrike: (payment: OdometerFuelPayment) => void;
@@ -805,6 +835,7 @@ function PeriodLines({
             <Table.Th w={110} ta="right">
               {t('odometerLog.fuel.remaining')}
             </Table.Th>
+            {cashBook && <Table.Th w={110} />}
             {canManage && <Table.Th w={40} />}
           </Table.Tr>
         </Table.Thead>
@@ -826,6 +857,14 @@ function PeriodLines({
                 <Table.Td ta="right" c="gray.7" style={TABULAR}>
                   {formatNumber(line.balance)}
                 </Table.Td>
+                {cashBook && (
+                  <Table.Td ta="right">
+                    <CashBookCell
+                      link={cashBook}
+                      candidate={cashBook.line(employeeId, employeeName, period.lines, i)}
+                    />
+                  </Table.Td>
+                )}
                 {canManage && <Table.Td>{strike(line, 'sm')}</Table.Td>}
               </Table.Tr>
             );

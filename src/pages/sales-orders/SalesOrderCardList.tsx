@@ -24,6 +24,7 @@ import type { SalesOrderStatusBadgeVariant } from '@/components/sales-orders/sal
 import { FieldRow } from '@/components/FieldRow';
 import { useCustomerStore } from '@/stores/useCustomerStore';
 import { resolveSalesOrderCustomerName } from '@/utils/customerDisplay';
+import { employeeShortNameById } from '@/utils/employeeDisplayName';
 import { isCheatCompletedSalesOrder } from '@/utils/salesOrderCheatMarker';
 import { resolveSalesOrderRowBg } from './urgencyRowBg';
 import {
@@ -117,11 +118,7 @@ export function SalesOrderCardList({
   const warehouseMode = view === 'warehouse';
   const showMoney = financeMode || (warehouseMode && showPrice);
 
-  const employeeMap = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const e of employees) m.set(e.id, e.name);
-    return m;
-  }, [employees]);
+  const employeeMap = useMemo(() => employeeShortNameById(employees), [employees]);
 
   if (isLoading) {
     return (

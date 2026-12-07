@@ -8,7 +8,6 @@ import {
   FileButton,
   Group,
   MultiSelect,
-  NumberInput,
   Select,
   SimpleGrid,
   Stack,
@@ -21,6 +20,7 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { DateField } from '@/components/DateField';
+import { salesOrderDeadlineDay } from '@/utils/salesOrderPricing';
 import { isoToVnDateString } from '@/utils/dateTimeField';
 import { featureFlags } from '@/utils/features';
 import {
@@ -161,6 +161,7 @@ import {
   salesOrderPurchaseLink,
   buildSalesOrderFormExtra,
   DEFAULT_VAT_PERCENT,
+  isPaymentDeadlineMissing,
   isWarehouseNoteMissing,
   salesOrderFormValuesFromOrder,
   type ItemFormValues,
@@ -182,6 +183,7 @@ import { convertUnit } from '@/utils/unitConversion';
 import { PRODUCT_SET_COLOR } from '@/config/misc';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
 import { Form } from '@/components/Form';
+import { VatRateSelect } from '@/pages/purchase-orders/VatRateSelect';
 import { GroupedNumberInput } from '@/components/GroupedNumberInput';
 
 const locationsEnabled = isLocationsEnabled();
@@ -453,6 +455,18 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
   const isNoteWarehouseDept =
     noteDept != null && noteDept === splitNotesCfg?.warehouseDepartmentCode;
 
+  const termsOn = featureFlags.paymentTerms.enabled && pricingEnabled;
+
+  const [savedDeadlineDay, setSavedDeadlineDay] = useState('');
+  const deadlineMissing = (day: string) =>
+    isPaymentDeadlineMissing({
+      required: variant.paymentDeadlineRequired,
+      fieldShown: termsOn,
+      isEdit,
+      savedDay: savedDeadlineDay,
+      day,
+    });
+
   const form = useForm<SalesOrderFormValues>({
     initialValues: {
       orderNumber: '',
@@ -493,6 +507,8 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
           ? t('salesOrders.validation.customerNameRequired')
           : null,
 
+      paymentDeadline: (v) =>
+        deadlineMissing(dateToDay(v)) ? t('salesOrders.validation.paymentDeadlineRequired') : null,
       warehouseNote: (v) =>
         isWarehouseNoteMissing({
           requiredOnCreate: splitNotesCfg?.warehouseNoteRequiredOnCreate,
@@ -1237,6 +1253,7 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
       setOwnReservedSnapshot(extra?.inventoryLinkage?.reservedSnapshot);
       setInventoryLinkageState(extra?.inventoryLinkage?.state);
 
+      setSavedDeadlineDay(salesOrderDeadlineDay(extra));
       return salesOrderFormValuesFromOrder(o, customers);
     },
     [customers, navigate],
@@ -1256,7 +1273,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
   );
 
   const lastDeadlineProposalRef = useRef('');
-  const termsOn = featureFlags.paymentTerms.enabled && pricingEnabled;
   const orderDateNow = dateToDay(form.values.orderDate);
   const customerIdNow = form.values.customerId;
   const individualNow = form.values.isIndividualCustomer;
@@ -2280,13 +2296,16 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
                     </Group>
                   )}
                   <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                    <NumberInput
+                    <VatRateSelect
                       label={t('salesOrders.billing.vatRateLabel')}
-                      placeholder={String(DEFAULT_VAT_PERCENT)}
-                      suffix="%"
-                      min={0}
-                      max={100}
-                      {...form.getInputProps('vatRatePercent')}
+                      placeholder={`${DEFAULT_VAT_PERCENT}%`}
+                      data-testid="so-vat-rate"
+                      value={
+                        typeof form.getValues().vatRatePercent === 'number'
+                          ? (form.getValues().vatRatePercent as number)
+                          : undefined
+                      }
+                      onChange={(next) => form.setFieldValue('vatRatePercent', next)}
                     />
                     {variant.showVatTag && (
                       <TextInput
@@ -2314,6 +2333,7 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
                       <DateField
                         label={t('salesOrders.billing.paymentDeadlineLabel')}
                         description={t('salesOrders.billing.paymentDeadlineDescription')}
+                        withAsterisk={deadlineMissing('')}
                         value={form.getValues().paymentDeadline}
                         {...form.getInputProps('paymentDeadline')}
                       />

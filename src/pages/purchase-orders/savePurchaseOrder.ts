@@ -19,6 +19,7 @@ export type PurchaseOrderWrite = Pick<
   | 'vendorName'
   | 'customerCode'
   | 'customerName'
+  | 'isIndividualCustomer'
   | 'locationCode'
   | 'locationName'
   | 'reference'

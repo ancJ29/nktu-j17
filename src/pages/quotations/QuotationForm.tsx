@@ -49,7 +49,6 @@ import {
   isBelowSuggestedPrice,
 } from '@/utils/productPricing';
 import { formatNumber } from '@/utils/number';
-import { NumberField } from '@/components/NumberField';
 import {
   poVatRate,
   vatRateOfPercent,
@@ -82,6 +81,7 @@ import {
   type QuotationPriceTier,
 } from './types';
 import { Form } from '@/components/Form';
+import { VatRateSelect } from '@/pages/purchase-orders/VatRateSelect';
 import { GroupedNumberInput } from '@/components/GroupedNumberInput';
 
 const isMobile = device.isMobile;
@@ -763,13 +763,10 @@ export function QuotationForm() {
                     <Text size="sm" c="dimmed">
                       {t('quotations.form.vatRateLabel')}
                     </Text>
-                    <NumberField
+                    <VatRateSelect
                       size="xs"
-                      w={80}
-                      min={0}
-                      max={100}
-                      decimalScale={2}
-                      placeholder={String(quotationRatePercent(clientVatRate))}
+                      w={90}
+                      placeholder={`${quotationRatePercent(clientVatRate)}%`}
                       aria-label={t('quotations.form.vatRateLabel')}
                       data-testid="quotation-vat-rate"
                       value={form.values.vatRatePercent}

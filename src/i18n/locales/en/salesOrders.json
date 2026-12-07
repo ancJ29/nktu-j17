@@ -436,6 +436,7 @@
     "productCodeRequired": "Product code is required",
     "productNameRequired": "Product name is required",
     "unitPriceRequired": "Unit price must not be negative",
+    "paymentDeadlineRequired": "Please set the payment due date",
     "warehouseNoteRequired": "Please enter the warehouse note"
   }
 }

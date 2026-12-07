@@ -260,6 +260,7 @@ export function usePurchaseOrderDetail(t: TFunction) {
       ...(poCustomer(order)
         ? { customerCode: poCustomer(order)!.code, customerName: poCustomer(order)!.name }
         : {}),
+      ...(order.isIndividualCustomer ? { isIndividualCustomer: true } : {}),
       items: poItems(order),
       vatRate: poVatRate(order),
       ...(poLeadTime(order) ? { leadTime: poLeadTime(order)! } : {}),

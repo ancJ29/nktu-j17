@@ -1,4 +1,20 @@
 {
+  "cashBook": {
+    "action": "Add to cash book",
+    "amount": "Out: {{amount}} đ",
+    "descAdvance": "Vehicle money advance - {{name}}",
+    "descDay": "Vehicle costs - {{name}} - {{date}}",
+    "descFuel": "Fuel - {{name}}",
+    "descOther": "{{content}} - {{name}}",
+    "descPayment": "Vehicle money paid back - {{name}}",
+    "description": "Description",
+    "logged": "In cash book",
+    "readFailed": "The cash book could not be read, so nothing can be added. Reload the page.",
+    "taken": "This record is already in the cash book.",
+    "title": "Add to the cash book",
+    "writeFailed": "Could not add to the cash book.",
+    "written": "Added to the cash book."
+  },
   "columns": {
     "date": "Date",
     "distance": "Distance",

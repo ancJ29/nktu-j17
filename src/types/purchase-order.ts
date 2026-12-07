@@ -62,6 +62,8 @@ export type PurchaseOrder = PartitionedRecordRow & {
 
   customerCode?: string;
   customerName?: string;
+
+  isIndividualCustomer?: boolean;
   locationCode: string;
   locationName: string;
 
@@ -124,6 +126,7 @@ export type PurchaseOrderCopyFrom = Pick<
   vatRate?: number | null;
   customerCode?: string;
   customerName?: string;
+  isIndividualCustomer?: boolean;
 
   sourceId: string;
 
