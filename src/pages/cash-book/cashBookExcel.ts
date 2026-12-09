@@ -50,6 +50,6 @@ export function exportCashBookToExcel(
   worksheet['!cols'] = [{ width: 12 }, { width: 48 }, { width: 16 }, { width: 16 }, { width: 32 }];
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, labels.sheet.slice(0, 31));
-  XLSX.writeFile(workbook, `so-quy_${range.from}_${range.to}.xlsx`);
+  XLSX.writeFile(workbook, `chi-phi_${range.from}_${range.to}.xlsx`);
   return aoa.length - 4;
 }
