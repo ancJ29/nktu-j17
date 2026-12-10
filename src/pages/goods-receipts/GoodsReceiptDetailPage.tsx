@@ -33,6 +33,7 @@ import {
   IconClipboardList,
   IconCopy,
   IconEdit,
+  IconEye,
   IconHistory,
   IconNote,
   IconPackage,
@@ -48,6 +49,7 @@ import { ROUTES } from '@/constants/routes';
 import { cMngtConnector } from '@credo/connectors/connector';
 import { CodeLabel, FieldLabel, Tabs } from '@credo/base-ui/components';
 import { asyncDeduplicator, device } from '@credo/base-ui/utils';
+import { ConfirmModal } from '@/components/ConfirmModal';
 import { EmployeeLink } from '@/components/EmployeeLink';
 import { ProductLink } from '@/components/ProductLink';
 import { SectionCard } from '@/components/SectionCard';
@@ -60,6 +62,7 @@ import { useVendorStore } from '@/stores/useVendorStore';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import { lookupLabelOf, useLookupV2Labels, useProductPhotoByCode } from '@/hooks';
 import {
+  hasHideFromInventoryListForProducts,
   hasImagesForProducts,
   isActivityLoggingEnabled,
   isLocationsEnabled,
@@ -71,6 +74,7 @@ import { indexProductsByCode } from '@/utils/productByCode';
 import { ActivityByTargetPanel } from '@/components/activity/ActivityByTargetPanel';
 import type { GoodsReceipt, GoodsReceiptItem } from '@/types';
 import { useGoodsReceiptDetail } from './useGoodsReceiptDetail';
+import { useInventoryVisibility } from './useInventoryVisibility';
 import {
   GoodsReceiptItemsListMobile,
   GoodsReceiptItemsTableDesktop,
@@ -87,6 +91,9 @@ import { NumberField } from '@/components/NumberField';
 const isMobile = device.isMobile;
 const locationsEnabled = isLocationsEnabled();
 const showProductPhoto = hasImagesForProducts();
+const hideFromInventoryListEnabled = hasHideFromInventoryListForProducts();
+
+const canEditProducts = perms.product.canEdit();
 
 const orderSlotVisible = featureFlags.purchaseOrders.enabled && perms.purchaseOrder.canView();
 
@@ -281,6 +288,12 @@ export function GoodsReceiptDetailPage() {
   const unitLabels = useLookupV2Labels('product-unit');
 
   const products = useProductStore((s) => s.items);
+  const inventoryVisibility = useInventoryVisibility({
+    items: receipt?.items ?? [],
+    products,
+    enabled: hideFromInventoryListEnabled,
+    canEdit: canEditProducts,
+  });
 
   const photoByCode = useProductPhotoByCode();
   const [printOpened, printHandlers] = useDisclosure(false);
@@ -730,23 +743,50 @@ export function GoodsReceiptDetailPage() {
       title={t('goodsReceipts.detail.itemsTitle')}
       padding={isMobile ? 'md' : 'sm'}
       actions={
-        <Badge variant="default" size="sm" radius="sm" tt="none">
-          {receipt.items.length} {t('goodsReceipts.detail.heroLineUnit')}
-        </Badge>
+        <Group gap="xs" justify="flex-end">
+          {inventoryVisibility.canShowAll && (
+            <Button
+              variant="light"
+              size="compact-xs"
+              leftSection={<IconEye size={14} />}
+              loading={inventoryVisibility.showingAll}
+              onClick={inventoryVisibility.openConfirm}
+            >
+              {t('goodsReceipts.detail.inventoryVisibility.showAll')}
+            </Button>
+          )}
+          <Badge variant="default" size="sm" radius="sm" tt="none">
+            {receipt.items.length} {t('goodsReceipts.detail.heroLineUnit')}
+          </Badge>
+        </Group>
       }
     >
+      <ConfirmModal
+        opened={inventoryVisibility.confirmCount !== null}
+        onClose={inventoryVisibility.closeConfirm}
+        onConfirm={inventoryVisibility.showAll}
+        title={t('goodsReceipts.detail.inventoryVisibility.showAll')}
+        message={t('goodsReceipts.detail.inventoryVisibility.confirmMessage', {
+          count: inventoryVisibility.confirmCount ?? 0,
+        })}
+        confirmLabel={t('goodsReceipts.detail.inventoryVisibility.showAll')}
+        confirmColor="blue"
+        loading={inventoryVisibility.showingAll}
+      />
       {isMobile ? (
         <GoodsReceiptItemsListMobile
           items={receipt.items}
           unitLabels={unitLabels}
           products={products}
           onItemTap={canEditItems ? (idx) => setEditingItemIdx(idx) : undefined}
+          inventoryVisibility={inventoryVisibility.visibility}
         />
       ) : (
         <GoodsReceiptItemsTableDesktop
           items={receipt.items}
           unitLabels={unitLabels}
           products={products}
+          inventoryVisibility={inventoryVisibility.visibility}
         />
       )}
     </SectionCard>

@@ -76,6 +76,13 @@
     "heroLineUnit": "line(s)",
     "inventoryEffectViewAction": "View on inventory page",
     "inventoryNotPostedWarning": "{{count}} line(s) on this receipt never reached inventory — the stock update did not finish. Post them now to bring stock in line with this receipt.",
+    "inventoryVisibility": {
+      "confirmMessage": "Show the {{count}} hidden product(s) on this receipt in the inventory list?",
+      "done": "Shown in the inventory list: {{count}}",
+      "hiddenBadge": "Hidden",
+      "partial": "Shown: {{shown}}. Failed: {{failed}}",
+      "showAll": "Show all in inventory"
+    },
     "itemsSubtotal": "Subtotal",
     "itemsTitle": "Items Received",
     "lineNoStockTracking": "no stock tracking",

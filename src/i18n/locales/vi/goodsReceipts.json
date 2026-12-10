@@ -76,6 +76,13 @@
     "heroLineUnit": "dòng",
     "inventoryEffectViewAction": "Xem trên trang tồn kho",
     "inventoryNotPostedWarning": "{{count}} dòng trên phiếu này chưa được ghi vào tồn kho — quá trình cập nhật chưa chạy xong. Cập nhật ngay để tồn kho khớp với phiếu.",
+    "inventoryVisibility": {
+      "confirmMessage": "Hiện {{count}} sản phẩm đang ẩn trên phiếu này trong danh sách tồn kho?",
+      "done": "Đã hiện {{count}} sản phẩm trong danh sách tồn kho",
+      "hiddenBadge": "Ẩn",
+      "partial": "Đã hiện {{shown}} sản phẩm, {{failed}} sản phẩm bị lỗi",
+      "showAll": "Hiện tất cả trong tồn kho"
+    },
     "itemsSubtotal": "Tổng cộng",
     "itemsTitle": "Hàng nhập",
     "lineNoStockTracking": "không theo dõi tồn",

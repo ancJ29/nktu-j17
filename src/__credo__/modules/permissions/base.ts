@@ -149,6 +149,8 @@ export const BASE_PERMISSIONS: Permissions = {
     canDelete: false,
     actions: {
       canBulkImport: false,
+
+      canResetNegative: false,
     },
   },
   materialInventory: {

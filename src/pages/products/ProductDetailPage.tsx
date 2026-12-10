@@ -68,6 +68,7 @@ import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { formatDateTime } from '@/utils/dateFormat';
+import { toggleProductHiddenFromInventoryList } from '@/utils/productInventoryVisibility';
 import { lookupLabelOf, useLookupV2Labels, useLookupV2Options } from '@/hooks';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import {
@@ -441,12 +442,11 @@ export function ProductDetailPage() {
 
   const handleToggleHiddenFromInventoryList = useCallback(
     async (next: boolean) => {
-      await patchExtra(
-        { hiddenFromInventoryList: next || undefined },
-        'product.toggleInventoryVisibility',
-      );
+      if (!product) return;
+      const latest = await toggleProductHiddenFromInventoryList(product, next, t);
+      if (latest) setProduct(latest);
     },
-    [patchExtra],
+    [product, t],
   );
 
   const employees = useEmployeeStore((s) => s.items);

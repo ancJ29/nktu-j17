@@ -30,6 +30,7 @@
       "canManagePrice": "Quản lý giá",
       "canManualRelease": "Giải phóng tồn kho thủ công",
       "canModify": "Thay đổi quyền hạn",
+      "canResetNegative": "Đưa tồn âm về 0",
       "canReorder": "Sắp xếp giao hàng",
       "canSetPassword": "Đặt mật khẩu",
       "canTakePhoto": "Chụp ảnh",

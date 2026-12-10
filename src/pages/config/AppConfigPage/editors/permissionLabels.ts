@@ -63,6 +63,7 @@ export const PERM_FLAG_LABELS: Record<string, string> = {
   canManageInventory: 'Manage Inventory',
   canViewActivityLog: 'View Activity Log',
   canBulkImport: 'Bulk Import',
+  canResetNegative: 'Set negative stock to 0',
   canViewSetComponentInventory: 'View component inventory of sets',
   canManagePrice: 'Manage Prices',
   canTakePhoto: 'Take Photos',

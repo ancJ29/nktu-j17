@@ -76,6 +76,7 @@ import {
   statusHasCapability,
   type TransitionFailure,
 } from './transitionEngine';
+import { ensureStockRows } from '@/utils/ensureStockRows';
 import { salesOrderCopyFrom } from './salesOrderCopyFrom';
 import { deriveSoDeliveryIssues, type SoDeliveryIssue } from './deliveryReconciliation';
 import { dispatchSoFollowUp } from './followUps';
@@ -1576,6 +1577,11 @@ export function useSalesOrderDetail(opts: UseSalesOrderDetailOptions = {}) {
           const holdsLive =
             linkNow?.state === 'reserved' && (linkNow.reservedSnapshot?.length ?? 0) > 0;
           if (productInventoryEnabled && !holdsLive && linkNow?.state !== 'shipped') {
+            inventoryByProduct = await ensureStockRows({
+              items: workingOrder.items,
+              productsByCode: productByCode,
+              inventoryByProduct,
+            });
             const plan = planReservation({
               action: 'reserve',
               so: workingOrder,
@@ -1660,6 +1666,11 @@ export function useSalesOrderDetail(opts: UseSalesOrderDetailOptions = {}) {
         let linkNow = ((workingOrder.extra ?? {}) as SalesOrderExtra).inventoryLinkage;
         let reserveApplied: readonly AppliedOp[] = [];
         if (notDeducted.reason === 'no-deduction-recorded') {
+          inventoryByProduct = await ensureStockRows({
+            items: workingOrder.items,
+            productsByCode: productByCode,
+            inventoryByProduct,
+          });
           const plan = planReservation({
             action: 'reserve',
             so: workingOrder,

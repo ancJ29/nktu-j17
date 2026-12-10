@@ -181,6 +181,13 @@
     "updateError": "Không thể cập nhật sản phẩm",
     "updateSuccess": "Cập nhật sản phẩm thành công"
   },
+  "resetNegative": {
+    "button": "Đưa tồn âm về 0",
+    "confirm": "Đưa về 0",
+    "message": "{{total}} sản phẩm đang tồn âm sẽ được đưa về 0.",
+    "note": "Đưa tồn âm về 0",
+    "result": "Đã đưa {{done}} sản phẩm về 0, {{failed}} sản phẩm lỗi."
+  },
   "status": {
     "active": "Đang bán"
   },

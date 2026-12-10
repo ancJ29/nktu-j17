@@ -346,7 +346,7 @@ export function planReservation(inputs: PlanInputs): PlanResult {
     if (rows.length === 0) {
       skipped.push({
         productCode: line.productCode,
-        reason: 'No inventory rows tracked for this product (drop-ship?)',
+        reason: 'No inventory rows tracked for this product',
       });
       continue;
     }
@@ -1135,7 +1135,7 @@ export function buildDesiredReservationSnapshot(inputs: {
     if (rows.length === 0) {
       skipped.push({
         productCode: line.productCode,
-        reason: 'No inventory rows tracked for this product (drop-ship?)',
+        reason: 'No inventory rows tracked for this product',
       });
       continue;
     }

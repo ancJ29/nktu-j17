@@ -43,6 +43,7 @@ import { exportProductsToExcel } from '@/utils/excelParser';
 import { ProductCardList } from './ProductCardList';
 import { buildProductColumnFilterDefs } from './productColumnFilters';
 import { ProductDataTable } from './ProductDataTable';
+import { ResetNegativeStockButton } from './ResetNegativeStockButton';
 import type { ProductListVariant } from './productListVariant';
 
 const isMobile = device.isMobile;
@@ -398,16 +399,19 @@ export function ProductList({ variant }: ProductListProps) {
             loading={loading}
             onRefresh={handleForceRefresh}
             extraActions={
-              <Button
-                variant="default"
-                size="sm"
-                leftSection={<IconDownload size={16} />}
-                onClick={handleExport}
-                loading={isExporting}
-                disabled={allProducts.length === 0}
-              >
-                {t('common.actions.exportExcel')}
-              </Button>
+              <>
+                <Button
+                  variant="default"
+                  size="sm"
+                  leftSection={<IconDownload size={16} />}
+                  onClick={handleExport}
+                  loading={isExporting}
+                  disabled={allProducts.length === 0}
+                >
+                  {t('common.actions.exportExcel')}
+                </Button>
+                <ResetNegativeStockButton products={allProducts} />
+              </>
             }
             createCta={{
               to: ROUTES.PRODUCTS.NEW,

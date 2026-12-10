@@ -5,6 +5,8 @@ import { FieldLabel } from '@credo/base-ui/components';
 import { ProductLink } from '@/components/ProductLink';
 import { lookupLabelOf, type useLookupV2Labels } from '@/hooks';
 import type { GoodsReceiptItem } from '@/types';
+import { InventoryVisibilityControl } from './InventoryVisibilityControl';
+import type { InventoryVisibility } from './useInventoryVisibility';
 import { packageCountOf } from './goodsReceiptPackageCount';
 import { resolveBaseUnitDisplay, type PackagingAwareEntity } from './goodsReceiptUnitDisplay';
 
@@ -14,6 +16,8 @@ export type GoodsReceiptItemsProps = {
   readonly products: readonly PackagingAwareEntity[];
 
   readonly onItemTap?: (idx: number) => void;
+
+  readonly inventoryVisibility?: InventoryVisibility;
 };
 
 export function GoodsReceiptItemsTableDesktop(props: GoodsReceiptItemsProps) {
@@ -37,6 +41,9 @@ export function GoodsReceiptItemsTableDesktop(props: GoodsReceiptItemsProps) {
           <Table.Tr>
             <Table.Th w={36}>#</Table.Th>
             <Table.Th w={400}>{t('common.labels.name')}</Table.Th>
+            {props.inventoryVisibility && (
+              <Table.Th w={150}>{t('products.form.hiddenFromInventoryListLabel')}</Table.Th>
+            )}
             <Table.Th w={140} style={{ textAlign: 'right' }}>
               {t('common.labels.quantity')}
             </Table.Th>
@@ -63,6 +70,15 @@ export function GoodsReceiptItemsTableDesktop(props: GoodsReceiptItemsProps) {
                     <ProductLink code={item.itemCode} name={item.itemName} />
                   </Group>
                 </Table.Td>
+                {props.inventoryVisibility && (
+                  <Table.Td>
+                    <InventoryVisibilityControl
+                      visibility={props.inventoryVisibility}
+                      itemCode={item.itemCode}
+                      itemName={item.itemName}
+                    />
+                  </Table.Td>
+                )}
                 <Table.Td style={{ textAlign: 'right' }}>
                   <Stack gap={2} align="flex-end">
                     <Group gap={4} wrap="nowrap" justify="flex-end" align="baseline">
@@ -105,6 +121,7 @@ export function GoodsReceiptItemsTableDesktop(props: GoodsReceiptItemsProps) {
               <Table.Td>
                 <FieldLabel>{t('goodsReceipts.detail.itemsSubtotal')}</FieldLabel>
               </Table.Td>
+              {props.inventoryVisibility && <Table.Td />}
               <Table.Td style={{ textAlign: 'right' }}>
                 <Stack gap={2} align="flex-end">
                   {subtotalEntries.map(([u, q]) => (
@@ -178,6 +195,16 @@ export function GoodsReceiptItemsListMobile(props: GoodsReceiptItemsProps) {
                   <Text size="xs" c="dimmed" style={{ whiteSpace: 'pre-wrap' }}>
                     {item.note}
                   </Text>
+                )}
+                {props.inventoryVisibility && (
+                  <Box onClick={(e) => e.stopPropagation()} w="fit-content">
+                    <InventoryVisibilityControl
+                      visibility={props.inventoryVisibility}
+                      itemCode={item.itemCode}
+                      itemName={item.itemName}
+                      showLabel
+                    />
+                  </Box>
                 )}
               </Stack>
               {tappable && (

@@ -30,6 +30,7 @@ import { EntityConflictError } from '@/stores/createEntityStore';
 import { logActivity } from '@/utils/activityLogger';
 import { markInventoryVerified, readDrift } from '@/utils/inventoryDrift';
 import { formatDateTime } from '@/utils/dateFormat';
+import { writeStockCount } from '@/utils/stockCount';
 import type { Product, ProductInventoryExtra, ProductInventoryRow } from '@/types';
 import { getItemBaseUnit, getItemUnits } from '@/utils/unitConversion';
 import {
@@ -270,34 +271,18 @@ export function ProductInventoryUpdateModal({
             ? `[repack] ${values.note.trim() || `${repackOp.from.qty} ${repackOp.from.unit} → ${repackOp.to.qty} ${repackOp.to.unit}`}`
             : values.note.trim();
 
-        const updatedExtra: ProductInventoryExtra = markInventoryVerified({
-          ...row.extra,
+        await writeStockCount({
+          row,
+          productId: product.id,
+          verb:
+            mode === 'delta'
+              ? 'productInventory.adjust'
+              : mode === 'snapshot'
+                ? 'productInventory.stockTake'
+                : 'productInventory.repack',
           onHandByUnit: nextBreakdown,
-          ...(noteBase && { lastNote: noteBase }),
-          lastUpdatedBy: getCurrentActorId(),
-        });
-
-        await useProductInventoryStore.getState().revalidate();
-
-        await useProductInventoryStore.getState().updateSafely({
-          id: row.id,
-          version: row.version,
-          patch: { onHand: nextOnHand, extra: updatedExtra },
-        });
-
-        const verb =
-          mode === 'delta'
-            ? 'productInventory.adjust'
-            : mode === 'snapshot'
-              ? 'productInventory.stockTake'
-              : 'productInventory.repack';
-
-        logActivity(verb, product.id, {
-          locationCode: row.locationCode,
-          prevOnHand: row.onHand,
-          nextOnHand,
-          delta: nextOnHand - row.onHand,
-          ...(noteBase && { note: noteBase }),
+          onHand: nextOnHand,
+          note: noteBase,
         });
 
         notifications.show({

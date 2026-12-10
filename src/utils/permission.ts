@@ -730,6 +730,7 @@ export const perms = {
     return {
       ...createModulePerms('productInventory'),
       canBulkImport: () => resolve().actions?.canBulkImport ?? false,
+      canResetNegative: () => resolve().actions?.canResetNegative ?? false,
     };
   })(),
   materialInventory: createModulePerms('materialInventory'),

@@ -123,6 +123,7 @@ import {
   runTransition,
   shouldLockLineEdits,
 } from './transitionEngine';
+import { ensureStockRows } from '@/utils/ensureStockRows';
 import { dispatchSoFollowUp } from './followUps';
 import {
   executeReservationPlan,
@@ -1438,9 +1439,14 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
 
           if (linkageActive) {
             await useProductInventoryStore.getState().revalidate();
-            const freshInventoryByProduct = indexInventoryByProduct(
-              useProductInventoryStore.getState().items,
-            );
+            const freshInventoryByProduct = await ensureStockRows({
+              items,
+              productsByCode: productByCode,
+              inventoryByProduct: indexInventoryByProduct(
+                useProductInventoryStore.getState().items,
+              ),
+              ownReservedSnapshot: oldLinkage!.reservedSnapshot,
+            });
             const diffResult = planReservationDiff({
               oldSnapshot: oldLinkage!.reservedSnapshot!,
               newItems: items,

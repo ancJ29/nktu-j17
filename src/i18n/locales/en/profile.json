@@ -30,6 +30,7 @@
       "canManagePrice": "Manage Price",
       "canManualRelease": "Manual Release",
       "canModify": "Modify Permissions",
+      "canResetNegative": "Set negative stock to 0",
       "canReorder": "Sort Deliveries",
       "canSetPassword": "Set Password",
       "canTakePhoto": "Take Photo",

@@ -13,6 +13,7 @@ import {
   type PlannedOp,
 } from '@/utils/inventoryReservation';
 import { emitInventoryActivityForApplied } from '@/utils/inventoryActivityEmit';
+import { ensureStockRows } from '@/utils/ensureStockRows';
 import type {
   InventoryLinkage,
   InventoryLinkageVia,
@@ -155,6 +156,22 @@ export async function runTransition(inputs: TransitionInputs): Promise<Transitio
   const allOps: PlannedOp[] = [];
   const allFailures: PlanFailure[] = [];
 
+  let inventoryByProduct = inputs.inventoryByProduct;
+  if (sortedFiring.some((b) => getCapability(b.id)?.onEnter === 'reserve')) {
+    try {
+      inventoryByProduct = await ensureStockRows({
+        items: order.items,
+        productsByCode: inputs.productsByCode,
+        inventoryByProduct,
+      });
+    } catch (err) {
+      return {
+        ok: false,
+        failure: { kind: 'execution-failure', error: toError(err), orphanedRowIds: [] },
+      };
+    }
+  }
+
   const firingHandlerIds = new Set<string>();
   for (const binding of sortedFiring) {
     const def = getCapability(binding.id);
@@ -167,7 +184,7 @@ export async function runTransition(inputs: TransitionInputs): Promise<Transitio
       binding,
       actor,
       productsByCode: inputs.productsByCode,
-      inventoryByProduct: inputs.inventoryByProduct,
+      inventoryByProduct,
     });
     if (!result.ok) {
       allFailures.push(...result.failures);
