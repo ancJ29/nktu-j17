@@ -430,6 +430,10 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
     () => categoryLookups.map((o) => ({ value: o.value, label: o.label })),
     [categoryLookups],
   );
+  const categoryLabels = useMemo(
+    () => new Map(categoryOptions.map((o) => [o.value, o.label])),
+    [categoryOptions],
+  );
 
   const stockOptions = useMemo(
     () => [
@@ -855,6 +859,7 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
                   exportRows={exportInput.rows}
                   exportItems={exportInput.items}
                   unitLabels={unitLabels}
+                  categoryLabels={categoryLabels}
                   canExport={true}
                   canImport={canBulkImport}
                   onAfterImport={forceRefresh}

@@ -22,7 +22,11 @@ export type InventoryExportItem = {
   readonly name: string;
   readonly unit: string;
   readonly isActive: boolean;
-  readonly extra?: { readonly sku?: string; readonly isDeleted?: boolean };
+  readonly extra?: {
+    readonly sku?: string;
+    readonly category?: string;
+    readonly isDeleted?: boolean;
+  };
 };
 
 export type InventoryExportOptions = {
@@ -31,16 +35,18 @@ export type InventoryExportOptions = {
   entityType: 'product' | 'material';
 
   unitLabels?: ReadonlyMap<string, string>;
+
+  categoryLabels?: ReadonlyMap<string, string>;
 };
 
 export const exportInventoryToExcel = (
   rows: ReadonlyArray<InventoryExportRow>,
   items: ReadonlyArray<InventoryExportItem>,
-  { language, entityType, unitLabels }: InventoryExportOptions,
+  { language, entityType, unitLabels, categoryLabels }: InventoryExportOptions,
 ): void => {
   const isVietnamese = language === 'vi';
 
-  type ColumnKey = 'itemName' | 'sku' | 'unit' | 'onHand' | 'beginOfPeriod';
+  type ColumnKey = 'itemName' | 'sku' | 'category' | 'unit' | 'onHand' | 'beginOfPeriod';
   type Column = { key: ColumnKey; header: string; width: number };
 
   const itemLabel = isVietnamese
@@ -59,6 +65,8 @@ export const exportInventoryToExcel = (
     ? {
         itemName: itemLabel,
         sku: 'SKU',
+
+        category: 'Danh mục',
         unit: 'Đơn vị',
         onHand: 'Tồn kho',
 
@@ -67,6 +75,7 @@ export const exportInventoryToExcel = (
     : {
         itemName: itemLabel,
         sku: 'SKU',
+        category: 'Category',
         unit: 'Unit',
         onHand: 'On Hand',
         beginOfPeriod: `Begin of Period (${periodDisplay})`,
@@ -75,6 +84,9 @@ export const exportInventoryToExcel = (
   const columns: Column[] = [
     { key: 'itemName', header: labels.itemName, width: 32 },
     { key: 'sku', header: labels.sku, width: 18 },
+    ...(categoryLabels?.size
+      ? [{ key: 'category' as const, header: labels.category, width: 18 }]
+      : []),
     { key: 'unit', header: labels.unit, width: 12 },
     { key: 'onHand', header: labels.onHand, width: 12 },
     { key: 'beginOfPeriod', header: labels.beginOfPeriod, width: 18 },
@@ -99,6 +111,9 @@ export const exportInventoryToExcel = (
     const cells: Record<ColumnKey, string | number> = {
       itemName: item.name,
       sku: item.extra?.sku ?? '',
+      category:
+        (item.extra?.category && categoryLabels?.get(item.extra.category)) ||
+        (item.extra?.category ?? ''),
       unit: (item.unit && unitLabels?.get(item.unit)) || item.unit,
       onHand: totalsByCode.get(item.code) ?? 0,
 

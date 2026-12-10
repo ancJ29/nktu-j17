@@ -38,6 +38,7 @@ type MasterItem = {
   readonly extra?: {
     readonly sku?: string;
     readonly units?: string[];
+    readonly category?: string;
     readonly isDeleted?: boolean;
   };
 };
@@ -53,6 +54,8 @@ type Props = {
   readonly exportItems?: ReadonlyArray<MasterItem>;
 
   readonly unitLabels?: ReadonlyMap<string, string>;
+
+  readonly categoryLabels?: ReadonlyMap<string, string>;
 
   readonly canImport: boolean;
   readonly canExport: boolean;
@@ -74,6 +77,7 @@ export function InventoryImportExportActions({
   exportRows,
   exportItems,
   unitLabels,
+  categoryLabels,
   canImport,
   canExport,
   onAfterImport,
@@ -102,6 +106,7 @@ export function InventoryImportExportActions({
         language: i18n.language,
         entityType,
         unitLabels,
+        categoryLabels,
       });
       notifications.show({
         color: 'green',
@@ -114,7 +119,18 @@ export function InventoryImportExportActions({
         message: t(`${ns}.notifications.exportError`),
       });
     }
-  }, [rows, items, exportRows, exportItems, entityType, unitLabels, i18n.language, t, ns]);
+  }, [
+    rows,
+    items,
+    exportRows,
+    exportItems,
+    entityType,
+    unitLabels,
+    categoryLabels,
+    i18n.language,
+    t,
+    ns,
+  ]);
 
   const handleFile = useCallback(
     async (file: File | null) => {
