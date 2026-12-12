@@ -8,6 +8,7 @@ import { ListPagination } from '@/components/custom/ListPagination';
 import { device } from '@credo/base-ui/utils';
 import { useCachedListFilters } from '@/hooks/useCachedListFilters';
 import { useListFilter } from '@/hooks/useListFilter';
+import { partySearchFields } from '@/utils/partySearchFields';
 import { DesktopFilterBar } from '@/components/DesktopFilterBar';
 import { ListPageHeader } from '@/components/ListPageHeader';
 import { StickyListChrome } from '@/components/StickyListChrome';
@@ -87,14 +88,7 @@ export function VendorList({ variant }: VendorListProps) {
         if (f.origin === 'overseas' && isDomestic) return false;
         return true;
       },
-      searchFields: (item) => [
-        item.name,
-        item.code,
-        item.extra?.shortName,
-        item.phone,
-        item.contactPerson,
-        item.address,
-      ],
+      searchFields: partySearchFields,
       search: filterState.search,
       onSearchChange,
       page: filterState.page,
