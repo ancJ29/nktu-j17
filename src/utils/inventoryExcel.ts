@@ -1,8 +1,9 @@
 import * as XLSX from 'xlsx';
 import { ExcelParseError } from './excelParser';
 
-import { DEFAULT_LOCATION_CODE } from '@/types/location';
+import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types/location';
 import { getCurrentPeriodKey } from './periodKey';
+import { getItemBaseUnit } from './unitConversion';
 
 export { ExcelParseError } from './excelParser';
 
@@ -26,6 +27,7 @@ export type InventoryExportItem = {
   readonly isActive: boolean;
   readonly extra?: {
     readonly sku?: string;
+    readonly units?: string[];
     readonly category?: string;
     readonly isDeleted?: boolean;
   };
@@ -41,6 +43,8 @@ export type InventoryExportOptions = {
   categoryLabels?: ReadonlyMap<string, string>;
 
   stockUpdatedColumn?: boolean;
+
+  hiddenFromListCodes?: ReadonlySet<string>;
 };
 
 const vietnamDateTime = (at: number): string => {
@@ -51,13 +55,29 @@ const vietnamDateTime = (at: number): string => {
 export const exportInventoryToExcel = (
   rows: ReadonlyArray<InventoryExportRow>,
   items: ReadonlyArray<InventoryExportItem>,
-  { language, entityType, unitLabels, categoryLabels, stockUpdatedColumn }: InventoryExportOptions,
+  {
+    language,
+    entityType,
+    unitLabels,
+    categoryLabels,
+    stockUpdatedColumn,
+    hiddenFromListCodes,
+  }: InventoryExportOptions,
 ): void => {
   const isVietnamese = language === 'vi';
 
   type ColumnKey =
-    'itemName' | 'sku' | 'category' | 'unit' | 'onHand' | 'beginOfPeriod' | 'stockUpdated';
-  type Column = { key: ColumnKey; header: string; width: number };
+    | 'itemName'
+    | 'sku'
+    | 'category'
+    | 'unit'
+    | 'onHand'
+    | 'beginOfPeriod'
+    | 'stockUpdated'
+    | 'hiddenFromList'
+    | 'itemCode'
+    | 'onHandAtExport';
+  type Column = { key: ColumnKey; header: string; width: number; hidden?: boolean };
 
   const itemLabel = isVietnamese
     ? entityType === 'product'
@@ -83,6 +103,12 @@ export const exportInventoryToExcel = (
         beginOfPeriod: `Tồn đầu kỳ (${periodDisplay})`,
 
         stockUpdated: 'Ngày cập nhật tồn',
+
+        hiddenFromList: 'Ẩn khỏi danh sách tồn kho',
+
+        itemCode: entityType === 'product' ? 'Mã sản phẩm' : 'Mã nguyên vật liệu',
+
+        onHandAtExport: 'Tồn kho khi xuất',
       }
     : {
         itemName: itemLabel,
@@ -92,6 +118,9 @@ export const exportInventoryToExcel = (
         onHand: 'On Hand',
         beginOfPeriod: `Begin of Period (${periodDisplay})`,
         stockUpdated: 'Stock updated',
+        hiddenFromList: 'Hidden from stock list',
+        itemCode: entityType === 'product' ? 'Product Code' : 'Material Code',
+        onHandAtExport: 'On Hand at Export',
       };
 
   const columns: Column[] = [
@@ -106,6 +135,12 @@ export const exportInventoryToExcel = (
     ...(stockUpdatedColumn
       ? [{ key: 'stockUpdated' as const, header: labels.stockUpdated, width: 18 }]
       : []),
+    ...(hiddenFromListCodes
+      ? [{ key: 'hiddenFromList' as const, header: labels.hiddenFromList, width: 24 }]
+      : []),
+
+    { key: 'itemCode', header: labels.itemCode, width: 14, hidden: true },
+    { key: 'onHandAtExport', header: labels.onHandAtExport, width: 14, hidden: true },
   ];
 
   const totalsByCode = new Map<string, number>();
@@ -135,13 +170,18 @@ export const exportInventoryToExcel = (
       category:
         (item.extra?.category && categoryLabels?.get(item.extra.category)) ||
         (item.extra?.category ?? ''),
-      unit: (item.unit && unitLabels?.get(item.unit)) || item.unit,
+
+      unit: ((u) => (u && unitLabels?.get(u)) || u)(getItemBaseUnit(item)),
       onHand: totalsByCode.get(item.code) ?? 0,
+      itemCode: item.code,
+      onHandAtExport: totalsByCode.get(item.code) ?? 0,
 
       beginOfPeriod: beginSeenByCode.has(item.code) ? (beginByCode.get(item.code) ?? 0) : '',
       stockUpdated: editedByCode.has(item.code)
         ? vietnamDateTime(editedByCode.get(item.code)!)
         : '',
+
+      hiddenFromList: hiddenFromListCodes?.has(item.code) ? (isVietnamese ? 'Có' : 'Yes') : '',
     };
     dataRows.push(columns.map((c) => cells[c.key]));
   }
@@ -149,7 +189,10 @@ export const exportInventoryToExcel = (
   const headerRow = columns.map((c) => c.header);
 
   const worksheet = XLSX.utils.aoa_to_sheet([headerRow, ...dataRows]);
-  worksheet['!cols'] = columns.map((c) => ({ width: c.width }));
+  worksheet['!cols'] = columns.map((c) => ({
+    width: c.width,
+    ...(c.hidden && { hidden: true }),
+  }));
 
   const sheetName = isVietnamese
     ? entityType === 'product'
@@ -179,14 +222,183 @@ export type ParsedInventoryRow = {
   readonly itemCode?: string;
   readonly locationCode?: string;
   readonly onHand: number;
+
+  readonly onHandAtExport: number;
   readonly unit?: string;
 
   readonly beginOfPeriod?: number;
 };
 
-const REQUIRED_INVENTORY_FIELDS: ReadonlyArray<'onHand'> = ['onHand'];
+export type SkipReason =
+  | 'noIdentity'
+  | 'noExportFigure'
+  | 'onHandBlank'
+  | 'onHandText'
+  | 'beginText'
+  | 'beginNegative'
+  | 'negative'
+  | 'duplicate'
+  | 'severalRows'
+  | 'wouldGoNegative'
+  | 'unknownUnit';
 
-export const parseInventoryExcelFile = async (file: File): Promise<ParsedInventoryRow[]> => {
+export type SkippedRow = {
+  readonly rowNumber: number;
+
+  readonly label: string;
+  readonly reason: SkipReason;
+};
+
+export type ParsedInventoryFile = {
+  readonly rows: ParsedInventoryRow[];
+
+  readonly skipped: SkippedRow[];
+
+  readonly beginMonth?: string;
+};
+
+type Cell = string | number | boolean | Date | null | undefined;
+type NumberRead = { kind: 'blank' } | { kind: 'text' } | { kind: 'number'; value: number };
+
+const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/;
+const GROUPED_NUMBER = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/;
+
+export const readNumberCell = (cell: Cell): NumberRead => {
+  if (typeof cell === 'number')
+    return Number.isFinite(cell) ? { kind: 'number', value: cell } : { kind: 'text' };
+  const text = String(cell ?? '').trim();
+  if (!text) return { kind: 'blank' };
+  if (PLAIN_NUMBER.test(text) || GROUPED_NUMBER.test(text)) {
+    return { kind: 'number', value: Number(text.replace(/,/g, '')) };
+  }
+  return { kind: 'text' };
+};
+
+type FieldKey =
+  'sku' | 'itemCode' | 'locationCode' | 'onHand' | 'onHandAtExport' | 'unit' | 'beginOfPeriod';
+
+const headerPrefixMapping: Record<string, FieldKey> = {
+  'begin of period': 'beginOfPeriod',
+  'beginning of period': 'beginOfPeriod',
+  'opening balance': 'beginOfPeriod',
+  'tồn đầu kỳ': 'beginOfPeriod',
+  'đầu kỳ': 'beginOfPeriod',
+};
+const headerMapping: Record<string, FieldKey> = {
+  sku: 'sku',
+  'item code': 'itemCode',
+  'product code': 'itemCode',
+  'material code': 'itemCode',
+  code: 'itemCode',
+  'location code': 'locationCode',
+  location: 'locationCode',
+  'on hand': 'onHand',
+  onhand: 'onHand',
+  stock: 'onHand',
+  quantity: 'onHand',
+  qty: 'onHand',
+  'on hand at export': 'onHandAtExport',
+  unit: 'unit',
+
+  'mã sản phẩm': 'itemCode',
+  'mã nguyên vật liệu': 'itemCode',
+  mã: 'itemCode',
+  'mã vị trí': 'locationCode',
+  'vị trí': 'locationCode',
+  'tồn kho': 'onHand',
+  'số lượng': 'onHand',
+  'tồn kho khi xuất': 'onHandAtExport',
+  'đơn vị': 'unit',
+};
+const resolveField = (header: string): FieldKey | undefined => {
+  const direct = headerMapping[header];
+  if (direct) return direct;
+  for (const prefix of Object.keys(headerPrefixMapping)) {
+    if (header.startsWith(prefix)) return headerPrefixMapping[prefix];
+  }
+  return undefined;
+};
+
+export const parseInventorySheet = (
+  sheetData: ReadonlyArray<ReadonlyArray<Cell>>,
+): ParsedInventoryFile => {
+  if (sheetData.length < 2) {
+    throw new Error('File must contain at least a header row and one data row');
+  }
+  const rawHeaders = sheetData[0].map((h) => String(h ?? '').trim());
+  const headers = rawHeaders.map((h) => h.toLowerCase());
+
+  const presentFields = new Set<FieldKey>();
+  for (const h of headers) {
+    const f = resolveField(h);
+    if (f) presentFields.add(f);
+  }
+  if (!presentFields.has('sku') && !presentFields.has('itemCode')) {
+    throw new ExcelParseError(['identity']);
+  }
+  if (!presentFields.has('onHand')) throw new ExcelParseError(['onHand']);
+
+  if (!presentFields.has('onHandAtExport')) throw new ExcelParseError(['exportFigure']);
+
+  const beginHeader = headers.findIndex((h) => resolveField(h) === 'beginOfPeriod');
+  const monthMatch = beginHeader >= 0 ? /\((\d{4})-(\d{2})\)/.exec(rawHeaders[beginHeader]) : null;
+  const beginMonth = monthMatch ? `${monthMatch[1]}${monthMatch[2]}` : undefined;
+
+  const rows: ParsedInventoryRow[] = [];
+  const skipped: SkippedRow[] = [];
+  for (let index = 1; index < sheetData.length; index++) {
+    const cells = sheetData[index];
+    if (cells.every((v) => !String(v ?? '').trim())) continue;
+    const rowNumber = index + 1;
+
+    let sku: string | undefined;
+    let itemCode: string | undefined;
+    let locationCode: string | undefined;
+    let unit: string | undefined;
+    let onHand: NumberRead = { kind: 'blank' };
+    let atExport: NumberRead = { kind: 'blank' };
+    let begin: NumberRead = { kind: 'blank' };
+
+    for (const [headerIndex, header] of headers.entries()) {
+      const cell = cells[headerIndex];
+      const field = resolveField(header);
+      if (!field) continue;
+      const text = String(cell ?? '').trim();
+      if (field === 'onHand') onHand = readNumberCell(cell);
+      else if (field === 'onHandAtExport') atExport = readNumberCell(cell);
+      else if (field === 'beginOfPeriod') begin = readNumberCell(cell);
+      else if (!text) continue;
+      else if (field === 'sku') sku = text;
+      else if (field === 'itemCode') itemCode = text;
+      else if (field === 'locationCode') locationCode = text;
+      else if (field === 'unit') unit = text;
+    }
+
+    const label = sku || itemCode || `#${rowNumber}`;
+    const skip = (reason: SkipReason) => skipped.push({ rowNumber, label, reason });
+    if (!sku && !itemCode) skip('noIdentity');
+    else if (atExport.kind !== 'number') skip('noExportFigure');
+    else if (onHand.kind === 'blank') skip('onHandBlank');
+    else if (onHand.kind === 'text') skip('onHandText');
+    else if (begin.kind === 'text') skip('beginText');
+    else if (begin.kind === 'number' && begin.value < 0) skip('beginNegative');
+    else {
+      rows.push({
+        rowNumber,
+        sku,
+        itemCode,
+        locationCode,
+        onHand: onHand.value,
+        unit,
+        onHandAtExport: atExport.value,
+        ...(begin.kind === 'number' && { beginOfPeriod: begin.value }),
+      });
+    }
+  }
+  return { rows, skipped, ...(beginMonth && { beginMonth }) };
+};
+
+export const parseInventoryExcelFile = async (file: File): Promise<ParsedInventoryFile> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
@@ -197,136 +409,22 @@ export const parseInventoryExcelFile = async (file: File): Promise<ParsedInvento
           reject(new Error('Failed to read file'));
           return;
         }
-
         const workbook = XLSX.read(data, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
 
         const sheetData = XLSX.utils.sheet_to_json(worksheet, {
           header: 1,
           defval: '',
-        }) as string[][];
-
-        if (sheetData.length < 2) {
-          reject(new Error('File must contain at least a header row and one data row'));
-          return;
-        }
-
-        const headers = sheetData[0].map((h) => String(h).trim().toLowerCase());
-
-        type FieldKey = 'sku' | 'itemCode' | 'locationCode' | 'onHand' | 'unit' | 'beginOfPeriod';
-
-        const headerPrefixMapping: Record<string, FieldKey> = {
-          'begin of period': 'beginOfPeriod',
-          'beginning of period': 'beginOfPeriod',
-          'opening balance': 'beginOfPeriod',
-          'tồn đầu kỳ': 'beginOfPeriod',
-          'đầu kỳ': 'beginOfPeriod',
-        };
-        const headerMapping: Record<string, FieldKey> = {
-          sku: 'sku',
-          'item code': 'itemCode',
-          'product code': 'itemCode',
-          'material code': 'itemCode',
-          code: 'itemCode',
-          'location code': 'locationCode',
-          location: 'locationCode',
-          'on hand': 'onHand',
-          onhand: 'onHand',
-          stock: 'onHand',
-          quantity: 'onHand',
-          qty: 'onHand',
-          unit: 'unit',
-
-          'mã sản phẩm': 'itemCode',
-          'mã nguyên vật liệu': 'itemCode',
-          mã: 'itemCode',
-          'mã vị trí': 'locationCode',
-          'vị trí': 'locationCode',
-          'tồn kho': 'onHand',
-          'số lượng': 'onHand',
-          'đơn vị': 'unit',
-        };
-        const resolveField = (header: string): FieldKey | undefined => {
-          const direct = headerMapping[header];
-          if (direct) return direct;
-          for (const prefix of Object.keys(headerPrefixMapping)) {
-            if (header.startsWith(prefix)) return headerPrefixMapping[prefix];
-          }
-          return undefined;
-        };
-
-        const presentFields = new Set<FieldKey>();
-        for (const h of headers) {
-          const f = resolveField(h);
-          if (f) presentFields.add(f);
-        }
-        const missing = REQUIRED_INVENTORY_FIELDS.filter((f) => !presentFields.has(f));
-
-        if (!presentFields.has('sku') && !presentFields.has('itemCode')) {
-          reject(new ExcelParseError(['identity']));
-          return;
-        }
-        if (missing.length > 0) {
-          reject(new ExcelParseError(missing));
-          return;
-        }
-
-        const rows: ParsedInventoryRow[] = [];
-        for (let index = 1; index < sheetData.length; index++) {
-          const values = sheetData[index].map((v) => String(v).trim());
-          if (values.every((v) => !v)) continue;
-
-          let sku: string | undefined;
-          let itemCode: string | undefined;
-          let locationCode: string | undefined;
-          let onHand: number | undefined;
-          let unit: string | undefined;
-          let beginOfPeriod: number | undefined;
-
-          for (const [headerIndex, header] of headers.entries()) {
-            const value = values[headerIndex];
-            if (!value) continue;
-            const fieldName = resolveField(header);
-            if (!fieldName) continue;
-
-            if (fieldName === 'onHand') {
-              const n = Number(value.replace(/,/g, ''));
-              if (Number.isFinite(n) && n >= 0) onHand = n;
-            } else if (fieldName === 'beginOfPeriod') {
-              const n = Number(value.replace(/,/g, ''));
-              if (Number.isFinite(n) && n >= 0) beginOfPeriod = n;
-            } else if (fieldName === 'sku') {
-              sku = value;
-            } else if (fieldName === 'itemCode') {
-              itemCode = value;
-            } else if (fieldName === 'locationCode') {
-              locationCode = value;
-            } else if (fieldName === 'unit') {
-              unit = value;
-            }
-          }
-
-          if (typeof onHand === 'number' && (sku || itemCode)) {
-            rows.push({
-              rowNumber: index + 1,
-              sku,
-              itemCode,
-              locationCode,
-              onHand,
-              unit,
-              ...(beginOfPeriod !== undefined && { beginOfPeriod }),
-            });
-          }
-        }
-
-        resolve(rows);
+        }) as Cell[][];
+        resolve(parseInventorySheet(sheetData));
       } catch (error) {
+        if (error instanceof ExcelParseError) {
+          reject(error);
+          return;
+        }
         reject(
           new Error(
-            `Failed to parse Excel file: ${
-              error instanceof Error ? error.message : 'Unknown error'
-            }`,
+            `Failed to parse Excel file: ${error instanceof Error ? error.message : 'Unknown error'}`,
           ),
         );
       }
@@ -344,22 +442,33 @@ export type InventoryReconcileItem = {
   readonly code: string;
   readonly name: string;
   readonly unit: string;
-  readonly extra?: { readonly sku?: string; readonly units?: string[] };
+  readonly extra?: {
+    readonly sku?: string;
+    readonly units?: string[];
+    readonly isDeleted?: boolean;
+  };
 };
 
 export type ReconciledInventoryRow = {
+  readonly row: ParsedInventoryRow;
+  readonly item: InventoryReconcileItem;
   readonly itemCode: string;
   readonly locationCode: string;
-  readonly onHand: number;
-  readonly unit: string;
 
-  readonly beginOfPeriod?: number;
+  readonly locationFromFile: boolean;
+  readonly onHand: number;
+
+  readonly unit: string;
 };
+
+export type UnmatchedReason = 'notFound' | 'skuShared';
+export type UnmatchedRow = { readonly row: ParsedInventoryRow; readonly reason: UnmatchedReason };
 
 export type ReconciliationResult = {
   readonly matched: ReconciledInventoryRow[];
+  readonly unmatched: UnmatchedRow[];
 
-  readonly unmatched: ParsedInventoryRow[];
+  readonly skipped: SkippedRow[];
 };
 
 export const reconcileInventoryRows = (
@@ -367,27 +476,37 @@ export const reconcileInventoryRows = (
   items: ReadonlyArray<InventoryReconcileItem>,
 
   unitLabels?: ReadonlyMap<string, string>,
+  locationsEnabled = false,
 ): ReconciliationResult => {
   const byCode = new Map<string, InventoryReconcileItem>();
-  const bySku = new Map<string, InventoryReconcileItem>();
+  const bySku = new Map<string, InventoryReconcileItem[]>();
   for (const it of items) {
+    if (it.extra?.isDeleted) continue;
     byCode.set(it.code, it);
-    const sku = it.extra?.sku?.trim();
-    if (sku) bySku.set(sku.toLowerCase(), it);
+    const sku = it.extra?.sku?.trim().toLowerCase();
+    if (sku) bySku.set(sku, [...(bySku.get(sku) ?? []), it]);
   }
 
   const matchedByPair = new Map<string, ReconciledInventoryRow>();
-  const unmatched: ParsedInventoryRow[] = [];
+  const unmatched: UnmatchedRow[] = [];
+  const skipped: SkippedRow[] = [];
   for (const row of parsed) {
-    const skuKey = row.sku?.trim().toLowerCase();
     const codeKey = row.itemCode?.trim();
-    const hit = (skuKey && bySku.get(skuKey)) || (codeKey && byCode.get(codeKey));
+    const skuKey = row.sku?.trim().toLowerCase();
+    let hit = codeKey ? byCode.get(codeKey) : undefined;
+    if (!hit && skuKey) {
+      const candidates = bySku.get(skuKey) ?? [];
+      if (candidates.length > 1) {
+        unmatched.push({ row, reason: 'skuShared' });
+        continue;
+      }
+      hit = candidates[0];
+    }
     if (!hit) {
-      unmatched.push(row);
+      unmatched.push({ row, reason: 'notFound' });
       continue;
     }
     const units = hit.extra?.units?.length ? hit.extra.units : hit.unit ? [hit.unit] : [];
-
     const typedUnit = row.unit?.trim().toLowerCase();
     const unit =
       (typedUnit &&
@@ -396,15 +515,28 @@ export const reconcileInventoryRows = (
       units[0] ??
       hit.unit ??
       '';
-    const locationCode = row.locationCode?.trim() || DEFAULT_LOCATION_CODE;
-    matchedByPair.set(`${hit.code}::${locationCode}`, {
+    const fileLocation = locationsEnabled ? row.locationCode?.trim() : undefined;
+    const locationFromFile = !!fileLocation && !isDefaultLocation(fileLocation);
+    const locationCode = locationFromFile ? fileLocation : DEFAULT_LOCATION_CODE;
+    const pair = `${hit.code}::${locationCode}`;
+    const earlier = matchedByPair.get(pair);
+    if (earlier) {
+      skipped.push({
+        rowNumber: earlier.row.rowNumber,
+        label: earlier.row.sku || earlier.row.itemCode || `#${earlier.row.rowNumber}`,
+        reason: 'duplicate',
+      });
+    }
+    matchedByPair.set(pair, {
+      row,
+      item: hit,
       itemCode: hit.code,
       locationCode,
+      locationFromFile,
       onHand: row.onHand,
       unit,
-      ...(row.beginOfPeriod !== undefined && { beginOfPeriod: row.beginOfPeriod }),
     });
   }
 
-  return { matched: Array.from(matchedByPair.values()), unmatched };
+  return { matched: Array.from(matchedByPair.values()), unmatched, skipped };
 };

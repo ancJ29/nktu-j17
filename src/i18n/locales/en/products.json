@@ -101,6 +101,10 @@
   "editItem": "Edit Product",
   "emptyMessage": "Try adjusting your filters or add your first product to get started.",
   "emptyTitle": "No products yet",
+  "exportChoice": {
+    "products": "Product list",
+    "stock": "Stock"
+  },
   "filterActive": "Active",
   "filterCategoryAll": "All categories",
   "filterInactive": "Inactive",

@@ -22,7 +22,7 @@ import {
 import { useListScrollRestoration, useLookupV2Labels, useLookupV2Options } from '@/hooks';
 import { useColumnFilterLabels } from '@/hooks/useColumnFilterLabels';
 import { useCachedListFilters } from '@/hooks/useCachedListFilters';
-import { useListFilter } from '@/hooks/useListFilter';
+import { applyListFilter, useListFilter } from '@/hooks/useListFilter';
 import { sortByProductName } from '@/utils/productNameSort';
 import { useOpenInboundByProduct } from '@/hooks/useOpenInboundByProduct';
 import { createCustomerShortNameResolver } from '@/utils/customerDisplay';
@@ -52,7 +52,7 @@ import { rollupReservationsBySO } from './productInventoryReservations';
 import { useReservationOrderStatus } from './useReservationOrderStatus';
 import { useStockMovement } from './useStockMovement';
 import type { StockMovementLevel } from '@/utils/stockMovement';
-import { inventoryExportInput } from './inventoryExportInput';
+import { inventoryExportInput, inventoryExportWithHidden } from './inventoryExportInput';
 import { InventoryImportExportActions } from '@/components/inventory/InventoryImportExportActions';
 import { hasHideFromInventoryListForProducts, isLocationsEnabled } from '@/utils/permission';
 import {
@@ -217,6 +217,18 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
     [products, allRows, locationFilter, inboundIndex],
   );
 
+  const hiddenSummaries: ProductInventorySummary[] = useMemo(
+    () =>
+      hideFromInventoryListEnabled
+        ? buildProductInventorySummaries(
+            products.filter((p) => !isNoInventoryProduct(p) && isHiddenFromInventoryListProduct(p)),
+            allRows,
+            { locationFilter, inboundByCode: inboundIndex },
+          )
+        : [],
+    [products, allRows, locationFilter, inboundIndex],
+  );
+
   const sortedSummaries = useMemo(
     () => sortByProductName(summaries, filterState.sort, (s) => s.product.name),
     [summaries, filterState.sort],
@@ -264,6 +276,34 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
     columnFilters: filterState.columnFilters,
   };
 
+  const filterFn = (s: ProductInventorySummary, f: typeof filters) => {
+    if (!s.product.isActive) return false;
+    if (f.category && s.product.extra?.category !== f.category) return false;
+
+    const stock = f.stock === 'needsRecheck' || stockLevelFilterEnabled ? f.stock : null;
+    if (f.locationCode && s.rows.length === 0 && stock !== 'noStock') return false;
+    if (stock === 'noStock' && s.rows.length > 0) return false;
+    if (stock === 'outOfStock' && (s.rows.length === 0 || s.totalOnHand !== 0)) return false;
+    if (stock === 'negative' && s.totalOnHand >= 0) return false;
+    if (stock === 'needsRecheck' && !s.needsRecheck) return false;
+    if (stock === 'lowStock') {
+      const min = s.product.extra?.minimumInventory?.value;
+      if (typeof min !== 'number' || s.totalOnHand <= 0 || s.totalOnHand > min) return false;
+    }
+    if (secondaryFilterEnabled && f.secondary && s.secondaryStatus !== f.secondary) return false;
+
+    if (f.movement && movement.get(s.product.code)?.level !== f.movement && movement.ready)
+      return false;
+
+    if (!columnFilters.predicate(s)) return false;
+    return true;
+  };
+  const searchFields = (s: ProductInventorySummary) => [
+    s.product.name,
+    s.product.extra?.sku ?? '',
+    s.product.code,
+  ];
+
   const {
     search,
     setSearch,
@@ -276,29 +316,8 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
     totalPages,
   } = useListFilter(sortedSummaries, {
     filters,
-    filterFn: (s, f) => {
-      if (!s.product.isActive) return false;
-      if (f.category && s.product.extra?.category !== f.category) return false;
-
-      const stock = f.stock === 'needsRecheck' || stockLevelFilterEnabled ? f.stock : null;
-      if (f.locationCode && s.rows.length === 0 && stock !== 'noStock') return false;
-      if (stock === 'noStock' && s.rows.length > 0) return false;
-      if (stock === 'outOfStock' && (s.rows.length === 0 || s.totalOnHand !== 0)) return false;
-      if (stock === 'negative' && s.totalOnHand >= 0) return false;
-      if (stock === 'needsRecheck' && !s.needsRecheck) return false;
-      if (stock === 'lowStock') {
-        const min = s.product.extra?.minimumInventory?.value;
-        if (typeof min !== 'number' || s.totalOnHand <= 0 || s.totalOnHand > min) return false;
-      }
-      if (secondaryFilterEnabled && f.secondary && s.secondaryStatus !== f.secondary) return false;
-
-      if (f.movement && movement.get(s.product.code)?.level !== f.movement && movement.ready)
-        return false;
-
-      if (!columnFilters.predicate(s)) return false;
-      return true;
-    },
-    searchFields: (s) => [s.product.name, s.product.extra?.sku ?? '', s.product.code],
+    filterFn,
+    searchFields,
     search: filterState.search,
     onSearchChange,
     page: filterState.page,
@@ -306,6 +325,14 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
   });
 
   const exportInput = useMemo(() => inventoryExportInput(filtered), [filtered]);
+
+  const exportWithHidden = inventoryExportWithHidden({
+    filtered,
+    hidden: hiddenSummaries,
+    keep: (hidden) =>
+      applyListFilter(hidden, { filters, filterFn, searchFields }, filterState.search),
+    sort: filterState.sort,
+  });
 
   const {
     totalCount,
@@ -853,11 +880,11 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
                   </>
                 )}
                 <InventoryImportExportActions
-                  entityType="product"
                   rows={allRows}
                   items={products}
                   exportRows={exportInput.rows}
                   exportItems={exportInput.items}
+                  exportWithHidden={exportWithHidden}
                   unitLabels={unitLabels}
                   categoryLabels={categoryLabels}
                   stockUpdatedColumn={variant.showStockUpdated}

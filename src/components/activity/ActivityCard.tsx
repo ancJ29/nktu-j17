@@ -488,8 +488,9 @@ const ENTITY_VERB_CONFIG: Record<string, EntityVerbConfig> = {
     targetType: 'product',
     showInventoryMemo: true,
   },
-  // Bulk Excel upsert-import — one entry per upserted row (memo `{ locationCode,
-  // onHand }`, create-shape) so the InventoryMemoLine renders the final stock.
+  // Bulk Excel import — one entry per product whose figure it wrote (a confirmed
+  // one logs nothing); memo `{ locationCode, prevOnHand, nextOnHand, delta }`, the
+  // stock-take's shape, so the InventoryMemoLine renders before → after.
   'productInventory.import': {
     icon: <IconPackageImport size={16} />,
     color: 'teal',

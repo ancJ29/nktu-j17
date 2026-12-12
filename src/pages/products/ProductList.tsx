@@ -1,7 +1,6 @@
 import { vendorCodeSearchTerms } from '@/utils/productVendorCodes';
-import { Button, Stack } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconDownload } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/constants/routes';
@@ -40,9 +39,12 @@ import {
 import { isHiddenFromInventoryListProduct } from '@/utils/productSet';
 import { logActivity } from '@/utils/activityLogger';
 import { exportProductsToExcel } from '@/utils/excelParser';
+import { writeInventoryExportFile } from '@/utils/inventoryExportFile';
 import { ProductCardList } from './ProductCardList';
 import { buildProductColumnFilterDefs } from './productColumnFilters';
 import { ProductDataTable } from './ProductDataTable';
+import { ProductListExportButton } from './ProductListExportButton';
+import { productStockExportInput } from './productStockExport';
 import { ResetNegativeStockButton } from './ResetNegativeStockButton';
 import type { ProductListVariant } from './productListVariant';
 
@@ -224,6 +226,7 @@ export function ProductList({ variant }: ProductListProps) {
     setPage,
     pageSize,
     setPageSize,
+    filtered,
     paginated,
     totalPages,
     totalItems,
@@ -389,6 +392,41 @@ export function ProductList({ variant }: ProductListProps) {
     }
   }, [allProducts, categoryLookups, unitLookups, onHandByCode, i18n.language, t]);
 
+  const handleExportStock = useCallback(() => {
+    if (!variant.stockExport) return;
+    try {
+      const input = productStockExportInput(filtered, inventoryItems);
+      const count = writeInventoryExportFile({
+        ...input,
+        language: i18n.language,
+        unitLabels: new Map(unitLookups.map((o) => [o.value, o.label])),
+        categoryLabels: new Map(categoryLookups.map((o) => [o.value, o.label])),
+        stockUpdatedColumn: variant.stockExport.stockUpdatedColumn,
+      });
+      if (count === 0) {
+        notifications.show({
+          color: 'yellow',
+          message: t('productInventory.notifications.exportEmpty'),
+        });
+        return;
+      }
+      logActivity('product.export', undefined, { count, stock: true });
+    } catch {
+      notifications.show({
+        color: 'red',
+        message: t('productInventory.notifications.exportError'),
+      });
+    }
+  }, [
+    filtered,
+    inventoryItems,
+    unitLookups,
+    categoryLookups,
+    variant.stockExport,
+    i18n.language,
+    t,
+  ]);
+
   return (
     <>
       <Stack gap={isMobile ? 'md' : 'lg'}>
@@ -400,16 +438,14 @@ export function ProductList({ variant }: ProductListProps) {
             onRefresh={handleForceRefresh}
             extraActions={
               <>
-                <Button
-                  variant="default"
-                  size="sm"
-                  leftSection={<IconDownload size={16} />}
-                  onClick={handleExport}
+                <ProductListExportButton
+                  stockChoice={inventoryEnabled && variant.stockExport !== null}
+                  stockLoaded={inventoryInitialized}
                   loading={isExporting}
                   disabled={allProducts.length === 0}
-                >
-                  {t('common.actions.exportExcel')}
-                </Button>
+                  onExportProducts={handleExport}
+                  onExportStock={handleExportStock}
+                />
                 <ResetNegativeStockButton products={allProducts} />
               </>
             }

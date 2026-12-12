@@ -122,6 +122,25 @@ export function logActivity(
   scheduleFlush(pending.length >= FLUSH_NOW_THRESHOLD ? 0 : FLUSH_DEBOUNCE_MS);
 }
 
+export async function logActivityBurst(
+  entries: ReadonlyArray<{ action: string; targetId?: string; memo?: Record<string, unknown> }>,
+): Promise<void> {
+  const CHUNK = MAX_PENDING / 2;
+  for (let i = 0; i < entries.length; i += CHUNK) {
+    for (const e of entries.slice(i, i + CHUNK)) logActivity(e.action, e.targetId, e.memo);
+    let stuck = 0;
+    while (pending.length > CHUNK && stuck < 5) {
+      const before = pending.length;
+      await flushActivityLog();
+      if (pending.length < before) stuck = 0;
+      else {
+        stuck++;
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    }
+  }
+}
+
 export async function flushActivityLog(): Promise<void> {
   if (flushTimer != null) {
     clearTimeout(flushTimer);

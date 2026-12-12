@@ -29,6 +29,27 @@ type UseListFilterConfig<T, F extends Record<string, unknown>> = {
   lazyKey?: string;
 };
 
+export function applyListFilter<T, F extends Record<string, unknown>>(
+  items: T[],
+  {
+    filters,
+    filterFn,
+    searchFields,
+  }: Pick<UseListFilterConfig<T, F>, 'filters' | 'filterFn' | 'searchFields'>,
+  search: string,
+): T[] {
+  let result = items;
+  if (filterFn) {
+    const f = (filters ?? {}) as F;
+    result = result.filter((item) => filterFn(item, f));
+  }
+  if (search && searchFields) {
+    const words = splitSearchWords(search);
+    result = result.filter((item) => matchesSearchWords(words, searchFields(item)));
+  }
+  return result;
+}
+
 const defaultShouldPagination = LIST_PAGINATION_DEFAULT;
 
 const lazyRenderLimits = new Map<string, number>();
@@ -97,20 +118,10 @@ export function useListFilter<T, F extends Record<string, unknown> = Record<stri
     setRenderLimit(LIST_LAZY_RENDER_CHUNK);
   }, [debouncedSearch, filterValues, pageSizeChoice]);
 
-  const filtered = useMemo(() => {
-    let result = items;
-
-    if (filterFn) {
-      result = result.filter((item) => filterFn(item, filters));
-    }
-
-    if (debouncedSearch && searchFields) {
-      const words = splitSearchWords(debouncedSearch);
-      result = result.filter((item) => matchesSearchWords(words, searchFields(item)));
-    }
-
-    return result;
-  }, [items, filters, debouncedSearch, filterFn, searchFields]);
+  const filtered = useMemo(
+    () => applyListFilter(items, { filters, filterFn, searchFields }, debouncedSearch),
+    [items, filters, debouncedSearch, filterFn, searchFields],
+  );
 
   const totalPages = shouldPagination ? Math.max(1, Math.ceil(filtered.length / pageSize)) : 1;
 

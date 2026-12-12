@@ -101,6 +101,10 @@
   "editItem": "Cập nhật sản phẩm",
   "emptyMessage": "Thử điều chỉnh bộ lọc hoặc thêm sản phẩm đầu tiên để bắt đầu.",
   "emptyTitle": "Chưa có sản phẩm",
+  "exportChoice": {
+    "products": "Danh sách sản phẩm",
+    "stock": "Tồn kho"
+  },
   "filterActive": "Đang bán",
   "filterCategoryAll": "Tất cả danh mục",
   "filterInactive": "Ngừng cung cấp",
