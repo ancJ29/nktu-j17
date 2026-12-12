@@ -22,6 +22,7 @@ import { EntityConflictError } from '@/stores/createEntityStore';
 import { logActivity } from '@/utils/activityLogger';
 import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types';
 import type { ProductInventoryExtra, ProductInventoryRow } from '@/types';
+import { markStockEdited } from '@/utils/inventoryDrift';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { applyDelta, readRowBreakdown } from '@/utils/inventoryMath';
 import { getBeginOfPeriodValue, getCurrentPeriodKey } from '@/utils/inventoryPeriod';
@@ -142,7 +143,7 @@ export function ProductInventoryBeginOfPeriodModal({ opened, onClose, rows }: Pr
       }
 
       const note = values.note.trim();
-      const updatedExtra: ProductInventoryExtra = {
+      const updatedExtra: ProductInventoryExtra = markStockEdited({
         ...(selectedRow?.extra ?? {}),
         unit: baseUnit,
         onHandByUnit: nextBreakdown,
@@ -152,7 +153,7 @@ export function ProductInventoryBeginOfPeriodModal({ opened, onClose, rows }: Pr
         },
         ...(note && { lastNote: note }),
         lastUpdatedBy: getCurrentActorId(),
-      };
+      });
 
       setSubmitting(true);
       try {

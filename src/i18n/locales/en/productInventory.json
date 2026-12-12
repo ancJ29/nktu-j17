@@ -15,6 +15,7 @@
   "columns": {
     "forecasted": "Forecasted",
     "forecastedTooltip": "Available + incoming inbound from open goods receipts.",
+    "stockUpdated": "Stock updated",
     "incoming": "Incoming",
     "incomingTooltip": "Inbound stock from open (draft) goods receipts. Excludes received and cancelled.",
     "outgoing": "Outgoing",

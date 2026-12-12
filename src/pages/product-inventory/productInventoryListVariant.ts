@@ -16,6 +16,8 @@ export type ProductInventoryListVariant = {
   showOutgoingDetailModal: boolean;
 
   showMovementLevel: boolean;
+
+  showStockUpdated: boolean;
 };
 
 export const DEFAULT_PRODUCT_INVENTORY_LIST_VARIANT: ProductInventoryListVariant = {
@@ -28,6 +30,7 @@ export const DEFAULT_PRODUCT_INVENTORY_LIST_VARIANT: ProductInventoryListVariant
   showColumnHeaderFilters: false,
   showOutgoingDetailModal: false,
   showMovementLevel: false,
+  showStockUpdated: false,
 };
 
 export const NKTU_PRODUCT_INVENTORY_LIST_VARIANT: ProductInventoryListVariant = {
@@ -40,6 +43,7 @@ export const NKTU_PRODUCT_INVENTORY_LIST_VARIANT: ProductInventoryListVariant = 
   showOutgoingDetailModal: true,
   showColumnHeaderFilters: true,
   showMovementLevel: true,
+  showStockUpdated: true,
 };
 
 export const STOCK_MOVEMENT_WINDOW_DAYS = 90;

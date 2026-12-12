@@ -2,7 +2,7 @@ import { getCurrentActorId } from '@/hooks';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import type { ProductInventoryExtra, ProductInventoryRow } from '@/types';
 import { logActivity } from '@/utils/activityLogger';
-import { markInventoryVerified } from '@/utils/inventoryDrift';
+import { markInventoryVerified, markStockEdited } from '@/utils/inventoryDrift';
 import type { OnHandByUnit } from '@/utils/inventoryMath';
 
 export type StockCountVerb =
@@ -23,12 +23,19 @@ export async function writeStockCount({
   onHand: number;
   note: string;
 }): Promise<void> {
-  const extra: ProductInventoryExtra = markInventoryVerified({
-    ...row.extra,
-    onHandByUnit,
-    ...(note && { lastNote: note }),
-    lastUpdatedBy: getCurrentActorId(),
-  });
+  const at = Date.now();
+  const extra: ProductInventoryExtra = markStockEdited(
+    markInventoryVerified(
+      {
+        ...row.extra,
+        onHandByUnit,
+        ...(note && { lastNote: note }),
+        lastUpdatedBy: getCurrentActorId(),
+      },
+      at,
+    ),
+    at,
+  );
 
   await useProductInventoryStore.getState().revalidate();
   await useProductInventoryStore

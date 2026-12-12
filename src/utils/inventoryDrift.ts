@@ -31,6 +31,13 @@ export function markInventoryVerified<T extends ProductInventoryExtra>(
   return { ...extra, lastInventoryUpdate: at, changeFromLastUpdate: { ...ZERO_DRIFT } };
 }
 
+export function markStockEdited<T extends ProductInventoryExtra>(
+  extra: T,
+  at: number = Date.now(),
+): T {
+  return { ...extra, lastStockEditAt: at };
+}
+
 type DriftPatch = {
   onHand?: number;
   extra?: ProductInventoryExtra;

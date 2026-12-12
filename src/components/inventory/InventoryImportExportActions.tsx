@@ -57,6 +57,8 @@ type Props = {
 
   readonly categoryLabels?: ReadonlyMap<string, string>;
 
+  readonly stockUpdatedColumn?: boolean;
+
   readonly canImport: boolean;
   readonly canExport: boolean;
 
@@ -78,6 +80,7 @@ export function InventoryImportExportActions({
   exportItems,
   unitLabels,
   categoryLabels,
+  stockUpdatedColumn,
   canImport,
   canExport,
   onAfterImport,
@@ -107,6 +110,7 @@ export function InventoryImportExportActions({
         entityType,
         unitLabels,
         categoryLabels,
+        stockUpdatedColumn,
       });
       notifications.show({
         color: 'green',
@@ -127,6 +131,7 @@ export function InventoryImportExportActions({
     entityType,
     unitLabels,
     categoryLabels,
+    stockUpdatedColumn,
     i18n.language,
     t,
     ns,
@@ -224,6 +229,7 @@ export function InventoryImportExportActions({
         if (verifiedAt !== null) {
           mergedExtra.lastInventoryUpdate = verifiedAt;
           mergedExtra.changeFromLastUpdate = { counter: 0, diff: 0 };
+          mergedExtra.lastStockEditAt = verifiedAt;
         }
         return {
           itemCode: r.itemCode,

@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { logActivity } from '@/utils/activityLogger';
-import { markInventoryVerified, readDrift } from '@/utils/inventoryDrift';
+import { markInventoryVerified, markStockEdited, readDrift } from '@/utils/inventoryDrift';
 import { formatDateTime } from '@/utils/dateFormat';
 import { writeStockCount } from '@/utils/stockCount';
 import type { Product, ProductInventoryExtra, ProductInventoryRow } from '@/types';
@@ -328,10 +328,11 @@ export function ProductInventoryUpdateModal({
     if (!row || !product) return;
     setSubmitting(true);
     try {
-      const updatedExtra: ProductInventoryExtra = markInventoryVerified({
-        ...row.extra,
-        lastUpdatedBy: getCurrentActorId(),
-      });
+      const at = Date.now();
+      const updatedExtra: ProductInventoryExtra = markStockEdited(
+        markInventoryVerified({ ...row.extra, lastUpdatedBy: getCurrentActorId() }, at),
+        at,
+      );
       await useProductInventoryStore.getState().revalidate();
       await useProductInventoryStore.getState().updateSafely({
         id: row.id,

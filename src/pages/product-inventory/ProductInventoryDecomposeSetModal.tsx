@@ -10,6 +10,7 @@ import { getCurrentActorId, lookupLabelOf, useLookupV2Labels } from '@/hooks';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { applyDelta, readRowBreakdown } from '@/utils/inventoryMath';
+import { markStockEdited } from '@/utils/inventoryDrift';
 import { indexProductsByCode } from '@/utils/productByCode';
 import { logActivity } from '@/utils/activityLogger';
 import { isLocationsEnabled } from '@/utils/permission';
@@ -240,12 +241,12 @@ export function ProductInventoryDecomposeSetModal({
             : t('productInventory.validation.unknownUnit', { unit: parentBaseUnit }),
         );
       }
-      const parentExtra: ProductInventoryExtra = {
+      const parentExtra: ProductInventoryExtra = markStockEdited({
         ...parentRow.extra,
         onHandByUnit: parentResult.onHandByUnit,
         lastNote: `[decompose-set] ${noteSuffix}`,
         lastUpdatedBy: actorId,
-      };
+      });
       await store.updateSafely({
         id: parentRow.id,
         version: parentRow.version,
@@ -276,12 +277,12 @@ export function ProductInventoryDecomposeSetModal({
               : t('productInventory.validation.bad'),
           );
         }
-        const updatedExtra: ProductInventoryExtra = {
+        const updatedExtra: ProductInventoryExtra = markStockEdited({
           ...c.row.extra,
           onHandByUnit: result.onHandByUnit,
           lastNote: `[decompose-set] ${noteSuffix}`,
           lastUpdatedBy: actorId,
-        };
+        });
         await store.updateSafely({
           id: c.row.id,
           version: c.row.version,

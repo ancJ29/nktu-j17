@@ -860,6 +860,7 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
                   exportItems={exportInput.items}
                   unitLabels={unitLabels}
                   categoryLabels={categoryLabels}
+                  stockUpdatedColumn={variant.showStockUpdated}
                   canExport={true}
                   canImport={canBulkImport}
                   onAfterImport={forceRefresh}
@@ -965,6 +966,7 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
           resolveCustomerName={resolveCustomerName}
           orderStatus={orderStatus}
           movement={variant.showMovementLevel ? movement : undefined}
+          showStockUpdated={variant.showStockUpdated}
           onOutgoingClick={variant.showOutgoingDetailModal ? setOutgoingFor : undefined}
           viewportRef={scrollViewportRef}
           getColumnFilter={variant.showColumnHeaderFilters ? columnFilters.filterFor : undefined}

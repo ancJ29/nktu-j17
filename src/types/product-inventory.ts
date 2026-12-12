@@ -35,6 +35,8 @@ export type ProductInventoryExtra = {
 
   lastInventoryUpdate?: number;
 
+  lastStockEditAt?: number;
+
   changeFromLastUpdate?: { counter: number; diff: number };
 
   beginOfPeriod?: Record<string, number>;
@@ -70,4 +72,6 @@ export type ProductInventorySummary = {
   readonly driftDiff: number;
 
   readonly lastVerifiedAt: number | null;
+
+  readonly lastStockEditAt: number | null;
 };

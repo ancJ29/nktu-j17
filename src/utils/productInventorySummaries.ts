@@ -42,6 +42,7 @@ export function buildProductInventorySummaries(
     let driftCounter = 0;
     let driftDiff = 0;
     let lastVerifiedAt: number | null = null;
+    let lastStockEditAt: number | null = null;
     for (const r of matching) {
       if (isDev) {
         const drift = verifyOnHandInvariant(p, r);
@@ -65,6 +66,9 @@ export function buildProductInventorySummaries(
         (lastVerifiedAt === null || verifiedAt < lastVerifiedAt)
       )
         lastVerifiedAt = verifiedAt;
+      const editedAt = r.extra?.lastStockEditAt;
+      if (typeof editedAt === 'number')
+        lastStockEditAt = Math.max(lastStockEditAt ?? editedAt, editedAt);
       const begin = r.extra?.beginOfPeriod?.[periodKey];
       if (typeof begin === 'number') {
         totalBeginOfPeriod += begin;
@@ -103,6 +107,7 @@ export function buildProductInventorySummaries(
       driftCounter,
       driftDiff,
       lastVerifiedAt,
+      lastStockEditAt,
     };
   });
 }

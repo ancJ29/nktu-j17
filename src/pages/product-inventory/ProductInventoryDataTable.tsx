@@ -9,7 +9,7 @@ import {
   type DataTableColumn,
   type DataTableColumnFilterConfig,
 } from '@credo/base-ui/components';
-import { formatDateTime } from '@/utils/dateFormat';
+import { formatDate, formatDateTime, formatTime } from '@/utils/dateFormat';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { lookupLabelOf, useLookupV2Labels, type InboundEntry } from '@/hooks';
 import type { Location, Product, ProductInventorySummary } from '@/types';
@@ -50,6 +50,8 @@ type Props = {
   readonly orderStatus?: ReservationOrderStatusSource;
 
   readonly movement?: StockMovementSource;
+
+  readonly showStockUpdated?: boolean;
   readonly onOutgoingClick?: (summary: ProductInventorySummary) => void;
 
   readonly maxHeight?: number | string;
@@ -286,6 +288,7 @@ export function ProductInventoryDataTable({
   resolveCustomerName,
   orderStatus,
   movement,
+  showStockUpdated,
   onOutgoingClick,
   maxHeight = 'calc(100vh - 300px)',
   viewportRef,
@@ -713,6 +716,28 @@ export function ProductInventoryDataTable({
               },
             ]
           : []),
+        ...(showStockUpdated
+          ? [
+              {
+                key: 'stockUpdated',
+                header: t('productInventory.columns.stockUpdated'),
+                ta: 'right' as const,
+                width: '110px',
+
+                render: (s: ProductInventorySummary) =>
+                  s.lastStockEditAt ? (
+                    <Stack gap={0} align="flex-end" w="100%">
+                      <Text size="sm">{formatDate(s.lastStockEditAt)}</Text>
+                      <Text size="xs" c="dimmed">
+                        {formatTime(s.lastStockEditAt)}
+                      </Text>
+                    </Stack>
+                  ) : (
+                    <PlaceholderCell />
+                  ),
+              },
+            ]
+          : []),
         {
           key: 'lastUpdated',
           ta: 'right',
@@ -733,6 +758,7 @@ export function ProductInventoryDataTable({
       resolveCustomerName,
       orderStatus,
       movement,
+      showStockUpdated,
       onOutgoingClick,
       getColumnFilter,
       sortField,

@@ -20,6 +20,7 @@ import { useCustomerStore } from '@/stores/useCustomerStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { setSalesOrderQueryRange, useSalesOrderStore } from '@/stores/useSalesOrderStore';
 import { applyDelta, readRowBreakdown } from '@/utils/inventoryMath';
+import { markStockEdited } from '@/utils/inventoryDrift';
 import { indexProductsByCode } from '@/utils/productByCode';
 import { logActivity } from '@/utils/activityLogger';
 import { defaultLastNDaysRange } from '@/utils/listFilterDateRange';
@@ -355,12 +356,12 @@ export function ProductInventoryComposeSetModal({
               : t('productInventory.validation.unknownUnit', { unit: c.requiredUnit }),
           );
         }
-        const updatedExtra: ProductInventoryExtra = {
+        const updatedExtra: ProductInventoryExtra = markStockEdited({
           ...c.row.extra,
           onHandByUnit: result.onHandByUnit,
           lastNote: `[compose-set] ${noteSuffix}`,
           lastUpdatedBy: actorId,
-        };
+        });
         await store.updateSafely({
           id: c.row.id,
           version: c.row.version,
@@ -389,12 +390,12 @@ export function ProductInventoryComposeSetModal({
               : t('productInventory.validation.bad'),
           );
         }
-        const updatedExtra: ProductInventoryExtra = {
+        const updatedExtra: ProductInventoryExtra = markStockEdited({
           ...parentRow.extra,
           onHandByUnit: result.onHandByUnit,
           lastNote: `[compose-set] ${noteSuffix}`,
           lastUpdatedBy: actorId,
-        };
+        });
         await store.updateSafely({
           id: parentRow.id,
           version: parentRow.version,
@@ -412,12 +413,12 @@ export function ProductInventoryComposeSetModal({
         written += 1;
       } else {
         const baseUnit = getItemBaseUnit(setProduct);
-        const extra: ProductInventoryExtra = {
+        const extra: ProductInventoryExtra = markStockEdited({
           unit: baseUnit,
           onHandByUnit: { [parentBaseUnit]: qtyNum },
           lastNote: `[compose-set] ${noteSuffix}`,
           lastUpdatedBy: actorId,
-        };
+        });
         await store.createSafely({
           patch: {
             itemCode: setProduct.code,

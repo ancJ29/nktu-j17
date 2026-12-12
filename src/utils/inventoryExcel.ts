@@ -14,6 +14,8 @@ export type InventoryExportRow = {
     readonly unit?: string;
 
     readonly beginOfPeriod?: Readonly<Record<string, number>>;
+
+    readonly lastStockEditAt?: number;
   };
 };
 
@@ -37,16 +39,24 @@ export type InventoryExportOptions = {
   unitLabels?: ReadonlyMap<string, string>;
 
   categoryLabels?: ReadonlyMap<string, string>;
+
+  stockUpdatedColumn?: boolean;
+};
+
+const vietnamDateTime = (at: number): string => {
+  const iso = new Date(at + 7 * 60 * 60 * 1000).toISOString();
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)} ${iso.slice(11, 16)}`;
 };
 
 export const exportInventoryToExcel = (
   rows: ReadonlyArray<InventoryExportRow>,
   items: ReadonlyArray<InventoryExportItem>,
-  { language, entityType, unitLabels, categoryLabels }: InventoryExportOptions,
+  { language, entityType, unitLabels, categoryLabels, stockUpdatedColumn }: InventoryExportOptions,
 ): void => {
   const isVietnamese = language === 'vi';
 
-  type ColumnKey = 'itemName' | 'sku' | 'category' | 'unit' | 'onHand' | 'beginOfPeriod';
+  type ColumnKey =
+    'itemName' | 'sku' | 'category' | 'unit' | 'onHand' | 'beginOfPeriod' | 'stockUpdated';
   type Column = { key: ColumnKey; header: string; width: number };
 
   const itemLabel = isVietnamese
@@ -71,6 +81,8 @@ export const exportInventoryToExcel = (
         onHand: 'Tồn kho',
 
         beginOfPeriod: `Tồn đầu kỳ (${periodDisplay})`,
+
+        stockUpdated: 'Ngày cập nhật tồn',
       }
     : {
         itemName: itemLabel,
@@ -79,6 +91,7 @@ export const exportInventoryToExcel = (
         unit: 'Unit',
         onHand: 'On Hand',
         beginOfPeriod: `Begin of Period (${periodDisplay})`,
+        stockUpdated: 'Stock updated',
       };
 
   const columns: Column[] = [
@@ -90,13 +103,21 @@ export const exportInventoryToExcel = (
     { key: 'unit', header: labels.unit, width: 12 },
     { key: 'onHand', header: labels.onHand, width: 12 },
     { key: 'beginOfPeriod', header: labels.beginOfPeriod, width: 18 },
+    ...(stockUpdatedColumn
+      ? [{ key: 'stockUpdated' as const, header: labels.stockUpdated, width: 18 }]
+      : []),
   ];
 
   const totalsByCode = new Map<string, number>();
 
   const beginByCode = new Map<string, number>();
   const beginSeenByCode = new Set<string>();
+  const editedByCode = new Map<string, number>();
   for (const row of rows) {
+    const editedAt = row.extra?.lastStockEditAt;
+    if (typeof editedAt === 'number') {
+      editedByCode.set(row.itemCode, Math.max(editedByCode.get(row.itemCode) ?? 0, editedAt));
+    }
     totalsByCode.set(row.itemCode, (totalsByCode.get(row.itemCode) ?? 0) + row.onHand);
     const begin = row.extra?.beginOfPeriod?.[periodKey];
     if (typeof begin === 'number') {
@@ -118,6 +139,9 @@ export const exportInventoryToExcel = (
       onHand: totalsByCode.get(item.code) ?? 0,
 
       beginOfPeriod: beginSeenByCode.has(item.code) ? (beginByCode.get(item.code) ?? 0) : '',
+      stockUpdated: editedByCode.has(item.code)
+        ? vietnamDateTime(editedByCode.get(item.code)!)
+        : '',
     };
     dataRows.push(columns.map((c) => cells[c.key]));
   }

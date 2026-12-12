@@ -15,6 +15,7 @@
   "columns": {
     "forecasted": "Dự kiến",
     "forecastedTooltip": "Có sẵn + hàng về từ phiếu nhập đang ở trạng thái nháp.",
+    "stockUpdated": "Ngày cập nhật tồn",
     "incoming": "Hàng về",
     "incomingTooltip": "Hàng về từ phiếu nhập đang nháp. Không tính phiếu đã nhận hoặc đã huỷ.",
     "outgoing": "Đã đặt giữ",
