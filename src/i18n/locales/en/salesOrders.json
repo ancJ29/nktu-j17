@@ -142,6 +142,7 @@
     "copyImageFailed": "Could not generate the image. Please try again.",
     "createdBy": "Created By",
     "deliveryDate": "Delivery Date",
+    "suggestedDeliveryDate": "Suggested delivery date",
     "deliveryMethod": "Delivery Method",
     "deliveryPackageSize": "Package Size",
     "deliveryPackageSizePlaceholder": "Select or type a package size",

@@ -210,6 +210,8 @@ export type SalesOrderExtra = {
   googleMapUrl?: string;
 
   deliveryDate?: NullableDateTimeInput;
+
+  suggestedDeliveryDate?: number;
   deliveryMethod?: string;
 
   deliveryPackageSize?: string;

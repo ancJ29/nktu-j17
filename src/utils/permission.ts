@@ -263,6 +263,10 @@ export function isWarehouseStaffAllowed(): boolean {
   return featureFlags?.salesOrders?.allowWarehouseStaff ?? false;
 }
 
+export function isSuggestedDeliveryDateAllowed(): boolean {
+  return featureFlags?.salesOrders?.allowSuggestedDeliveryDate ?? false;
+}
+
 export function getSalesOrderWarehouseStaffDepartments(): string[] {
   return featureFlags?.salesOrders?.warehouseStaffDepartments ?? [];
 }

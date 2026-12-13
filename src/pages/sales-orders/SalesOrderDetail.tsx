@@ -77,6 +77,7 @@ import {
   getSalesOrderWarehouseStaffDepartments,
   isPdfSharingEnabled,
   isPricingManagementEnabled,
+  isSuggestedDeliveryDateAllowed,
   isWarehouseStaffAllowed,
   makeEmployeeDepartmentFilter,
   perms,
@@ -138,6 +139,8 @@ import {
   diffWarehouseStaff,
   readWarehouseStaff,
 } from './salesOrderWarehouseStaff';
+import { canSetSuggestedDeliveryDate, readSuggestedDeliveryDate } from './salesOrderSuggestedDate';
+import { statusHasCapability } from './transitionEngine';
 import { buildSalesOrderWarehouseMemo } from '@/utils/salesOrderWarehouseMemo';
 import { resolveSalesOrderRowBg } from './urgencyRowBg';
 import { LinkedDRPhotosSection } from './LinkedDRPhotosSection';
@@ -169,6 +172,7 @@ const deliveryPackageSizeOptions = getSalesOrderDeliveryPackageSizeOptions();
 const activityLogTabVisible = isActivityLoggingEnabled();
 const picEmployeeFilter = makeEmployeeDepartmentFilter(getSalesOrderPicDepartments());
 const warehouseStaffAllowed = isWarehouseStaffAllowed();
+const suggestedDeliveryDateAllowed = isSuggestedDeliveryDateAllowed();
 const warehouseStaffEmployeeFilter = makeEmployeeDepartmentFilter(
   getSalesOrderWarehouseStaffDepartments(),
 );
@@ -615,6 +619,60 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
       )}
     />
   );
+
+  const canEditSuggestedDeliveryDate =
+    !isWarehouseMobileView &&
+    canSetSuggestedDeliveryDate({
+      allowed: suggestedDeliveryDateAllowed,
+      canEdit,
+      isClosed: order.isClosed,
+      isCancelled,
+      statusReleasesDR: statusHasCapability(extra.status ?? '', 'releasesDR'),
+      operator: {
+        id: currentEmployee?.id,
+        department: currentEmployee?.department,
+        isRoot: isRootUser,
+      },
+      assignedStaff: extra.assignedStaff,
+      picDepartments: getSalesOrderPicDepartments(),
+    });
+  const suggestedDeliveryDate = readSuggestedDeliveryDate(extra);
+  const suggestedDeliveryDateDetailField = suggestedDeliveryDateAllowed ? (
+    <DetailField label={t('salesOrders.detail.suggestedDeliveryDate')}>
+      <InlineEditField<string | null>
+        canEdit={canEditSuggestedDeliveryDate}
+        value={
+          suggestedDeliveryDate === undefined
+            ? null
+            : new Date(suggestedDeliveryDate).toISOString().slice(0, 10)
+        }
+        onSave={async (next) =>
+          handleMetaPatch({
+            extra: { suggestedDeliveryDate: next ? new Date(next).getTime() : undefined },
+          })
+        }
+        labels={inlineEditLabels}
+        renderDisplay={(v) =>
+          v ? (
+            <Text size="sm">{formatDate(v)}</Text>
+          ) : (
+            <Text size="sm" c="dimmed" fs="italic">
+              —
+            </Text>
+          )
+        }
+        renderEditor={({ value: v, onChange }) => (
+          <DateField
+            futureOnly
+            value={v}
+            onChange={(next) => onChange(next || null)}
+            placeholder={t('salesOrders.detail.suggestedDeliveryDate')}
+            autoFocus
+          />
+        )}
+      />
+    </DetailField>
+  ) : null;
 
   const deliveryPackageSizeField = (
     <InlineEditField<string>
@@ -1690,6 +1748,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
           <EmployeeLink id={extra.createdBy} size="xs" />
         </DetailField>
         <DetailField label={t('salesOrders.detail.deliveryDate')}>{deliveryDateField}</DetailField>
+        {suggestedDeliveryDateDetailField}
         <DetailField label={t('salesOrders.detail.deliveryMethod')}>
           {deliveryMethodField}
         </DetailField>
@@ -1724,6 +1783,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
         </DetailField>
         {warehouseStaffDetailField}
         <DetailField label={t('salesOrders.detail.deliveryDate')}>{deliveryDateField}</DetailField>
+        {suggestedDeliveryDateDetailField}
         <DetailField label={t('salesOrders.detail.deliveryMethod')}>
           {deliveryMethodField}
         </DetailField>
@@ -1803,6 +1863,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
         </DetailField>
         {warehouseStaffDetailField}
         <DetailField label={t('salesOrders.detail.deliveryDate')}>{deliveryDateField}</DetailField>
+        {suggestedDeliveryDateDetailField}
         <DetailField label={t('salesOrders.detail.deliveryMethod')}>
           {deliveryMethodField}
         </DetailField>

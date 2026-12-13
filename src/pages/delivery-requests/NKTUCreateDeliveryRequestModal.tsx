@@ -52,6 +52,7 @@ import {
 } from './deliveryRequestFormShared';
 import { getInitialStatusValue } from './transitionEngine';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
+import { useSuggestedDeliveryDateHint } from '@/pages/sales-orders/useSuggestedDeliveryDateHint';
 
 const isMobile = device.isMobile;
 const driverEmployeeFilter = makeEmployeeDepartmentFilter(getDeliveryRequestDriverDepartments());
@@ -225,6 +226,9 @@ function CreateBody({ onClose, onCreated, t }: CreateBodyProps) {
   };
 
   const eligibleIds = useMemo(() => eligibleOrders.map((o) => o.id), [eligibleOrders]);
+  const suggestedDateHint = useSuggestedDeliveryDateHint(
+    isInbound ? [] : eligibleOrders.filter((o) => selectedIds.has(o.id)),
+  );
   const { allSelected, someSelected } = selection.headerState(eligibleIds);
   const toggleAll = useCallback(() => selection.toggleAllIn(eligibleIds), [selection, eligibleIds]);
 
@@ -501,6 +505,7 @@ function CreateBody({ onClose, onCreated, t }: CreateBodyProps) {
           withAsterisk
           label={scheduledDateLabel}
           placeholder={t('deliveryRequests.form.scheduledDatePlaceholder')}
+          description={suggestedDateHint}
           leftSection={<IconCalendar size={16} />}
           clearable
           value={date}

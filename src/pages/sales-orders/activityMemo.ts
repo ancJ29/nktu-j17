@@ -59,6 +59,7 @@ export type SalesOrderInlineFields = {
   warehouseStaff?: SalesOrderWarehouseStaffDiff;
   deliveryMethod?: { from?: string; to?: string };
   deliveryDate?: { from?: number; to?: number };
+  suggestedDeliveryDate?: { from?: number; to?: number };
   notes?: { changed: true };
 
   payment?: { from?: 'unpaid' | 'partial' | 'paid'; to?: 'unpaid' | 'partial' | 'paid' };

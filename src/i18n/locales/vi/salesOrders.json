@@ -142,6 +142,7 @@
     "copyImageFailed": "Không thể tạo ảnh. Vui lòng thử lại.",
     "createdBy": "Người tạo",
     "deliveryDate": "Ngày giao hàng",
+    "suggestedDeliveryDate": "Ngày giao đề xuất",
     "deliveryMethod": "Hình thức giao",
     "deliveryPackageSize": "Kích thước kiện hàng",
     "deliveryPackageSizePlaceholder": "Chọn hoặc nhập kích thước kiện hàng",

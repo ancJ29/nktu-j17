@@ -2083,6 +2083,20 @@ export function ConfigEditor({
                       local cast like `allowExtraDeliveryQuantity`; consumed via
                       `isWarehouseStaffAllowed()` / `getSalesOrderWarehouseStaffDepartments()`. */}
                   <FeatureToggleRow
+                    label="Suggested delivery date"
+                    description="Once an order is ready to ship, its PIC (or anyone in the PIC departments) can set the day that suits the customer, on a phone too. Shown on the list and on the forms that create a delivery request."
+                    checked={
+                      (salesOrdersFeatures as { allowSuggestedDeliveryDate?: boolean })
+                        .allowSuggestedDeliveryDate ?? false
+                    }
+                    onChange={(checked) =>
+                      setSalesOrdersFeatures({
+                        ...salesOrdersFeatures,
+                        allowSuggestedDeliveryDate: checked,
+                      } as CMngtSalesOrderFeatures)
+                    }
+                  />
+                  <FeatureToggleRow
                     label="Warehouse staff on orders"
                     description="Lets an order name the warehouse staff who handle it: a picker on the order form and the desktop detail page (read-only on phones), a column, sort and filter on the list, and a column in the list export."
                     checked={

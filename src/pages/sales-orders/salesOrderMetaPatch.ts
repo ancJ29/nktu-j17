@@ -82,6 +82,16 @@ export async function patchSalesOrderMeta(
         ...(toMs !== undefined && { to: toMs }),
       };
     }
+    if (
+      'suggestedDeliveryDate' in patch.extra &&
+      patch.extra.suggestedDeliveryDate !== before.suggestedDeliveryDate
+    ) {
+      const to = patch.extra.suggestedDeliveryDate;
+      fields.suggestedDeliveryDate = {
+        ...(before.suggestedDeliveryDate !== undefined && { from: before.suggestedDeliveryDate }),
+        ...(to !== undefined && { to }),
+      };
+    }
 
     if ('isPaid' in patch.extra || 'paidAmount' in patch.extra) {
       const afterExtra = { ...before, ...patch.extra };

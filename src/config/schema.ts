@@ -514,6 +514,8 @@ const SalesOrderFeaturesSchema = z
 
     warehouseStaffDepartments: z.array(z.string()).default([]),
 
+    allowSuggestedDeliveryDate: z.boolean().default(false),
+
     allowInternalDelivery: z.boolean().default(true),
 
     allowAdditionalDR: z.boolean().default(true),
@@ -537,6 +539,7 @@ const SalesOrderFeaturesSchema = z
     deliveryPackageSizeOptions: [],
     defaultListStatuses: [],
     picDepartments: [],
+    allowSuggestedDeliveryDate: false,
     allowWarehouseStaff: false,
     warehouseStaffDepartments: [],
     allowInternalDelivery: true,

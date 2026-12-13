@@ -30,10 +30,12 @@ import { resolveSalesOrderRowBg } from './urgencyRowBg';
 import {
   getPricingVatRate,
   isPricingManagementEnabled,
+  isSuggestedDeliveryDateAllowed,
   isWarehouseStaffAllowed,
   perms,
 } from '@/utils/permission';
 import { formatWarehouseStaffNames, readWarehouseStaff } from './salesOrderWarehouseStaff';
+import { readSuggestedDeliveryDate } from './salesOrderSuggestedDate';
 import {
   computeSalesOrderTotals,
   isSalesOrderBillingExempt,
@@ -48,6 +50,7 @@ import type { SalesOrderListView } from './salesOrderListVariant';
 const showPrice = isPricingManagementEnabled() && perms.salesOrder.canViewPrice();
 const termsOn = featureFlags.paymentTerms.enabled && showPrice;
 const warehouseStaffAllowed = isWarehouseStaffAllowed();
+const suggestedDeliveryDateAllowed = isSuggestedDeliveryDateAllowed();
 
 type SalesOrderCardListProps = {
   readonly orders: SalesOrder[];
@@ -258,6 +261,12 @@ export function SalesOrderCardList({
                   <FieldRow
                     label={t('salesOrders.detail.deliveryDate')}
                     value={formatDate(extra.deliveryDate)}
+                  />
+                )}
+                {suggestedDeliveryDateAllowed && readSuggestedDeliveryDate(extra) !== undefined && (
+                  <FieldRow
+                    label={t('salesOrders.detail.suggestedDeliveryDate')}
+                    value={formatDate(extra.suggestedDeliveryDate)}
                   />
                 )}
                 {createdByName && (

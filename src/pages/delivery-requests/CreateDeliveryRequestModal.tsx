@@ -33,6 +33,7 @@ import { RESOLVED_DELIVERY_REQUEST_VARIANT } from './deliveryRequestVariant';
 import { DeliveryRequestWarehouseStaffSelect } from './DeliveryRequestWarehouseStaffSelect';
 import { readWarehouseStaff } from '@/pages/sales-orders/salesOrderWarehouseStaff';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
+import { useSuggestedDeliveryDateHint } from '@/pages/sales-orders/useSuggestedDeliveryDateHint';
 import { Form } from '@/components/Form';
 
 const { showListItems, seedScheduledDateFromSalesOrder } = RESOLVED_DELIVERY_REQUEST_VARIANT;
@@ -55,6 +56,7 @@ export function CreateDeliveryRequestModal({
   onCreated,
 }: CreateDeliveryRequestModalProps) {
   const { t } = useTranslation();
+  const suggestedDateHint = useSuggestedDeliveryDateHint([salesOrder]);
   const [loading, setLoading] = useState(false);
 
   const products = useProductStore((s) => s.items);
@@ -282,6 +284,7 @@ export function CreateDeliveryRequestModal({
             futureOnly
             label={t('deliveryRequests.form.scheduledDateLabel')}
             placeholder={t('deliveryRequests.form.scheduledDatePlaceholder')}
+            description={suggestedDateHint}
             {...form.getInputProps('scheduledDate')}
           />
           <EmployeeSelector

@@ -20,7 +20,12 @@ import { SalesOrderStatusBadgeBase } from '@/components/sales-orders/SalesOrderS
 import type { SalesOrderStatusBadgeVariant } from '@/components/sales-orders/salesOrderStatusBadgeVariant';
 import type { DeliveryRequest, SalesOrder } from '@/types';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
-import { isDeliveryRequestsEnabled, isWarehouseStaffAllowed } from '@/utils/permission';
+import {
+  isDeliveryRequestsEnabled,
+  isSuggestedDeliveryDateAllowed,
+  isWarehouseStaffAllowed,
+} from '@/utils/permission';
+import { readSuggestedDeliveryDate } from './salesOrderSuggestedDate';
 import { WarehouseStaffLinks } from '@/components/sales-orders/WarehouseStaffLinks';
 import { readWarehouseStaff } from './salesOrderWarehouseStaff';
 import { getSalesOrderReadyDate } from '@/utils/salesOrderReadyDate';
@@ -58,6 +63,9 @@ export function SalesOrderItemsPreviewDrawer({
 
   const extra = order?.extra ?? {};
   const deliveryDate = extra.deliveryDate;
+  const suggestedDeliveryDate = isSuggestedDeliveryDateAllowed()
+    ? readSuggestedDeliveryDate(extra)
+    : undefined;
 
   return (
     <Drawer
@@ -119,6 +127,11 @@ export function SalesOrderItemsPreviewDrawer({
                 <DetailField label={t('salesOrders.columns.deliveryDate')}>
                   {deliveryDate ? formatDate(deliveryDate) : null}
                 </DetailField>
+                {suggestedDeliveryDate !== undefined && (
+                  <DetailField label={t('salesOrders.detail.suggestedDeliveryDate')}>
+                    {formatDate(suggestedDeliveryDate)}
+                  </DetailField>
+                )}
                 <DetailField label={t('salesOrders.detail.deliveryMethod')}>
                   {extra.deliveryMethod ? resolveDeliveryMethod(extra.deliveryMethod) : null}
                 </DetailField>

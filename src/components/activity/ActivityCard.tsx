@@ -2101,6 +2101,7 @@ function SalesOrderInlineUpdateBody({ memo }: { readonly memo: SalesOrderMemo })
     !f.warehouseStaff &&
     !f.deliveryMethod &&
     !f.deliveryDate &&
+    !f.suggestedDeliveryDate &&
     !f.payment &&
     !f.paymentUntracked &&
     !f.paymentDeadline &&
@@ -2177,6 +2178,22 @@ function SalesOrderInlineUpdateBody({ memo }: { readonly memo: SalesOrderMemo })
           </Text>
           <Text size="xs" fw={500}>
             {f.deliveryDate.to ? formatDate(f.deliveryDate.to) : '—'}
+          </Text>
+        </Group>
+      )}
+      {f.suggestedDeliveryDate && (
+        <Group gap={6} wrap="nowrap" align="baseline">
+          <Text size="xs" c="dimmed">
+            {t('salesOrders.detail.suggestedDeliveryDate')}:
+          </Text>
+          <Text size="xs" c="dimmed">
+            {f.suggestedDeliveryDate.from ? formatDate(f.suggestedDeliveryDate.from) : '—'}
+          </Text>
+          <Text size="xs" c="dimmed">
+            →
+          </Text>
+          <Text size="xs" fw={500}>
+            {f.suggestedDeliveryDate.to ? formatDate(f.suggestedDeliveryDate.to) : '—'}
           </Text>
         </Group>
       )}

@@ -12,6 +12,7 @@ import type { ResolvedStatusOption, ResolvedTagOption } from '@/utils/permission
 import {
   getPricingVatRate,
   isPricingManagementEnabled,
+  isSuggestedDeliveryDateAllowed,
   isWarehouseStaffAllowed,
   perms,
   tableDensity,
@@ -36,6 +37,7 @@ import { todayInVnDateString } from '@/utils/dateTimeField';
 import { featureFlags } from '@/utils/features';
 import { SalesOrderPaymentMark } from './SalesOrderPaymentMark';
 import { resolveSalesOrderRowBg } from './urgencyRowBg';
+import { readSuggestedDeliveryDate } from './salesOrderSuggestedDate';
 import { formatWarehouseStaffNames, readWarehouseStaff } from './salesOrderWarehouseStaff';
 import type { SalesOrderStatusBadgeVariant } from '@/components/sales-orders/salesOrderStatusBadgeVariant';
 import type { SalesOrderListVariant, SalesOrderListView } from './salesOrderListVariant';
@@ -46,6 +48,7 @@ const vatRate = getPricingVatRate();
 
 const termsOn = featureFlags.paymentTerms.enabled && showPrice;
 const warehouseStaffAllowed = isWarehouseStaffAllowed();
+const suggestedDeliveryDateAllowed = isSuggestedDeliveryDateAllowed();
 
 function getDeliveryDateColor(order: SalesOrder): string | undefined {
   if (order.isClosed || order.extra?.cancellation != null) return undefined;
@@ -60,13 +63,27 @@ function getDeliveryDateColor(order: SalesOrder): string | undefined {
   return undefined;
 }
 
+function SuggestedDeliveryDateLine({ order }: { readonly order: SalesOrder }) {
+  const { t } = useTranslation();
+  const day = readSuggestedDeliveryDate(order.extra);
+  if (!suggestedDeliveryDateAllowed || day === undefined) return null;
+  return (
+    <Text size="xs" c="dimmed">
+      {t('salesOrders.detail.suggestedDeliveryDate')}: {formatDate(day)}
+    </Text>
+  );
+}
+
 function renderDeliveryDate(order: SalesOrder) {
   const dd = order.extra?.deliveryDate;
   const color = getDeliveryDateColor(order);
   return (
-    <Text size="sm" c={color} fw={color ? 600 : undefined}>
-      {dd ? formatDate(dd) : '-'}
-    </Text>
+    <>
+      <Text size="sm" c={color} fw={color ? 600 : undefined}>
+        {dd ? formatDate(dd) : '-'}
+      </Text>
+      <SuggestedDeliveryDateLine order={order} />
+    </>
   );
 }
 
@@ -577,6 +594,7 @@ export function SalesOrderDataTable({
                         </Text>
                       </Group>
                     )}
+                    <SuggestedDeliveryDateLine order={item} />
                   </Stack>
                 );
               },

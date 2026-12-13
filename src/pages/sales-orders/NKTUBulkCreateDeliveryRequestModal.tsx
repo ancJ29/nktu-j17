@@ -11,6 +11,7 @@ import {
   makeEmployeeDepartmentFilter,
 } from '@/utils/permission';
 import { resolveSalesOrderCustomerName } from '@/utils/customerDisplay';
+import { useSuggestedDeliveryDateHint } from './useSuggestedDeliveryDateHint';
 import { bulkCreateOutboundDeliveryRequests } from '@/pages/delivery-requests/bulkCreateDeliveryRequests';
 import type { Customer, SalesOrder } from '@/types';
 
@@ -66,6 +67,7 @@ function BulkForm({ onClose, salesOrders, getCustomerByCode, onCreated, t }: Bul
   const [notes, setNotes] = useState('');
   const [isUrgent, setIsUrgent] = useState(false);
   const [saving, setSaving] = useState(false);
+  const suggestedDateHint = useSuggestedDeliveryDateHint(salesOrders);
 
   const driver = useMemo(
     () => (driverId ? (employees.find((e) => e.id === driverId) ?? null) : null),
@@ -142,6 +144,7 @@ function BulkForm({ onClose, salesOrders, getCustomerByCode, onCreated, t }: Bul
         required
         label={t('deliveryRequests.bulkCreate.dateRequiredLabel')}
         placeholder={t('deliveryRequests.bulkCreate.datePlaceholder')}
+        description={suggestedDateHint}
         leftSection={<IconCalendar size={16} />}
         clearable
         value={date}
