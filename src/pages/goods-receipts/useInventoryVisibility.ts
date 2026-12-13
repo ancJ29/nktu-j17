@@ -1,13 +1,11 @@
 import { useMemo, useState } from 'react';
 import { notifications } from '@mantine/notifications';
+import { useInventoryVisibilityToggle } from '@/hooks/useInventoryVisibilityToggle';
 import { useTranslation } from 'react-i18next';
 import { useProductStore } from '@/stores/useProductStore';
 import type { GoodsReceiptItem, Product } from '@/types';
 import { indexProductsByCode } from '@/utils/productByCode';
-import {
-  toggleProductHiddenFromInventoryList,
-  writeProductHiddenFromInventoryList,
-} from '@/utils/productInventoryVisibility';
+import { writeProductHiddenFromInventoryList } from '@/utils/productInventoryVisibility';
 import { isHiddenFromInventoryListProduct, isNoInventoryProduct } from '@/utils/productSet';
 
 export type InventoryVisibility = {
@@ -38,7 +36,7 @@ export function useInventoryVisibility({
   readonly canEdit: boolean;
 }) {
   const { t } = useTranslation();
-  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+  const { pendingIds, setPending, onToggle } = useInventoryVisibilityToggle();
 
   const [confirmCount, setConfirmCount] = useState<number | null>(null);
   const [showingAll, setShowingAll] = useState(false);
@@ -52,27 +50,6 @@ export function useInventoryVisibility({
     }
     return [...byId.values()];
   }, [items, productByCode]);
-
-  const setPending = (ids: readonly string[], pending: boolean) =>
-    setPendingIds((prev) => {
-      const next = new Set(prev);
-      for (const id of ids) {
-        if (pending) next.add(id);
-        else next.delete(id);
-      }
-      return next;
-    });
-
-  const onToggle = async (product: Product, next: boolean) => {
-    setPending([product.id], true);
-    try {
-      await toggleProductHiddenFromInventoryList(product, next, t);
-    } catch {
-      // Already said in a toast; the switch snaps back to the stored value.
-    } finally {
-      setPending([product.id], false);
-    }
-  };
 
   const showAll = async () => {
     const targets = hidden;

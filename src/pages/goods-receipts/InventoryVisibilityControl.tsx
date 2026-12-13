@@ -1,5 +1,6 @@
-import { Badge, Switch } from '@mantine/core';
+import { Badge } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
+import { InventoryVisibilitySwitch } from '@/components/inventory/InventoryVisibilitySwitch';
 import { isHiddenFromInventoryListProduct } from '@/utils/productSet';
 import { visibilityProductOf, type InventoryVisibility } from './useInventoryVisibility';
 
@@ -28,15 +29,13 @@ export function InventoryVisibilityControl({
     ) : null;
   }
 
-  const label = t('products.form.hiddenFromInventoryListLabel');
   return (
-    <Switch
-      size="sm"
-      checked={hidden}
-      disabled={visibility.pendingIds.has(product.id)}
-      onChange={(e) => visibility.onToggle(product, e.currentTarget.checked)}
-      label={showLabel ? label : undefined}
-      aria-label={`${label}: ${itemName}`}
+    <InventoryVisibilitySwitch
+      product={product}
+      name={itemName}
+      pending={visibility.pendingIds.has(product.id)}
+      onToggle={visibility.onToggle}
+      showLabel={showLabel}
     />
   );
 }

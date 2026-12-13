@@ -31,27 +31,6 @@
     "createButton": "Thêm nhật ký",
     "selectDriver": "Chọn tài xế"
   },
-  "greenhouseMaintenance": {
-    "addItem": "Thêm bảo trì",
-    "columns": {
-      "activity": "Hạng mục",
-      "cost": "Chi phí",
-      "date": "Ngày",
-      "performedBy": "Người thực hiện"
-    },
-    "editItem": "Sửa bảo trì",
-    "empty": "Chưa có bảo trì nào trong năm {{year}}.",
-    "form": {
-      "activityPlaceholder": "vd. Vệ sinh và khử trùng",
-      "costPlaceholder": "Chi phí (tùy chọn)",
-      "notePlaceholder": "Ghi chú (tùy chọn)",
-      "performedByPlaceholder": "Nhân viên hoặc nhà thầu"
-    },
-    "sectionTitle": "Nhật ký bảo trì",
-    "validation": {
-      "activityRequired": "Nhập hạng mục đã thực hiện"
-    }
-  },
   "maintenance": {
     "addItem": "Thêm bảo trì",
     "columns": {

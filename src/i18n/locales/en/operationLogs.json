@@ -31,27 +31,6 @@
     "createButton": "Add Log",
     "selectDriver": "Select driver"
   },
-  "greenhouseMaintenance": {
-    "addItem": "Add maintenance",
-    "columns": {
-      "activity": "Work done",
-      "cost": "Cost",
-      "date": "Date",
-      "performedBy": "Performed by"
-    },
-    "editItem": "Edit maintenance",
-    "empty": "No maintenance logged for {{year}} yet.",
-    "form": {
-      "activityPlaceholder": "e.g. Cleaned and sterilised",
-      "costPlaceholder": "Optional cost",
-      "notePlaceholder": "Optional note",
-      "performedByPlaceholder": "Staff or contractor"
-    },
-    "sectionTitle": "Maintenance logs",
-    "validation": {
-      "activityRequired": "Describe the work done"
-    }
-  },
   "maintenance": {
     "addItem": "Add maintenance",
     "columns": {

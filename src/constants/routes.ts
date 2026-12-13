@@ -115,24 +115,6 @@ export const ROUTES = {
     DETAIL: '/oil-tanks/:id',
     EDIT: '/oil-tanks/:id/edit',
   },
-  GREENHOUSES: {
-    LIST: '/greenhouses',
-    NEW: '/greenhouses/new',
-    DETAIL: '/greenhouses/:id',
-    EDIT: '/greenhouses/:id/edit',
-  },
-  CROPS: {
-    LIST: '/crops',
-    NEW: '/crops/new',
-    DETAIL: '/crops/:id',
-    EDIT: '/crops/:id/edit',
-  },
-  CROP_DIARY_TEMPLATES: {
-    LIST: '/crop-diary-templates',
-    NEW: '/crop-diary-templates/new',
-    DETAIL: '/crop-diary-templates/:id',
-    EDIT: '/crop-diary-templates/:id/edit',
-  },
   PRODUCTS: {
     LIST: '/products',
     NEW: '/products/new',

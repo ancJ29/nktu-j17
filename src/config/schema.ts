@@ -800,8 +800,6 @@ const FeaturesSchema = z
 
     oilTanks: ModuleFeaturesSchema,
 
-    farm: ModuleFeaturesSchema,
-
     nktuOdometerLog: ModuleFeaturesSchema,
 
     nktuCashBook: ModuleFeaturesSchema,
@@ -821,7 +819,6 @@ const FeaturesSchema = z
     lookupV2: LookupFeaturesSchema.parse({}),
     trucks: ModuleFeaturesSchema.parse({}),
     oilTanks: ModuleFeaturesSchema.parse({}),
-    farm: ModuleFeaturesSchema.parse({}),
     customers: CustomerFeaturesSchema.parse({}),
     vendors: VendorFeaturesSchema.parse({}),
     vendorsV2: VendorsV2FeaturesSchema.parse({}),

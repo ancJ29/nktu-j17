@@ -46,11 +46,7 @@ export type NavId =
   | 'truck-assets'
   | 'oil-tanks'
   | 'odometer-logs'
-  | 'cash-book'
-  | 'farm'
-  | 'greenhouses'
-  | 'crops'
-  | 'crop-diary-templates';
+  | 'cash-book';
 
 type NavRegistryEntry = {
   path?: string;
@@ -334,30 +330,6 @@ export const NAV_REGISTRY: Record<NavId, NavRegistryEntry> = {
     label: 'Oil tanks',
     defaultIcon: IconName.BucketDroplet,
   },
-
-  farm: {
-    labelKey: 'nav.farm',
-    label: 'Farm',
-    defaultIcon: IconName.Sun,
-  },
-  greenhouses: {
-    path: ROUTES.GREENHOUSES.LIST,
-    labelKey: 'greenhouses.title',
-    label: 'Greenhouses',
-    defaultIcon: IconName.BuildingWarehouse,
-  },
-  crops: {
-    path: ROUTES.CROPS.LIST,
-    labelKey: 'crops.title',
-    label: 'Crops',
-    defaultIcon: IconName.Category,
-  },
-  'crop-diary-templates': {
-    path: ROUTES.CROP_DIARY_TEMPLATES.LIST,
-    labelKey: 'cropDiaryTemplates.title',
-    label: 'Diary Templates',
-    defaultIcon: IconName.ClipboardList,
-  },
 };
 
 export const ALL_NAV_IDS = Object.keys(NAV_REGISTRY) as NavId[];
@@ -399,10 +371,6 @@ const DEFAULT_PC_STRUCTURE: NavStructureItem[] = [
   },
   'truck-assets',
   'oil-tanks',
-  {
-    id: 'farm',
-    subs: ['greenhouses', 'crops', 'crop-diary-templates'],
-  },
   'payments',
   {
     id: 'partners',
@@ -439,10 +407,6 @@ const DEFAULT_MOBILE_STRUCTURE: NavStructureItem[] = [
   },
   'truck-assets',
   'oil-tanks',
-  {
-    id: 'farm',
-    subs: ['greenhouses', 'crops', 'crop-diary-templates'],
-  },
   'payments',
   {
     id: 'partners',
@@ -480,7 +444,6 @@ type FeatureFlags = {
   oilTanks?: { enabled?: boolean };
   nktuOdometerLog?: { enabled?: boolean };
   nktuCashBook?: { enabled?: boolean };
-  farm?: { enabled?: boolean };
   paymentTerms?: { enabled?: boolean };
   pricing?: { enabled?: boolean };
 };
@@ -526,9 +489,6 @@ const NAV_FEATURE_GATES: Partial<Record<NavId, (flags: FeatureFlags) => boolean>
   'oil-tanks': (f) => f.oilTanks?.enabled ?? false,
   'odometer-logs': (f) => f.nktuOdometerLog?.enabled ?? false,
   'cash-book': (f) => f.nktuCashBook?.enabled ?? false,
-  greenhouses: (f) => f.farm?.enabled ?? false,
-  crops: (f) => f.farm?.enabled ?? false,
-  'crop-diary-templates': (f) => f.farm?.enabled ?? false,
 };
 
 export const NAV_PERMISSION_MODULE: Partial<Record<NavId, string>> = {
@@ -568,9 +528,6 @@ export const NAV_PERMISSION_MODULE: Partial<Record<NavId, string>> = {
   'oil-tanks': 'oilTank',
   'odometer-logs': 'odometerLog',
   'cash-book': 'cashBook',
-  greenhouses: 'greenhouse',
-  crops: 'crop',
-  'crop-diary-templates': 'cropDiaryTemplate',
 
   report: 'report',
 };
@@ -937,6 +894,5 @@ export const defaultNavigation = buildNavigation({
     materialInventory: { enabled: true },
     trucks: { enabled: true },
     lookupV2: { enabled: true },
-    farm: { enabled: true },
   },
 });

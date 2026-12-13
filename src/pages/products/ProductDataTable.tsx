@@ -22,6 +22,7 @@ import {
 } from '@/utils/permission';
 import { ActiveBadge } from '@/components/badges';
 import { isNoInventoryProduct } from '@/utils/productSet';
+import { InventoryVisibilitySwitch } from '@/components/inventory/InventoryVisibilitySwitch';
 import { ProductSetBadge } from '@/components/ProductSetBadge';
 import { formatNumber } from '@/utils/number';
 
@@ -43,6 +44,11 @@ type ProductDataTableProps = {
 
   readonly sortField?: string;
   readonly onSortChange?: (sort: string) => void;
+
+  readonly inventoryVisibility?: {
+    readonly pendingIds: ReadonlySet<string>;
+    readonly onToggle: (product: Product, hidden: boolean) => void;
+  };
 };
 
 export function ProductDataTable({
@@ -56,6 +62,7 @@ export function ProductDataTable({
   getColumnFilter,
   sortField,
   onSortChange,
+  inventoryVisibility,
 }: ProductDataTableProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -219,6 +226,26 @@ export function ProductDataTable({
               },
             ]
           : []),
+        ...(inventoryVisibility
+          ? [
+              {
+                key: 'inventoryVisibility',
+                width: '160px',
+                header: t('products.form.hiddenFromInventoryListLabel'),
+
+                onCellClick: (_item: Product, event: React.MouseEvent) => event.stopPropagation(),
+                render: (item: Product) =>
+                  isNoInventoryProduct(item) ? null : (
+                    <InventoryVisibilitySwitch
+                      product={item}
+                      name={item.name}
+                      pending={inventoryVisibility.pendingIds.has(item.id)}
+                      onToggle={inventoryVisibility.onToggle}
+                    />
+                  ),
+              },
+            ]
+          : []),
         {
           key: 'status',
           header: t('__new__.01-common.labels.status'),
@@ -235,7 +262,16 @@ export function ProductDataTable({
           ),
         },
       ] as DataTableColumn<Product>[],
-    [t, onHandByCode, unitLabels, categoryLabels, getColumnFilter, sortField, onSortChange],
+    [
+      t,
+      onHandByCode,
+      unitLabels,
+      categoryLabels,
+      getColumnFilter,
+      sortField,
+      onSortChange,
+      inventoryVisibility,
+    ],
   );
 
   const handleRowClick = (item: Product) => {

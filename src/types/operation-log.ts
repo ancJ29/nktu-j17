@@ -127,17 +127,6 @@ export type DriverTrainingLogExtra = {
   [key: string]: unknown;
 };
 
-export type GreenhouseMaintenanceLogExtra = {
-  activity?: string;
-
-  performedBy?: string;
-
-  cost?: number;
-
-  note?: string;
-  [key: string]: unknown;
-};
-
 export type OilTankRefillLogExtra = {
   litres?: number;
 
@@ -176,7 +165,6 @@ export type OperationLogExtra = OperationLogSharedExtra &
   MaintenanceLogExtra &
   TripLogExtra &
   DriverTrainingLogExtra &
-  GreenhouseMaintenanceLogExtra &
   OilTankRefillLogExtra &
   OilTankIssueLogExtra;
 

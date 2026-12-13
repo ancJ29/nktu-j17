@@ -18,6 +18,7 @@ import {
 } from '@credo/base-ui/hooks';
 import { useCachedListFilters } from '@/hooks/useCachedListFilters';
 import { useColumnFilterLabels } from '@/hooks/useColumnFilterLabels';
+import { useInventoryVisibilityToggle } from '@/hooks/useInventoryVisibilityToggle';
 import { useListFilter } from '@/hooks/useListFilter';
 import { sortByProductName } from '@/utils/productNameSort';
 import { useListScrollRestoration, useLookupV2Options } from '@/hooks';
@@ -37,6 +38,7 @@ import {
   perms,
 } from '@/utils/permission';
 import { isHiddenFromInventoryListProduct } from '@/utils/productSet';
+import type { Product } from '@/types';
 import { logActivity } from '@/utils/activityLogger';
 import { exportProductsToExcel } from '@/utils/excelParser';
 import { writeInventoryExportFile } from '@/utils/inventoryExportFile';
@@ -54,6 +56,8 @@ const canCreate = perms.product.canCreate();
 const priceVisible = isPriceManagementEnabled() && perms.product.canViewPrice();
 const inventoryEnabled = isProductInventoryEnabled();
 const hideFromInventoryListEnabled = hasHideFromInventoryListForProducts();
+const canToggleInventoryVisibility =
+  hideFromInventoryListEnabled && inventoryEnabled && perms.product.canEdit();
 
 type FilterStatus = 'all' | 'active' | 'inactive';
 
@@ -93,6 +97,17 @@ type ProductListProps = {
 export function ProductList({ variant }: ProductListProps) {
   const { t, i18n } = useTranslation();
   const scrollViewportRef = useListScrollRestoration(ROUTES.PRODUCTS.LIST);
+  const { pendingIds, onToggle: toggleInventoryVisibility } = useInventoryVisibilityToggle();
+  const inventoryVisibility = useMemo(
+    () =>
+      canToggleInventoryVisibility
+        ? {
+            pendingIds,
+            onToggle: (p: Product, hidden: boolean) => void toggleInventoryVisibility(p, hidden),
+          }
+        : undefined,
+    [pendingIds, toggleInventoryVisibility],
+  );
 
   const {
     items: allProducts,
@@ -522,6 +537,7 @@ export function ProductList({ variant }: ProductListProps) {
             getColumnFilter={variant.showColumnHeaderFilters ? columnFilters.filterFor : undefined}
             sortField={filterState.sort}
             onSortChange={setSort}
+            inventoryVisibility={inventoryVisibility}
           />
         )}
 

@@ -1,13 +1,9 @@
 export const PERM_MODULE_LABELS: Record<string, string> = {
-  crop: 'Crop',
-  cropDiary: 'Crop Diary',
-  cropDiaryTemplate: 'Crop Diary Template',
   costNorm: 'Cost Norm',
   customer: 'Customer',
   deliveryRequest: 'Delivery Request',
   employee: 'Employee',
   goodsReceipt: 'Goods Receipt',
-  greenhouse: 'Greenhouse',
   location: 'Location',
 
   lookup: 'Lookup (v1 — retired, no effect)',

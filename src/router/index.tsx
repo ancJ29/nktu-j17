@@ -56,15 +56,6 @@ import {
   OilTankListPage,
   OilTankDetailPage,
   OilTankFormPage,
-  GreenhouseListPage,
-  GreenhouseDetailPage,
-  GreenhouseFormPage,
-  CropListPage,
-  CropDetailPage,
-  CropFormPage,
-  CropDiaryTemplateListPage,
-  CropDiaryTemplateDetailPage,
-  CropDiaryTemplateFormPage,
   ProductInventoryListPage,
   CustomerListPage,
   CustomerDetailPage,
@@ -166,9 +157,6 @@ const truckGate = gate('truck');
 const oilTankGate = gate('oilTank');
 const odometerLogGate = gate('odometerLog');
 const cashBookGate = gate('cashBook');
-const greenhouseGate = gate('greenhouse');
-const cropGate = gate('crop');
-const cropDiaryTemplateGate = gate('cropDiaryTemplate');
 const productInventoryGate = gate('productInventory');
 const materialInventoryGate = gate('materialInventory');
 const warehouseReceiptGate = gate('warehouseReceipt');
@@ -207,32 +195,6 @@ const oilTankDetailNav = {
       icon: IconName.BucketDroplet,
       label: t('oilTanks.title'),
       path: ROUTES.OIL_TANKS.LIST,
-    },
-  ],
-};
-
-const greenhouseDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    {
-      icon: IconName.BuildingWarehouse,
-      label: t('greenhouses.title'),
-      path: ROUTES.GREENHOUSES.LIST,
-    },
-  ],
-};
-
-const cropDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    { icon: IconName.Category, label: t('crops.title'), path: ROUTES.CROPS.LIST },
-  ],
-};
-
-const cropDiaryTemplateDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    {
-      icon: IconName.ClipboardList,
-      label: t('cropDiaryTemplates.title'),
-      path: ROUTES.CROP_DIARY_TEMPLATES.LIST,
     },
   ],
 };
@@ -360,7 +322,6 @@ const trucksEnabled = featureFlags.trucks.enabled;
 const oilTanksEnabled = featureFlags.oilTanks.enabled;
 const odometerLogEnabled = featureFlags.nktuOdometerLog.enabled;
 const cashBookEnabled = featureFlags.nktuCashBook.enabled;
-const farmEnabled = featureFlags.farm.enabled;
 const productInventoryEnabled = featureFlags.productInventory.enabled;
 const materialInventoryEnabled = featureFlags.materialInventory.enabled;
 const warehouseReceiptsEnabled = featureFlags.warehouseReceipts.enabled;
@@ -729,105 +690,6 @@ const oilTankDetailRoutes: RouteObject[] = [
       OilTankFormPage,
     ),
     handle: oilTankDetailNav,
-  },
-];
-
-const greenhouseRoutes: RouteObject[] = [
-  {
-    path: ROUTES.GREENHOUSES.LIST,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: greenhouseGate.view },
-      GreenhouseListPage,
-    ),
-  },
-];
-
-const greenhouseDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.GREENHOUSES.NEW,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: greenhouseGate.create },
-      GreenhouseFormPage,
-    ),
-    handle: greenhouseDetailNav,
-  },
-  {
-    path: ROUTES.GREENHOUSES.DETAIL,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: greenhouseGate.view },
-      GreenhouseDetailPage,
-    ),
-    handle: greenhouseDetailNav,
-  },
-  {
-    path: ROUTES.GREENHOUSES.EDIT,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: greenhouseGate.edit },
-      GreenhouseFormPage,
-    ),
-    handle: greenhouseDetailNav,
-  },
-];
-
-const cropRoutes: RouteObject[] = [
-  {
-    path: ROUTES.CROPS.LIST,
-    element: gatedComponent({ enabled: farmEnabled, requires: cropGate.view }, CropListPage),
-  },
-];
-
-const cropDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.CROPS.NEW,
-    element: gatedComponent({ enabled: farmEnabled, requires: cropGate.create }, CropFormPage),
-    handle: cropDetailNav,
-  },
-  {
-    path: ROUTES.CROPS.DETAIL,
-    element: gatedComponent({ enabled: farmEnabled, requires: cropGate.view }, CropDetailPage),
-    handle: cropDetailNav,
-  },
-  {
-    path: ROUTES.CROPS.EDIT,
-    element: gatedComponent({ enabled: farmEnabled, requires: cropGate.edit }, CropFormPage),
-    handle: cropDetailNav,
-  },
-];
-
-const cropDiaryTemplateRoutes: RouteObject[] = [
-  {
-    path: ROUTES.CROP_DIARY_TEMPLATES.LIST,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: cropDiaryTemplateGate.view },
-      CropDiaryTemplateListPage,
-    ),
-  },
-];
-
-const cropDiaryTemplateDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.CROP_DIARY_TEMPLATES.NEW,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: cropDiaryTemplateGate.create },
-      CropDiaryTemplateFormPage,
-    ),
-    handle: cropDiaryTemplateDetailNav,
-  },
-  {
-    path: ROUTES.CROP_DIARY_TEMPLATES.DETAIL,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: cropDiaryTemplateGate.view },
-      CropDiaryTemplateDetailPage,
-    ),
-    handle: cropDiaryTemplateDetailNav,
-  },
-  {
-    path: ROUTES.CROP_DIARY_TEMPLATES.EDIT,
-    element: gatedComponent(
-      { enabled: farmEnabled, requires: cropDiaryTemplateGate.edit },
-      CropDiaryTemplateFormPage,
-    ),
-    handle: cropDiaryTemplateDetailNav,
   },
 ];
 
@@ -1378,9 +1240,6 @@ const router = createBrowserRouter([
           ...odometerLogRoutes,
           ...cashBookRoutes,
           ...oilTankRoutes,
-          ...greenhouseRoutes,
-          ...cropRoutes,
-          ...cropDiaryTemplateRoutes,
           {
             path: ROUTES.INVENTORY.PRODUCTS,
             element: gatedComponent(
@@ -1422,9 +1281,6 @@ const router = createBrowserRouter([
           ...quotationDetailRoutes,
           ...truckAssetDetailRoutes,
           ...oilTankDetailRoutes,
-          ...greenhouseDetailRoutes,
-          ...cropDetailRoutes,
-          ...cropDiaryTemplateDetailRoutes,
           ...customerDetailRoutes,
           ...vendorDetailRoutes,
           ...salesOrderDetailRoutes,

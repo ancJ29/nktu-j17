@@ -362,8 +362,6 @@ export type CMngtAppConfig = AppConfig & {
 
     oilTanks: CMngtModuleFeatures;
 
-    farm: CMngtModuleFeatures;
-
     nktuOdometerLog: CMngtModuleFeatures;
 
     nktuCashBook: CMngtModuleFeatures;

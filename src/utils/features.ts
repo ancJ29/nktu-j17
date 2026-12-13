@@ -104,9 +104,6 @@ export const featureFlags = {
   oilTanks: {
     enabled: features?.oilTanks?.enabled ?? false,
   },
-  farm: {
-    enabled: features?.farm?.enabled ?? false,
-  },
 
   nktuOdometerLog: {
     enabled: features?.nktuOdometerLog?.enabled ?? false,

@@ -194,30 +194,6 @@ export const BASE_PERMISSIONS: Permissions = {
     canEdit: false,
     canDelete: false,
   },
-  greenhouse: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-  },
-  crop: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-  },
-  cropDiaryTemplate: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-  },
-  cropDiary: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-  },
 
   transportRoute: {
     canView: false,

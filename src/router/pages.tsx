@@ -135,36 +135,6 @@ export const OilTankFormPage = lazy(() =>
   import('../pages/oil-tanks').then((m) => ({ default: m.OilTankFormPage })),
 );
 
-export const GreenhouseListPage = lazy(() =>
-  import('../pages/greenhouses').then((m) => ({ default: m.GreenhouseListPage })),
-);
-export const GreenhouseDetailPage = lazy(() =>
-  import('../pages/greenhouses').then((m) => ({ default: m.GreenhouseDetailPage })),
-);
-export const GreenhouseFormPage = lazy(() =>
-  import('../pages/greenhouses').then((m) => ({ default: m.GreenhouseFormPage })),
-);
-
-export const CropListPage = lazy(() =>
-  import('../pages/crops').then((m) => ({ default: m.CropListPage })),
-);
-export const CropDetailPage = lazy(() =>
-  import('../pages/crops').then((m) => ({ default: m.CropDetailPage })),
-);
-export const CropFormPage = lazy(() =>
-  import('../pages/crops').then((m) => ({ default: m.CropFormPage })),
-);
-
-export const CropDiaryTemplateListPage = lazy(() =>
-  import('../pages/crop-diary-templates').then((m) => ({ default: m.CropDiaryTemplateListPage })),
-);
-export const CropDiaryTemplateDetailPage = lazy(() =>
-  import('../pages/crop-diary-templates').then((m) => ({ default: m.CropDiaryTemplateDetailPage })),
-);
-export const CropDiaryTemplateFormPage = lazy(() =>
-  import('../pages/crop-diary-templates').then((m) => ({ default: m.CropDiaryTemplateFormPage })),
-);
-
 export const CustomerListPage = lazy(() =>
   import('../pages/customers').then((m) => ({ default: m.CustomerListPage })),
 );

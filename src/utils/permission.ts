@@ -720,10 +720,6 @@ export const perms = {
     };
   })(),
   oilTank: createModulePerms('oilTank'),
-  greenhouse: createModulePerms('greenhouse'),
-  crop: createModulePerms('crop'),
-  cropDiaryTemplate: createModulePerms('cropDiaryTemplate'),
-  cropDiary: createModulePerms('cropDiary'),
   productInventory: (() => {
     let cached: ModulePermissions | undefined;
     const resolve = () => (cached ??= getModulePermissions('productInventory'));

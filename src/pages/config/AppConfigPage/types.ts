@@ -19,7 +19,6 @@ export type SectionKey =
   | 'warehouseDeliveryNotes'
   | 'trucks'
   | 'oilTanks'
-  | 'farm'
   | 'nktuOdometerLog'
   | 'nktuCashBook'
   | 'customers'
@@ -58,7 +57,6 @@ export const ALL_SECTIONS: SectionKey[] = [
   'warehouseDeliveryNotes',
   'trucks',
   'oilTanks',
-  'farm',
   'nktuOdometerLog',
   'nktuCashBook',
   'customers',

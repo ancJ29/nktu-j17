@@ -7,9 +7,6 @@ import chat from './chat.json';
 import common from './common.json';
 import configuration from './configuration.json';
 import costNorms from './costNorms.json';
-import cropDiaries from './cropDiaries.json';
-import cropDiaryTemplates from './cropDiaryTemplates.json';
-import crops from './crops.json';
 import customers from './customers.json';
 import customersV2 from './customersV2.json';
 import delivery from './delivery.json';
@@ -19,7 +16,6 @@ import employees from './employees.json';
 import error from './error.json';
 import goodsReceipts from './goodsReceipts.json';
 import goodsReceiptsV2 from './goodsReceiptsV2.json';
-import greenhouses from './greenhouses.json';
 import home from './home.json';
 import inventory from './inventory.json';
 import inventoryV2 from './inventoryV2.json';
@@ -63,9 +59,6 @@ export default {
   common,
   configuration,
   costNorms,
-  cropDiaries,
-  cropDiaryTemplates,
-  crops,
   customers,
   customersV2,
   delivery,
@@ -75,7 +68,6 @@ export default {
   error,
   goodsReceipts,
   goodsReceiptsV2,
-  greenhouses,
   home,
   inventory,
   inventoryV2,

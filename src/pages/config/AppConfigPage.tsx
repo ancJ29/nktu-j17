@@ -123,7 +123,6 @@ import {
   IconPackage,
   IconPackageImport,
   IconGauge,
-  IconPlant2,
   IconRotate,
   IconShield,
   IconFileInvoice,
@@ -219,12 +218,6 @@ const MODULE_LABELS: Record<string, string> = {
   oilTanksEnabled: 'Enable Oil Tanks',
   oilTanksEnabledDesc:
     'When enabled, the Oil Tanks section is available in navigation (subject to per-user permissions). Independent of Trucks: a fleet can run entirely on external stations.',
-  farmModule: 'Farm (Greenhouses, Crops & Diary)',
-  farmModuleDesc:
-    'Agriculture: greenhouses, the crops grown in them, and the crop diary (activity log + reusable templates).',
-  farmEnabled: 'Enable Farm',
-  farmEnabledDesc:
-    'When enabled, the Greenhouses, Crops, Crop Diary, and Diary Templates sections are available in navigation (subject to per-user permissions).',
   nktuOdometerLogModule: 'Odometer Log (NKTU)',
   nktuOdometerLogModuleDesc:
     "Daily end-of-shift odometer reading + photo, logged by the delivery department. Built to NKTU's practice — the client code is in the flag name deliberately.",
@@ -345,9 +338,6 @@ export function ConfigEditor({
     SCHEMA_DEFAULT_MODULE_FEATURES,
   );
   const [trucksFeatures, setTrucksFeatures] = useState<CMngtModuleFeatures>(
-    SCHEMA_DEFAULT_MODULE_FEATURES,
-  );
-  const [farmFeatures, setFarmFeatures] = useState<CMngtModuleFeatures>(
     SCHEMA_DEFAULT_MODULE_FEATURES,
   );
   const [nktuOdometerLogFeatures, setNktuOdometerLogFeatures] = useState<CMngtModuleFeatures>(
@@ -490,7 +480,6 @@ export function ConfigEditor({
           lookupV2: lookupV2Features,
           trucks: trucksFeatures,
           oilTanks: oilTanksFeatures,
-          farm: farmFeatures,
           nktuOdometerLog: nktuOdometerLogFeatures,
           nktuCashBook: nktuCashBookFeatures,
         },
@@ -537,7 +526,6 @@ export function ConfigEditor({
       lookupV2Features,
       trucksFeatures,
       oilTanksFeatures,
-      farmFeatures,
       nktuOdometerLogFeatures,
       nktuCashBookFeatures,
       layout,
@@ -592,7 +580,6 @@ export function ConfigEditor({
     setLookupV2Features({ ...SCHEMA_DEFAULT_LOOKUP_FEATURES, ...cfg.features?.lookupV2 });
     setTrucksFeatures({ ...SCHEMA_DEFAULT_MODULE_FEATURES, ...cfg.features?.trucks });
     setOilTanksFeatures({ ...SCHEMA_DEFAULT_MODULE_FEATURES, ...cfg.features?.oilTanks });
-    setFarmFeatures({ ...SCHEMA_DEFAULT_MODULE_FEATURES, ...cfg.features?.farm });
     setNktuOdometerLogFeatures({
       ...SCHEMA_DEFAULT_MODULE_FEATURES,
       ...cfg.features?.nktuOdometerLog,
@@ -848,7 +835,6 @@ export function ConfigEditor({
     setWarehouseReceiptsFeatures(SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES);
     setWarehouseDeliveryNotesFeatures(SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES);
     setTrucksFeatures(SCHEMA_DEFAULT_MODULE_FEATURES);
-    setFarmFeatures(SCHEMA_DEFAULT_MODULE_FEATURES);
     setCustomersFeatures(DEFAULT_CUSTOMER_FEATURES);
     setVendorsFeatures(DEFAULT_VENDOR_FEATURES);
     setSalesOrdersFeatures(DEFAULT_SALES_ORDER_FEATURES);
@@ -916,7 +902,6 @@ export function ConfigEditor({
   );
   const resetTrucks = useCallback(() => setTrucksFeatures(SCHEMA_DEFAULT_MODULE_FEATURES), []);
   const resetOilTanks = useCallback(() => setOilTanksFeatures(SCHEMA_DEFAULT_MODULE_FEATURES), []);
-  const resetFarm = useCallback(() => setFarmFeatures(SCHEMA_DEFAULT_MODULE_FEATURES), []);
   const resetNktuOdometerLog = useCallback(
     () => setNktuOdometerLogFeatures(SCHEMA_DEFAULT_MODULE_FEATURES),
     [],
@@ -1008,7 +993,6 @@ export function ConfigEditor({
     productInventory: eqDefault(productInventoryFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     trucks: eqDefault(trucksFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     oilTanks: eqDefault(oilTanksFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
-    farm: eqDefault(farmFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     nktuOdometerLog: eqDefault(nktuOdometerLogFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     nktuCashBook: eqDefault(nktuCashBookFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     materials: eqDefault(materialsFeatures, SCHEMA_DEFAULT_MATERIAL_FEATURES),
@@ -1564,13 +1548,6 @@ export function ConfigEditor({
                 features: oilTanksFeatures,
                 setFeatures: setOilTanksFeatures,
                 reset: resetOilTanks,
-              },
-              {
-                key: 'farm' as const,
-                icon: IconPlant2,
-                features: farmFeatures,
-                setFeatures: setFarmFeatures,
-                reset: resetFarm,
               },
               {
                 key: 'nktuOdometerLog' as const,
