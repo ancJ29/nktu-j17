@@ -22,7 +22,7 @@ import {
   getPermissionDelegates,
   perms,
 } from '@/utils/permission';
-import { clampDelegateOverlay, mayEditEmployee, mayToggleModule } from '@/utils/permissionDelegate';
+import { clampDelegateOverlay, mayEditEmployee } from '@/utils/permissionDelegate';
 import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
 import { appConfig } from '@/config';
 import { BASE_PERMISSIONS, type PartialPermissions } from '@/types/permissions';
@@ -151,15 +151,6 @@ export function useEmployeeDetail(): EmployeeDetailParts {
     const deptOpt = deptOptions.find((d) => d.value === department);
     return deepMergePermissions(afterClient, deptOpt?.permissions);
   }, [department]);
-
-  const mayToggle = useMemo(() => {
-    if (!permDelegate) return undefined;
-    const clientResolved = deepMergePermissions(
-      BASE_PERMISSIONS,
-      (appConfig as CMngtAppConfig).permissions,
-    );
-    return (moduleKey: string) => mayToggleModule(moduleKey, clientResolved);
-  }, [permDelegate]);
 
   const inlineEditLabels = useMemo(
     () => ({
@@ -336,7 +327,6 @@ export function useEmployeeDetail(): EmployeeDetailParts {
       permissions={employee.extra?.permissions ?? {}}
       resolvedBase={resolvedDeptPerms}
       onSave={canModifyPerms ? handlePermissionsSave : undefined}
-      mayToggle={mayToggle}
     />
   ) : null;
 

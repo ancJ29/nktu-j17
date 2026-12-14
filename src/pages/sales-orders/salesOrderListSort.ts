@@ -1,4 +1,5 @@
 import type { Customer, SalesOrder } from '@/types';
+import { isExternalDeliveryOrder } from '@/components/sales-orders/salesOrderStatusBadgeVariant';
 import { resolveSalesOrderCustomerName } from '@/utils/customerDisplay';
 import type { ResolvedStatusOption } from '@/utils/permission';
 import { computeSalesOrderTotals } from '@/utils/salesOrderPricing';
@@ -17,6 +18,8 @@ export type SalesOrderListSortLookups = {
 
   readonly showPrice: boolean;
   readonly vatRate: number;
+
+  readonly freightIsExternal?: boolean;
 };
 
 function getDeliveryMs(order: SalesOrder): number | undefined {
@@ -47,8 +50,9 @@ function cellValueReader(
         formatWarehouseStaffNames(readWarehouseStaff(o.extra), lookups.getEmployeeName) ||
         undefined;
     case 'paymentDeadline':
+    case 'suggestedDeliveryDate':
       return (o) => {
-        const v = o.extra?.paymentDeadline;
+        const v = o.extra?.[field];
         return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
       };
     case 'grandTotal':
@@ -113,8 +117,9 @@ export function compareSalesOrdersForList(
     }
 
     if (internalDeliveryFirst) {
-      const aExternal = a.extra?.isInternalDelivery === false ? 1 : 0;
-      const bExternal = b.extra?.isInternalDelivery === false ? 1 : 0;
+      const freightIsExternal = lookups.freightIsExternal ?? false;
+      const aExternal = isExternalDeliveryOrder(a.extra, freightIsExternal) ? 1 : 0;
+      const bExternal = isExternalDeliveryOrder(b.extra, freightIsExternal) ? 1 : 0;
       if (aExternal !== bExternal) return aExternal - bExternal;
     }
 

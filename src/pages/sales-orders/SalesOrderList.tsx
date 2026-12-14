@@ -1,4 +1,4 @@
-import { Button, Group, SegmentedControl, Stack } from '@mantine/core';
+import { Box, Button, Group, SegmentedControl, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { IconDownload, IconTruckDelivery } from '@tabler/icons-react';
@@ -12,10 +12,7 @@ import { EntityConflictError } from '@/stores/createEntityStore';
 import { useIsRoot } from '@/hooks/useIsRoot';
 import { useCustomerStore } from '@/stores/useCustomerStore';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
-import {
-  setDeliveryRequestQueryRange,
-  useDeliveryRequestStore,
-} from '@/stores/useDeliveryRequestStore';
+import { useDeliveryRequestStore } from '@/stores/useDeliveryRequestStore';
 import { ListPagination } from '@/components/custom/ListPagination';
 import { LIST_LAZY_RENDER_CHUNK } from '@/config/listDefaults';
 import { device, logger } from '@credo/base-ui/utils';
@@ -57,6 +54,7 @@ import {
   isDeliveryRequestsEnabled,
   isInternalDeliveryAllowed,
   isPricingManagementEnabled,
+  isSuggestedDeliveryDateAllowed,
   isWarehouseStaffAllowed,
   makeEmployeeDepartmentFilter,
   perms,
@@ -79,12 +77,14 @@ import { SalesOrderItemsPreviewDrawer } from './SalesOrderItemsPreviewDrawer';
 import { salesOrderFieldOptions } from './useSalesOrderFieldOptions';
 import { buildSalesOrderColumnFilterDefs } from './salesOrderColumnFilters';
 import { useSalesOrderListFilters } from './useSalesOrderListFilters';
+import { buildOrdersWithDR, useDeliveryRequestSync } from './useDeliveryRequestSync';
 import { advanceDeliveredSalesOrders } from './reconcileFromDeliveries';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
 import type { SalesOrderListVariant, SalesOrderListView } from './salesOrderListVariant';
 import type { DeliveryRequest, SalesOrder } from '@/types';
 
 const isMobile = device.isMobile;
+const NO_ROWS: SalesOrder[] = [];
 
 const FETCH_WINDOW_DAYS = LIST_FETCH_WINDOW_DAYS;
 const canCreate = perms.salesOrder.canCreate();
@@ -106,6 +106,7 @@ const canAutoCompleteOnList = deliveryEnabled && perms.salesOrder.canTransitionS
 const internalDeliveryAllowed = isInternalDeliveryAllowed();
 
 const deliveryKindFilterEnabled = deliveryEnabled && internalDeliveryAllowed;
+const suggestedDateAllowed = isSuggestedDeliveryDateAllowed();
 const picEmployeeFilter = makeEmployeeDepartmentFilter(getSalesOrderPicDepartments());
 const warehouseStaffAllowed = isWarehouseStaffAllowed();
 const warehouseStaffEmployeeFilter = makeEmployeeDepartmentFilter(
@@ -165,10 +166,14 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
     return live.filter((o) => o.extra?.assignedStaff === me);
   }, [storeOrders]);
 
+  const ordersWithDR = useMemo(() => buildOrdersWithDR(deliveryRequests), [deliveryRequests]);
+
   const filters = useSalesOrderListFilters(
     visibleStoreOrders,
     variant.defaultDateRangeDays,
     variant.internalDeliveryFirstSort,
+    ordersWithDR,
+    variant.statusBadge.freightIsExternal,
   );
 
   const viewOptions = [
@@ -205,17 +210,18 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
 
   const createdPickFrom = filters.createdDateRange.from?.getTime() ?? null;
   const deliveryPickFrom = filters.deliveryDateRange.from?.getTime() ?? null;
+  const suggestedPickFrom = filters.suggestedDateRange.from?.getTime() ?? null;
   const fetchRange = useMemo(
     () =>
       fetchWindowForPick(
         baseFetchRange,
-        [createdPickFrom, deliveryPickFrom].map((ms) => ({
+        [createdPickFrom, deliveryPickFrom, suggestedPickFrom].map((ms) => ({
           from: ms === null ? null : new Date(ms),
           to: null,
           preset: null,
         })),
       ),
-    [baseFetchRange, createdPickFrom, deliveryPickFrom],
+    [baseFetchRange, createdPickFrom, deliveryPickFrom, suggestedPickFrom],
   );
   useTransactionalRangeRefetch({
     range: fetchRange,
@@ -227,21 +233,27 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
     canAutoCompleteOnList ||
     (canBulkCreateDeliveries && variant.bulkDrMode === 'selection') ||
     isRootUser ||
-    (variant.showItemsPreview && itemsOrder !== null);
-  const [drsReady, setDrsReady] = useState(false);
+    (variant.showItemsPreview && itemsOrder !== null) ||
+    filters.withoutDeliveryRequest;
+  const { setWithoutDeliveryRequest } = filters;
+  const { ready: drsReady, coversRange: drsCoverRange } = useDeliveryRequestSync({
+    needed: needDeliveryRequests,
+    fetchRange,
+    filterOn: filters.withoutDeliveryRequest,
 
-  const drSyncedFromRef = useRef<number | null>(null);
-  useEffect(() => {
-    const fromKey = fetchRange.from?.getTime() ?? 0;
-    if (!needDeliveryRequests || drSyncedFromRef.current === fromKey) return;
-    drSyncedFromRef.current = fromKey;
-    setDeliveryRequestQueryRange(fetchRange.from, fetchRange.to);
+    onLoadFailed: () => {
+      setWithoutDeliveryRequest(false);
+      notifications.show({
+        color: 'red',
+        title: t('deliveryRequests.notifications.fetchError'),
+        message: '',
+      });
+    },
+  });
 
-    void useDeliveryRequestStore
-      .getState()
-      .forceRefresh()
-      .finally(() => setDrsReady(true));
-  }, [needDeliveryRequests, fetchRange]);
+  const dataPending = filters.withoutDeliveryRequest && !drsCoverRange;
+
+  const listOrders = dataPending ? NO_ROWS : filters.allOrders;
 
   const currentEmployee = useMyEmployee();
   const autoCompleteStartedRef = useRef(false);
@@ -286,7 +298,7 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
     () => parseColumnFilters(filters.columnFilters),
     [filters.columnFilters],
   );
-  const columnFilters = useColumnFilters(filters.allOrders, columnFilterDefs, {
+  const columnFilters = useColumnFilters(listOrders, columnFilterDefs, {
     value: columnFilterValues,
     onChange: filters.setColumnFilters,
   });
@@ -310,7 +322,7 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
     totalItems,
     hasMore,
     loadMore,
-  } = useListFilter(filters.allOrders, {
+  } = useListFilter(listOrders, {
     filters: {
       status: filters.statusFilter,
       customer: filters.customerFilter,
@@ -375,14 +387,6 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
     },
     [t, forceRefresh],
   );
-
-  const ordersWithDR = useMemo(() => {
-    const s = new Set<string>();
-    for (const dr of deliveryRequests) {
-      if (dr.salesOrderId && !dr.extra?.isDeleted) s.add(dr.salesOrderId);
-    }
-    return s;
-  }, [deliveryRequests]);
 
   const itemsOrderDRs = useMemo<DeliveryRequest[]>(() => {
     if (!itemsOrder) return [];
@@ -649,6 +653,42 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
     onChange: filters.setCustomerFilter,
   };
 
+  const deliveryKindMoreFilter: MoreFilterDef[] = deliveryKindFilterEnabled
+    ? [
+        {
+          type: 'select',
+          key: 'deliveryKind',
+          title: t('salesOrders.detail.deliveryMethod'),
+          placeholder: t('salesOrders.detail.deliveryMethod'),
+          value: filters.deliveryKind === 'all' ? null : filters.deliveryKind,
+          options: [
+            {
+              value: 'internal',
+              label: t('__new__.07-entities.salesOrders.list.filterInternalDelivery'),
+            },
+            {
+              value: 'external',
+              label: t('__new__.07-entities.salesOrders.list.filterExternalDelivery'),
+            },
+          ],
+          onChange: (v: string | null) =>
+            filters.setDeliveryKind(v === 'internal' || v === 'external' ? v : 'all'),
+        },
+      ]
+    : [];
+
+  const noDeliveryRequestMoreFilter: MoreFilterDef[] = deliveryEnabled
+    ? [
+        {
+          type: 'switch',
+          key: 'noDeliveryRequest',
+          title: t('__new__.07-entities.salesOrders.list.filterNoDeliveryRequest'),
+          value: filters.withoutDeliveryRequest,
+          onChange: filters.setWithoutDeliveryRequest,
+        },
+      ]
+    : [];
+
   const dateAndUrgentFilters: MoreFilterDef[] = [
     {
       type: 'dateRange',
@@ -664,6 +704,17 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
       value: filters.deliveryDateRange,
       onChange: filters.setDeliveryDateRange,
     },
+    ...(suggestedDateAllowed
+      ? ([
+          {
+            type: 'dateRange',
+            key: 'suggestedDate',
+            title: t('salesOrders.detail.suggestedDeliveryDate'),
+            value: filters.suggestedDateRange,
+            onChange: filters.setSuggestedDateRange,
+          },
+        ] satisfies MoreFilterDef[])
+      : []),
     {
       type: 'switch',
       key: 'urgent',
@@ -734,6 +785,7 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
           },
         ] satisfies MoreFilterDef[])
       : []),
+    ...noDeliveryRequestMoreFilter,
 
     ...dateAndUrgentFilters.filter((f) => f.key !== 'urgent'),
   ];
@@ -750,7 +802,12 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
           title={t('salesOrders.title')}
           cachedAt={cachedAt}
           loading={loading}
-          onRefresh={forceRefresh}
+          onRefresh={() => {
+            void forceRefresh();
+
+            if (filters.withoutDeliveryRequest)
+              void useDeliveryRequestStore.getState().forceRefresh();
+          }}
           extraActions={
             <>
               {canBulkCreateDeliveries &&
@@ -787,6 +844,7 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
                     size="sm"
                     leftSection={<IconTruckDelivery size={16} />}
                     onClick={openBulkDr}
+                    disabled={dataPending}
                   >
                     {t('deliveryRequests.bulkCreate.openButton')}
                   </Button>
@@ -868,8 +926,15 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
             filters={desktopFilters}
             moreSection={
               <DesktopFilterMorePopover
-                filters={[customerMoreFilter, ...paymentMoreFilter, ...dateAndUrgentFilters]}
+                filters={[
+                  customerMoreFilter,
+                  ...paymentMoreFilter,
+                  ...deliveryKindMoreFilter,
+                  ...noDeliveryRequestMoreFilter,
+                  ...dateAndUrgentFilters,
+                ]}
                 presetLabels={presetLabels}
+                twoColumns
               />
             }
             hasActiveFilters={hasActiveFilters}
@@ -938,10 +1003,21 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
               )}
             </FilterPill>
           )}
+          {filters.withoutDeliveryRequest && (
+            <FilterPill onClose={() => filters.setWithoutDeliveryRequest(false)}>
+              {t('__new__.07-entities.salesOrders.list.filterNoDeliveryRequest')}
+            </FilterPill>
+          )}
           {filters.deliveryDateRange.preset && (
             <FilterPill onClose={() => filters.setDeliveryDateRange(EMPTY_DATE_RANGE)}>
               {t('salesOrders.columns.deliveryDate')}:{' '}
               {formatDateRangeLabel(filters.deliveryDateRange, presetLabels)}
+            </FilterPill>
+          )}
+          {filters.suggestedDateRange.preset && (
+            <FilterPill onClose={() => filters.setSuggestedDateRange(EMPTY_DATE_RANGE)}>
+              {t('salesOrders.detail.suggestedDeliveryDate')}:{' '}
+              {formatDateRangeLabel(filters.suggestedDateRange, presetLabels)}
             </FilterPill>
           )}
         </TransactionalFilterPillsRow>
@@ -950,7 +1026,7 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
       {isMobile ? (
         <SalesOrderCardList
           orders={paginated}
-          isLoading={loading && !initialized}
+          isLoading={(loading && !initialized) || dataPending}
           resolveStatus={resolveStatus}
           resolveDeliveryMethod={resolveDeliveryMethod}
           employees={employees}
@@ -966,37 +1042,39 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
           {...(variant.showItemsPreview && !financeMode && { onShowItems: setItemsOrder })}
         />
       ) : (
-        <SalesOrderDataTable
-          orders={paginated}
-          isLoading={loading && !initialized}
-          viewportRef={scrollViewportRef}
-          resolveStatus={resolveStatus}
-          resolveDeliveryMethod={resolveDeliveryMethod}
-          employees={employees}
-          tagOptions={tagOptions}
-          showCheatMarker={isRootUser}
-          vacuousCompletionIds={vacuousCompletionIds}
-          sortField={filters.sortField}
-          onSortChange={filters.setSortField}
-          view={viewMode}
-          dateColumns={variant.dateColumns}
-          showPaymentColumns={variant.showPaymentColumns}
-          statusBadgeVariant={variant.statusBadge}
-          getColumnFilter={columnFilters.filterFor}
-          hasMore={hasMore}
-          onLoadMore={loadMore}
-          loadingMoreLabel={loadingMoreLabel}
-          {...(variant.showItemsPreview && !financeMode && { onShowItems: setItemsOrder })}
-          {...(variant.bulkDrMode === 'selection' && {
-            selectable: canBulkCreateDeliveries && selectionMode,
-            selectedIds,
-            onToggleRow: toggleRow,
-            onToggleAll: toggleAllOnPage,
-            allSelected: allPageSelected,
-            someSelected: somePageSelected,
-            disabledIds: ordersWithDR,
-          })}
-        />
+        <Box style={{ isolation: 'isolate' }}>
+          <SalesOrderDataTable
+            orders={paginated}
+            isLoading={(loading && !initialized) || dataPending}
+            viewportRef={scrollViewportRef}
+            resolveStatus={resolveStatus}
+            resolveDeliveryMethod={resolveDeliveryMethod}
+            employees={employees}
+            tagOptions={tagOptions}
+            showCheatMarker={isRootUser}
+            vacuousCompletionIds={vacuousCompletionIds}
+            sortField={filters.sortField}
+            onSortChange={filters.setSortField}
+            view={viewMode}
+            dateColumns={variant.dateColumns}
+            showPaymentColumns={variant.showPaymentColumns}
+            statusBadgeVariant={variant.statusBadge}
+            getColumnFilter={columnFilters.filterFor}
+            hasMore={hasMore}
+            onLoadMore={loadMore}
+            loadingMoreLabel={loadingMoreLabel}
+            {...(variant.showItemsPreview && !financeMode && { onShowItems: setItemsOrder })}
+            {...(variant.bulkDrMode === 'selection' && {
+              selectable: canBulkCreateDeliveries && selectionMode,
+              selectedIds,
+              onToggleRow: toggleRow,
+              onToggleAll: toggleAllOnPage,
+              allSelected: allPageSelected,
+              someSelected: somePageSelected,
+              disabledIds: ordersWithDR,
+            })}
+          />
+        </Box>
       )}
 
       <ListPagination

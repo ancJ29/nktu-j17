@@ -24,7 +24,7 @@ export function PermissionOverlayEditor({
   onChange,
   resolvedBase,
   showBulkToggle = false,
-  lockedModules,
+  hiddenModules,
   readOnly = false,
   labels = EN_PERMISSION_EDITOR_LABELS,
 }: {
@@ -33,31 +33,28 @@ export function PermissionOverlayEditor({
   resolvedBase?: Permissions;
   showBulkToggle?: boolean;
 
-  lockedModules?: ReadonlySet<string>;
+  hiddenModules?: ReadonlySet<string>;
 
   readOnly?: boolean;
   labels?: PermissionEditorLabels;
 }) {
-  const isLocked = (moduleKey: string) => readOnly || (lockedModules?.has(moduleKey) ?? false);
-
   const base = resolvedBase ?? BASE_PERMISSIONS;
   const resolved = deepMergePermissions(base, permissions);
 
   const storeValue = resolvedBase ? false : true;
 
   const visibleEntries = useMemo(() => {
-    const entries = Object.entries(BASE_PERMISSIONS);
+    const entries = Object.entries(BASE_PERMISSIONS).filter(([key]) => !hiddenModules?.has(key));
     if (!resolvedBase) return entries;
     return entries.filter(([key]) => moduleHasAccess(resolvedBase[key]));
-  }, [resolvedBase]);
+  }, [resolvedBase, hiddenModules]);
   const visibleKeys = useMemo(() => visibleEntries.map(([k]) => k), [visibleEntries]);
 
   const setAllModules = (enable: boolean) => {
-    const unlocked = visibleKeys.filter((k) => !isLocked(k));
     const next: PartialPermissions =
-      enable === storeValue ? buildFullOverlay(storeValue, unlocked) : {};
+      enable === storeValue ? buildFullOverlay(storeValue, visibleKeys) : {};
 
-    for (const key of lockedModules ?? []) {
+    for (const key of hiddenModules ?? []) {
       if (permissions[key]) next[key] = permissions[key];
     }
     onChange(next);
@@ -121,7 +118,6 @@ export function PermissionOverlayEditor({
       )}
       {visibleEntries.map(([moduleKey, baseMod]) => {
         const resolvedMod = resolved[moduleKey];
-        const locked = isLocked(moduleKey);
         return (
           <Paper key={moduleKey} p="xs" withBorder>
             <Group justify="space-between" mb={4} wrap="nowrap">
@@ -134,7 +130,6 @@ export function PermissionOverlayEditor({
                     size="compact-xs"
                     variant="subtle"
                     color="teal"
-                    disabled={locked}
                     onClick={() => setModule(moduleKey, true)}
                   >
                     {labels.enable}
@@ -143,7 +138,6 @@ export function PermissionOverlayEditor({
                     size="compact-xs"
                     variant="subtle"
                     color="red"
-                    disabled={locked}
                     onClick={() => setModule(moduleKey, false)}
                   >
                     {labels.disable}
@@ -157,7 +151,7 @@ export function PermissionOverlayEditor({
                   key={key}
                   label={labels.crud(key)}
                   checked={resolvedMod[key]}
-                  disabled={locked}
+                  disabled={readOnly}
                   onChange={(e) => toggleCrud(moduleKey, key, e.currentTarget.checked)}
                   size="sm"
                 />
@@ -174,7 +168,7 @@ export function PermissionOverlayEditor({
                       key={key}
                       label={labels.flag(key)}
                       checked={resolvedMod.actions?.[key] ?? false}
-                      disabled={locked}
+                      disabled={readOnly}
                       onChange={(e) =>
                         toggleSub(moduleKey, 'actions', key, e.currentTarget.checked)
                       }
@@ -195,7 +189,7 @@ export function PermissionOverlayEditor({
                       key={key}
                       label={labels.flag(key)}
                       checked={resolvedMod.query?.[key] ?? false}
-                      disabled={locked}
+                      disabled={readOnly}
                       onChange={(e) => toggleSub(moduleKey, 'query', key, e.currentTarget.checked)}
                       size="xs"
                     />

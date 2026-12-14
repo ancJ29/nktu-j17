@@ -18,7 +18,9 @@ import {
 import {
   getPricingVatRate,
   getSalesOrderDefaultListStatuses,
+  isDeliveryRequestsEnabled,
   isPricingManagementEnabled,
+  isSuggestedDeliveryDateAllowed,
   perms,
 } from '@/utils/permission';
 import { getSalesOrderReadyDate } from '@/utils/salesOrderReadyDate';
@@ -39,11 +41,14 @@ import {
   parsePaymentFilter,
   type SalesOrderPaymentFilter,
 } from './salesOrderPaymentFilter';
+import { isExternalDeliveryOrder } from '@/components/sales-orders/salesOrderStatusBadgeVariant';
+import { readSuggestedDeliveryDate } from './salesOrderSuggestedDate';
 import { hasWarehouseStaffMember } from './salesOrderWarehouseStaff';
 import { getCancellationTargetStatusValue } from './transitionEngine';
 import type { SalesOrderListView } from './salesOrderListVariant';
 import { salesOrderFieldOptions } from './useSalesOrderFieldOptions';
 
+const NO_ORDERS: ReadonlySet<string> = new Set();
 const DEFAULT_SORT = 'createdAt_desc';
 const DEFAULT_PAGE = 1;
 
@@ -67,6 +72,8 @@ type SalesOrderUrlState = {
   cd?: SerializedDateRange;
   dd?: SerializedDateRange;
   dk?: 'internal' | 'external';
+  nd?: boolean;
+  sd?: SerializedDateRange;
   pf?: SalesOrderPaymentFilter;
   cf?: string;
   pg?: number;
@@ -88,6 +95,8 @@ function compactState(state: SalesOrderUrlState): SalesOrderUrlState {
   if (state.cd?.preset) r.cd = state.cd;
   if (state.dd?.preset) r.dd = state.dd;
   if (state.dk) r.dk = state.dk;
+  if (state.nd) r.nd = true;
+  if (state.sd?.preset) r.sd = state.sd;
   if (parsePaymentFilter(state.pf)) r.pf = state.pf;
   if (state.cf) r.cf = state.cf;
   if (state.pg && state.pg > DEFAULT_PAGE) r.pg = state.pg;
@@ -101,6 +110,10 @@ export function useSalesOrderListFilters(
   defaultDateRangeDays?: number,
 
   internalDeliveryFirstSort = false,
+
+  ordersWithDR: ReadonlySet<string> = NO_ORDERS,
+
+  freightIsExternal = false,
 ) {
   const { state, updateState, clearFilters } = useUrlBlobFilters<SalesOrderUrlState>({
     cacheKey: 'cmngt:sales-order-filters',
@@ -122,8 +135,9 @@ export function useSalesOrderListFilters(
       getEmployeeName: (id: string) => employeeNameById.get(id),
       showPrice,
       vatRate,
+      freightIsExternal,
     };
-  }, [customers, employees]);
+  }, [customers, employees, freightIsExternal]);
 
   const paymentFilter = parsePaymentFilter(state.pf);
   const customerFilter = state.c ?? null;
@@ -138,13 +152,24 @@ export function useSalesOrderListFilters(
   );
   const deliveryDateRange = useMemo(() => restoreDateRange(state.dd, EMPTY_DATE_RANGE), [state.dd]);
 
+  const withoutDeliveryRequest = isDeliveryRequestsEnabled() && state.nd === true;
+  const suggestedDateAllowed = isSuggestedDeliveryDateAllowed();
+  const suggestedDateRange = useMemo(
+    () => (suggestedDateAllowed ? restoreDateRange(state.sd, EMPTY_DATE_RANGE) : EMPTY_DATE_RANGE),
+    [state.sd, suggestedDateAllowed],
+  );
+
   const fetchBase = useMemo(() => defaultLastNDaysRange(LIST_FETCH_WINDOW_DAYS), []);
   const oldPickStatus = statusSelectionForPick({
     selection: state.s,
     defaultSelection: DEFAULT_STATUS,
     allStatuses: STATUS_ORDER,
     excluded: CANCELLATION_TARGET_STATUS,
-    pickIsOld: isPickOlderThanWindow(fetchBase, [createdDateRange, deliveryDateRange]),
+    pickIsOld: isPickOlderThanWindow(fetchBase, [
+      createdDateRange,
+      deliveryDateRange,
+      suggestedDateRange,
+    ]),
   });
   const statusReadsAsAll = oldPickStatus.widened;
   const statusFilter = statusReadsAsAll
@@ -209,14 +234,26 @@ export function useSalesOrderListFilters(
   const setCreatedDateRange = useCallback(
     (next: DateRangeValue) =>
       updateState({
-        cd: serializeDateRange(ensureValidDateRange(next)),
+        cd: serializeDateRange(
+          ensureValidDateRange(next, defaultLastNDaysRange(defaultDateRangeDays)),
+        ),
         pg: undefined,
       }),
-    [updateState],
+    [updateState, defaultDateRangeDays],
   );
 
   const setDeliveryDateRange = useCallback(
     (next: DateRangeValue) => updateState({ dd: serializeDateRange(next), pg: undefined }),
+    [updateState],
+  );
+
+  const setSuggestedDateRange = useCallback(
+    (next: DateRangeValue) => updateState({ sd: serializeDateRange(next), pg: undefined }),
+    [updateState],
+  );
+
+  const setWithoutDeliveryRequest = useCallback(
+    (value: boolean) => updateState({ nd: value || undefined, pg: undefined }),
     [updateState],
   );
 
@@ -259,8 +296,13 @@ export function useSalesOrderListFilters(
       )
         return false;
 
-      if (deliveryKind === 'internal' && o.extra?.isInternalDelivery === false) return false;
-      if (deliveryKind === 'external' && o.extra?.isInternalDelivery !== false) return false;
+      if (!isInDateRange(readSuggestedDeliveryDate(o.extra), suggestedDateRange)) return false;
+      if (withoutDeliveryRequest && ordersWithDR.has(o.id)) return false;
+
+      if (deliveryKind === 'internal' && isExternalDeliveryOrder(o.extra, freightIsExternal))
+        return false;
+      if (deliveryKind === 'external' && !isExternalDeliveryOrder(o.extra, freightIsExternal))
+        return false;
       if (paymentFilter && !matchesPaymentFilter(o, paymentFilter, todayVn, vatRate)) return false;
       return true;
     });
@@ -277,6 +319,10 @@ export function useSalesOrderListFilters(
     urgentOnly,
     createdDateRange,
     deliveryDateRange,
+    suggestedDateRange,
+    withoutDeliveryRequest,
+    ordersWithDR,
+    freightIsExternal,
     deliveryKind,
     paymentFilter,
     todayVn,
@@ -296,8 +342,10 @@ export function useSalesOrderListFilters(
     staffFilter ||
     warehouseStaffFilter ||
     urgentOnly ||
-    !isDefaultLastNDaysRange(createdDateRange) ||
+    !isDefaultLastNDaysRange(createdDateRange, defaultDateRangeDays) ||
     deliveryDateRange.preset ||
+    suggestedDateRange.preset ||
+    withoutDeliveryRequest ||
     deliveryKind !== 'all' ||
     paymentFilter ||
     undefined // search + the header filters are handled by the page
@@ -326,6 +374,11 @@ export function useSalesOrderListFilters(
     setCreatedDateRange,
     deliveryDateRange,
     setDeliveryDateRange,
+    suggestedDateRange,
+    setSuggestedDateRange,
+
+    withoutDeliveryRequest,
+    setWithoutDeliveryRequest,
     deliveryKind,
     setDeliveryKind,
 

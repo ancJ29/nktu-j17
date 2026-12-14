@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { createListFilterCache } from '@/utils/listFilterCache';
-import { URL_KEY, decodeFilterBlob, encodeFilterBlob, urlUpdate } from '@/hooks/useUrlFilterState';
+import {
+  URL_KEY,
+  currentUrlParams,
+  decodeFilterBlob,
+  encodeFilterBlob,
+  urlUpdate,
+} from '@/hooks/useUrlFilterState';
 
 function compactAgainstDefaults<T extends object>(state: T, defaults: T): Partial<T> {
   const result: Partial<T> = {};
@@ -56,26 +62,21 @@ export function useCachedListFilters<T extends object>(
     (next: Partial<T>) => {
       const urlHadBlob = params.has(URL_KEY);
       let clearedToEmpty = false;
-      setParams(
-        (prev) => {
-          const url = new URLSearchParams(prev);
-          const fromUrl = decodeFilterBlob<Partial<T>>(url.get(URL_KEY));
-          const baseline: T = fromUrl
-            ? { ...defaults, ...fromUrl }
-            : { ...defaults, ...(cache.read() ?? {}) };
-          const merged = { ...baseline, ...next };
-          const compact = compactAgainstDefaults(merged, defaults);
-          if (isEmpty(compact)) {
-            url.delete(URL_KEY);
-            cache.clear();
-            clearedToEmpty = true;
-          } else {
-            url.set(URL_KEY, encodeFilterBlob(compact));
-          }
-          return url;
-        },
-        { replace: true },
-      );
+      const url = currentUrlParams();
+      const fromUrl = decodeFilterBlob<Partial<T>>(url.get(URL_KEY));
+      const baseline: T = fromUrl
+        ? { ...defaults, ...fromUrl }
+        : { ...defaults, ...(cache.read() ?? {}) };
+      const merged = { ...baseline, ...next };
+      const compact = compactAgainstDefaults(merged, defaults);
+      if (isEmpty(compact)) {
+        url.delete(URL_KEY);
+        cache.clear();
+        clearedToEmpty = true;
+      } else {
+        url.set(URL_KEY, encodeFilterBlob(compact));
+      }
+      setParams(url, { replace: true });
       if (clearedToEmpty && !urlHadBlob) {
         setResetCount((c) => c + 1);
       }

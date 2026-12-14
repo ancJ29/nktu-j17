@@ -34,7 +34,7 @@ export const DeptPermissionsSection = memo(function DeptPermissionsSection({
   languages,
   lockedDepartment,
   lockedDepartmentNote,
-  lockedModules,
+  hiddenModules,
   labels = EN_LABELS,
 }: {
   departmentOptions: CMngtDepartmentOption[];
@@ -45,7 +45,7 @@ export const DeptPermissionsSection = memo(function DeptPermissionsSection({
   lockedDepartment?: string;
   lockedDepartmentNote?: string;
 
-  lockedModules?: ReadonlySet<string>;
+  hiddenModules?: ReadonlySet<string>;
 
   labels?: DeptPermissionsLabels;
 }) {
@@ -118,7 +118,7 @@ export const DeptPermissionsSection = memo(function DeptPermissionsSection({
             onChange={updatePermissions}
             resolvedBase={resolvedClientPerms}
             showBulkToggle
-            lockedModules={lockedModules}
+            hiddenModules={hiddenModules}
             readOnly={selectedLocked}
             labels={labels.editor}
           />

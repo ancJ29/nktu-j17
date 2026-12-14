@@ -10,7 +10,10 @@ import {
 } from '@/utils/permission';
 import { device } from '@credo/base-ui/utils';
 import { getCancellationTargetStatusValue } from '@/pages/sales-orders/transitionEngine';
-import type { SalesOrderStatusBadgeVariant } from './salesOrderStatusBadgeVariant';
+import {
+  isExternalDeliveryOrder,
+  type SalesOrderStatusBadgeVariant,
+} from './salesOrderStatusBadgeVariant';
 
 const internalDeliveryAllowed = isInternalDeliveryAllowed();
 
@@ -37,9 +40,7 @@ export function SalesOrderStatusBadgeBase({
 }: SalesOrderStatusBadgeBaseProps) {
   const { t } = useTranslation();
 
-  const isExternalDelivery = variant.freightIsExternal
-    ? extra.deliveryMethod === 'freight' || extra.isInternalDelivery === false
-    : extra.isInternalDelivery === false;
+  const isExternalDelivery = isExternalDeliveryOrder(extra, variant.freightIsExternal);
 
   const isCancelled = extra.cancellation != null;
   const cancelTargetValue = isCancelled ? getCancellationTargetStatusValue() : undefined;

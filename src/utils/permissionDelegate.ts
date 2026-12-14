@@ -1,6 +1,9 @@
 import type { ModulePermissions, PartialPermissions, Permissions } from '@/types/permissions';
 
-export const PERMISSION_MANAGEMENT_MODULE = 'permissionManagement';
+export const MODULES_HIDDEN_FROM_NON_ROOT: ReadonlySet<string> = new Set([
+  'permissionManagement',
+  'lookupV2',
+]);
 
 export type PermissionDelegate = { id: string; department?: string };
 
@@ -57,7 +60,9 @@ export function moduleHasAnyGrant(mod: ModulePermissions | undefined): boolean {
 }
 
 export function mayToggleModule(moduleKey: string, clientResolved: Permissions): boolean {
-  return moduleKey !== PERMISSION_MANAGEMENT_MODULE && moduleHasAnyGrant(clientResolved[moduleKey]);
+  return (
+    !MODULES_HIDDEN_FROM_NON_ROOT.has(moduleKey) && moduleHasAnyGrant(clientResolved[moduleKey])
+  );
 }
 
 export function clampDelegateOverlay(

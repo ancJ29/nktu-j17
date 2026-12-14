@@ -169,6 +169,7 @@
     "list": {
       "filterExternalDelivery": "External delivery",
       "filterInternalDelivery": "Internal delivery",
+      "filterNoDeliveryRequest": "No delivery request",
       "searchPlaceholder": "Search orders..."
     },
     "notifications": {

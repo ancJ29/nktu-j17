@@ -20,7 +20,7 @@ import { useMyEmployee } from '@/hooks/useMyEmployee';
 import { sharedUserStorage, SharedStorageKey } from '@/utils/storage';
 import { cacheFlush } from '@/utils/appCache';
 import { EmployeeReadyGate } from './EmployeeReadyGate';
-import { LoadingFallback, PCAppLayout as PCAppLayoutUI } from '@credo/base-ui/components';
+import { IconName, LoadingFallback, PCAppLayout as PCAppLayoutUI } from '@credo/base-ui/components';
 import type { CredoNavigationItem } from '@credo/base-ui/types';
 import type { NavigationItem } from '@/types';
 import { stripNavItemsForViewer, stripRootOnlyNavItems } from '@/config/navigation';
@@ -32,6 +32,7 @@ import { reloadPage } from '@credo/base-ui/utils';
 import { showRefreshConfig } from '@/config/menu-access';
 import { useClearCacheConfirm } from '@/hooks/useClearCacheConfirm';
 import { useChangeMyPassword } from '@/hooks/useChangeMyPassword';
+import { useCanOpenDepartmentPermissions } from '@/hooks/useCanOpenDepartmentPermissions';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 
 const hasAvatar = hasAvatarForEmployees();
@@ -114,6 +115,17 @@ export function PCAppLayout() {
   const clearCache = useClearCacheConfirm();
   const changePassword = useChangeMyPassword();
 
+  const canOpenDepartmentPermissions = useCanOpenDepartmentPermissions();
+  const userMenuLinks = canOpenDepartmentPermissions
+    ? [
+        {
+          to: ROUTES.EMPLOYEES.ORG_SETTINGS,
+          label: t('employees.org.permissionOverlays'),
+          icon: IconName.Shield,
+        },
+      ]
+    : undefined;
+
   return (
     <PCAppLayoutUI
       navigation={pcNavigation as CredoNavigationItem[]}
@@ -139,6 +151,7 @@ export function PCAppLayout() {
       onClearCache={clearCache.open}
 
       onChangePassword={isRoot ? changePassword.open : undefined}
+      userMenuLinks={userMenuLinks}
       labels={{
         languageTooltip: t('common.labels.language'),
         menuProfile: t('menu.profile'),

@@ -32,3 +32,13 @@ export const NKTU_SALES_ORDER_STATUS_BADGE_VARIANT: SalesOrderStatusBadgeVariant
   showTags: false,
   statusBadgeSize: 'md',
 };
+
+export function isExternalDeliveryOrder(
+  extra: { isInternalDelivery?: boolean; deliveryMethod?: string } | undefined,
+  freightIsExternal: boolean,
+): boolean {
+  return (
+    extra?.isInternalDelivery === false ||
+    (freightIsExternal && extra?.deliveryMethod === 'freight')
+  );
+}

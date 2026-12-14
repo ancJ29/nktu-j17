@@ -14,17 +14,17 @@ import {
   DeptPermissionsSection,
   type DeptPermissionsLabels,
 } from '@/pages/config/AppConfigPage/sections/DeptPermissionsSection';
+import { useIsRoot } from '@/hooks/useIsRoot';
 import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { deepMergePermissions } from '@/utils/permission';
 import { BASE_PERMISSIONS } from '@/types/permissions';
-import { clampDelegateDepartments, PERMISSION_MANAGEMENT_MODULE } from '@/utils/permissionDelegate';
+import { clampDelegateDepartments, MODULES_HIDDEN_FROM_NON_ROOT } from '@/utils/permissionDelegate';
 import { scheduleReload } from '@/utils/scheduleReload';
 import { GuardedDepartmentEditor } from './GuardedDepartmentEditor';
 import { collectDepartmentConfigRefs, countEmployeesByDepartment } from './orgReferences';
 
 const isMobile = device.isMobile;
-const LOCKED_FOR_DELEGATE: ReadonlySet<string> = new Set([PERMISSION_MANAGEMENT_MODULE]);
 
 export function EmployeeOrgSettingsPage() {
   const { t } = useTranslation();
@@ -32,6 +32,7 @@ export function EmployeeOrgSettingsPage() {
 
   const permRight = usePermissionManagerRight();
   const delegate = permRight.delegate;
+  const isRoot = useIsRoot();
   const locked = !permRight.canView;
 
   useEffect(() => {
@@ -241,7 +242,7 @@ export function EmployeeOrgSettingsPage() {
           languages={languages}
           lockedDepartment={delegate?.department}
           lockedDepartmentNote={t('employees.org.ownDepartmentLocked')}
-          lockedModules={delegate ? LOCKED_FOR_DELEGATE : undefined}
+          hiddenModules={isRoot ? undefined : MODULES_HIDDEN_FROM_NON_ROOT}
           labels={permissionLabels}
         />
       </Paper>

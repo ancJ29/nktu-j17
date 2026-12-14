@@ -169,6 +169,7 @@
     "list": {
       "filterExternalDelivery": "Giao ngoài",
       "filterInternalDelivery": "Giao nội bộ",
+      "filterNoDeliveryRequest": "Chưa có yêu cầu giao hàng",
       "searchPlaceholder": "Tìm kiếm đơn hàng..."
     },
     "notifications": {

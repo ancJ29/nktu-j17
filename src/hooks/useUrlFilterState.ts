@@ -2,18 +2,17 @@ import type { SetURLSearchParams } from 'react-router';
 
 export const URL_KEY = 'f';
 
+export function currentUrlParams(): URLSearchParams {
+  return new URLSearchParams(window.location.search);
+}
+
 export function urlUpdate(
   setSearchParams: SetURLSearchParams,
   mutate: (target: URLSearchParams) => void,
 ): void {
-  setSearchParams(
-    (prev) => {
-      const next = new URLSearchParams(prev);
-      mutate(next);
-      return next;
-    },
-    { replace: true },
-  );
+  const next = currentUrlParams();
+  mutate(next);
+  setSearchParams(next, { replace: true });
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {

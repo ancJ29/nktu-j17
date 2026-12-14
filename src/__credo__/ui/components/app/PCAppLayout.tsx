@@ -51,6 +51,8 @@ type UserInfo = {
   avatar?: string;
 };
 
+type UserMenuLink = { to: string; label: string; icon: IconName };
+
 type PCAppLayoutLabels = {
   languageTooltip: string;
   menuProfile: string;
@@ -102,6 +104,8 @@ type PCAppLayoutProps = {
 
   onChangePassword?: () => void;
 
+  userMenuLinks?: readonly UserMenuLink[];
+
   navbarOpenedProp?: boolean;
 
   onNavbarToggle?: () => void;
@@ -143,6 +147,7 @@ export function PCAppLayout({
   onInstallApp,
   onClearCache,
   onChangePassword,
+  userMenuLinks = [],
   navbarOpenedProp,
   onNavbarToggle,
   navbarVariant = 'dark',
@@ -303,7 +308,14 @@ export function PCAppLayout({
                 lightIcon={!isLightHeader}
               />
             )}
-            <Menu position="bottom-end" width={200} shadow="md" offset={8}>
+            {/* 200 px, wider only when a label needs it: a wrapped item reads as two. */}
+            <Menu
+              position="bottom-end"
+              width="max-content"
+              styles={{ dropdown: { minWidth: 200 } }}
+              shadow="md"
+              offset={8}
+            >
               <Menu.Target>
                 <UnstyledButton
                   style={{
@@ -369,6 +381,17 @@ export function PCAppLayout({
                 ) : (
                   <></>
                 )}
+                {userMenuLinks.map((link) => (
+                  <Menu.Item
+                    key={link.to}
+                    leftSection={<Icon name={link.icon} size={16} />}
+                    fz="sm"
+                    component={Link}
+                    to={link.to}
+                  >
+                    {link.label}
+                  </Menu.Item>
+                ))}
                 {onRefresh && (
                   <Menu.Item
                     leftSection={<Icon name={IconName.Refresh} size={16} />}

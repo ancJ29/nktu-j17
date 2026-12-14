@@ -2338,7 +2338,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
                     {featureFlags.paymentTerms.enabled && (
                       <DateField
                         label={t('salesOrders.billing.paymentDeadlineLabel')}
-                        description={t('salesOrders.billing.paymentDeadlineDescription')}
                         withAsterisk={deadlineMissing('')}
                         value={form.getValues().paymentDeadline}
                         {...form.getInputProps('paymentDeadline')}

@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { createListFilterCache } from '@/utils/listFilterCache';
-import { URL_KEY, decodeFilterBlob, encodeFilterBlob, urlUpdate } from '@/hooks/useUrlFilterState';
+import {
+  URL_KEY,
+  currentUrlParams,
+  decodeFilterBlob,
+  encodeFilterBlob,
+  urlUpdate,
+} from '@/hooks/useUrlFilterState';
 
 export type UrlBlobFiltersOptions<TState extends object> = {
   cacheKey: string;
@@ -41,23 +47,18 @@ export function useUrlBlobFilters<TState extends object>(
     (patch: Partial<TState>) => {
       const urlHadBlob = params.has(URL_KEY);
       let clearedToEmpty = false;
-      setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          const fromUrl = decodeFilterBlob<TState>(next.get(URL_KEY));
-          const current = fromUrl ?? filterCache.read() ?? ({} as TState);
-          const merged = compactState({ ...current, ...patch });
-          if (Object.keys(merged).length === 0) {
-            next.delete(URL_KEY);
-            filterCache.clear();
-            clearedToEmpty = true;
-          } else {
-            next.set(URL_KEY, encodeFilterBlob(merged));
-          }
-          return next;
-        },
-        { replace: true },
-      );
+      const next = currentUrlParams();
+      const fromUrl = decodeFilterBlob<TState>(next.get(URL_KEY));
+      const current = fromUrl ?? filterCache.read() ?? ({} as TState);
+      const merged = compactState({ ...current, ...patch });
+      if (Object.keys(merged).length === 0) {
+        next.delete(URL_KEY);
+        filterCache.clear();
+        clearedToEmpty = true;
+      } else {
+        next.set(URL_KEY, encodeFilterBlob(merged));
+      }
+      setParams(next, { replace: true });
       if (clearedToEmpty && !urlHadBlob) {
         setResetCount((c) => c + 1);
       }

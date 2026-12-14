@@ -63,27 +63,13 @@ function getDeliveryDateColor(order: SalesOrder): string | undefined {
   return undefined;
 }
 
-function SuggestedDeliveryDateLine({ order }: { readonly order: SalesOrder }) {
-  const { t } = useTranslation();
-  const day = readSuggestedDeliveryDate(order.extra);
-  if (!suggestedDeliveryDateAllowed || day === undefined) return null;
-  return (
-    <Text size="xs" c="dimmed">
-      {t('salesOrders.detail.suggestedDeliveryDate')}: {formatDate(day)}
-    </Text>
-  );
-}
-
 function renderDeliveryDate(order: SalesOrder) {
   const dd = order.extra?.deliveryDate;
   const color = getDeliveryDateColor(order);
   return (
-    <>
-      <Text size="sm" c={color} fw={color ? 600 : undefined}>
-        {dd ? formatDate(dd) : '-'}
-      </Text>
-      <SuggestedDeliveryDateLine order={order} />
-    </>
+    <Text size="sm" c={color} fw={color ? 600 : undefined}>
+      {dd ? formatDate(dd) : '-'}
+    </Text>
   );
 }
 
@@ -334,6 +320,27 @@ export function SalesOrderDataTable({
           },
         ]
       : [];
+
+    const suggestedDeliveryDateColumns: DataTableColumn<SalesOrder>[] = suggestedDeliveryDateAllowed
+      ? [
+          {
+            key: 'suggestedDeliveryDate',
+            width: '150px',
+            header: (
+              <SortHeader
+                label={t('salesOrders.detail.suggestedDeliveryDate')}
+                field="suggestedDeliveryDate"
+                current={sortField}
+                onChange={onSortChange}
+              />
+            ),
+            render: (item: SalesOrder) => {
+              const day = readSuggestedDeliveryDate(item.extra);
+              return <Text size="sm">{day === undefined ? '-' : formatDate(day)}</Text>;
+            },
+          },
+        ]
+      : [];
     const labelsColumn: DataTableColumn<SalesOrder> = {
       key: 'labels',
 
@@ -513,6 +520,7 @@ export function SalesOrderDataTable({
           width: '120px',
           render: renderDeliveryDate,
         },
+        ...suggestedDeliveryDateColumns,
         customerColumn,
         ...(showPrice
           ? [
@@ -594,7 +602,6 @@ export function SalesOrderDataTable({
                         </Text>
                       </Group>
                     )}
-                    <SuggestedDeliveryDateLine order={item} />
                   </Stack>
                 );
               },
@@ -628,6 +635,7 @@ export function SalesOrderDataTable({
               render: renderDeliveryDate,
             },
           ]),
+      ...suggestedDeliveryDateColumns,
 
       ...(showPrice
         ? [

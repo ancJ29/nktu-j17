@@ -20,7 +20,6 @@
     "paidRemaining": "Paid {{paid}} · Remaining {{remaining}}",
     "partial": "Partial",
     "partialPaidShort": "Paid {{amount}}",
-    "paymentDeadlineDescription": "Proposed from the order date and the customer’s term. Change it for this order if the agreement differs.",
     "paymentDeadlineLabel": "Payment due date",
     "section": "Billing & Payment",
     "shippingFeeLabel": "Shipping fee",

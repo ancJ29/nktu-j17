@@ -1,7 +1,6 @@
 import { Button, Group, Stack } from '@mantine/core';
 import { IconDownload, IconShield } from '@tabler/icons-react';
 import { Link } from 'react-router';
-import { featureFlags } from '@/utils/features';
 import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +8,7 @@ import { ROUTES } from '@/constants/routes';
 import type { Employee } from '@/types';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { appConfig } from '@/config';
+import { useCanOpenDepartmentPermissions } from '@/hooks/useCanOpenDepartmentPermissions';
 import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
 import { logActivity } from '@/utils/activityLogger';
 import { exportEmployeePermissionsToExcel } from '@/utils/employeePermissionsExcel';
@@ -68,8 +68,7 @@ export function EmployeeListPage() {
 
   const permRight = usePermissionManagerRight();
   const canExportPerms = !isMobile && permRight.canView;
-
-  const canOpenOrgPerms = canExportPerms && featureFlags.employees.selfManage;
+  const canOpenOrgPerms = useCanOpenDepartmentPermissions();
 
   const {
     items: allEmployees,

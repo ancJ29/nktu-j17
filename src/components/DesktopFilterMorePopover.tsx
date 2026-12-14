@@ -1,5 +1,6 @@
 import {
   Button,
+  Group,
   Indicator,
   MultiSelect,
   Popover,
@@ -181,15 +182,44 @@ function countActive(filters: MoreFilterDef[]): number {
 type DesktopFilterMorePopoverProps = {
   filters: MoreFilterDef[];
   presetLabels?: Partial<Record<DateRangePreset, string>>;
+
+  twoColumns?: boolean;
 };
 
-export function DesktopFilterMorePopover({ filters, presetLabels }: DesktopFilterMorePopoverProps) {
+export function DesktopFilterMorePopover({
+  filters,
+  presetLabels,
+  twoColumns = false,
+}: DesktopFilterMorePopoverProps) {
   const { t } = useTranslation();
   const [opened, { close, toggle }] = useDisclosure(false);
   const activeCount = countActive(filters);
 
+  const renderFilter = (f: MoreFilterDef) =>
+    f.type === 'select' ? (
+      <SelectFilterField key={f.key} filter={f} />
+    ) : f.type === 'multiSelect' ? (
+      <MultiSelectFilterField key={f.key} filter={f} />
+    ) : f.type === 'switch' ? (
+      <Switch
+        key={f.key}
+        label={f.title}
+        checked={f.value}
+        onChange={(e) => f.onChange(e.currentTarget.checked)}
+        color={f.color}
+      />
+    ) : (
+      <DateRangeFilter key={f.key} filter={f} presetLabels={presetLabels!} />
+    );
+
   return (
-    <Popover position="bottom-end" shadow="md" width={420} opened={opened} onClose={close}>
+    <Popover
+      position="bottom-end"
+      shadow="md"
+      width={twoColumns ? 680 : 420}
+      opened={opened}
+      onClose={close}
+    >
       <Popover.Target>
         <Indicator
           label={activeCount}
@@ -210,25 +240,18 @@ export function DesktopFilterMorePopover({ filters, presetLabels }: DesktopFilte
       </Popover.Target>
 
       <Popover.Dropdown>
-        <Stack gap="md">
-          {filters.map((f) =>
-            f.type === 'select' ? (
-              <SelectFilterField key={f.key} filter={f} />
-            ) : f.type === 'multiSelect' ? (
-              <MultiSelectFilterField key={f.key} filter={f} />
-            ) : f.type === 'switch' ? (
-              <Switch
-                key={f.key}
-                label={f.title}
-                checked={f.value}
-                onChange={(e) => f.onChange(e.currentTarget.checked)}
-                color={f.color}
-              />
-            ) : (
-              <DateRangeFilter key={f.key} filter={f} presetLabels={presetLabels!} />
-            ),
-          )}
-        </Stack>
+        {twoColumns ? (
+          <Group align="flex-start" gap="lg" wrap="nowrap">
+            <Stack gap="md" flex={1} miw={0}>
+              {filters.filter((f) => f.type !== 'dateRange').map(renderFilter)}
+            </Stack>
+            <Stack gap="md" flex={1} miw={0}>
+              {filters.filter((f) => f.type === 'dateRange').map(renderFilter)}
+            </Stack>
+          </Group>
+        ) : (
+          <Stack gap="md">{filters.map(renderFilter)}</Stack>
+        )}
       </Popover.Dropdown>
     </Popover>
   );

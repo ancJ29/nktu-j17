@@ -20,7 +20,6 @@
     "paidRemaining": "Đã trả {{paid}} · Còn lại {{remaining}}",
     "partial": "Trả một phần",
     "partialPaidShort": "Đã trả {{amount}}",
-    "paymentDeadlineDescription": "Đề xuất từ ngày đặt hàng và số ngày thanh toán của khách. Đổi lại cho đơn này nếu thỏa thuận khác.",
     "paymentDeadlineLabel": "Hạn thanh toán",
     "section": "Hóa đơn & Thanh toán",
     "shippingFeeLabel": "Phí vận chuyển",
