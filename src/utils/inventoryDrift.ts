@@ -1,8 +1,9 @@
 import type { ProductInventoryExtra, ProductInventoryRow } from '@/types/product-inventory';
 
-export const RECHECK_COUNTER_THRESHOLD = 50;
+export const RECHECK_COUNTER_THRESHOLD = 50000;
 
-export const RECHECK_INTERVAL_DAYS = 30;
+export const RECHECK_INTERVAL_DAYS = 30000;
+
 const RECHECK_INTERVAL_MS = RECHECK_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
 
 const DRIFT_TRACKING_SINCE = Date.parse('2026-09-16T00:00:00+07:00');
