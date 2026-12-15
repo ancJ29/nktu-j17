@@ -77,6 +77,11 @@ import { SalesOrderItemsPreviewDrawer } from './SalesOrderItemsPreviewDrawer';
 import { salesOrderFieldOptions } from './useSalesOrderFieldOptions';
 import { buildSalesOrderColumnFilterDefs } from './salesOrderColumnFilters';
 import { useSalesOrderListFilters } from './useSalesOrderListFilters';
+import {
+  notConfirmedOrderIds,
+  orderTakesDelivery,
+} from '@/pages/delivery-requests/orderTakesDelivery';
+import { RESOLVED_DELIVERY_REQUEST_VARIANT } from '@/pages/delivery-requests/deliveryRequestVariant';
 import { buildOrdersWithDR, useDeliveryRequestSync } from './useDeliveryRequestSync';
 import { advanceDeliveredSalesOrders } from './reconcileFromDeliveries';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
@@ -404,14 +409,25 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
   );
 
   const selectedOrders = useMemo(
-    () => filtered.filter((o) => selectedIds.has(o.id) && !ordersWithDR.has(o.id)),
+    () =>
+      filtered.filter(
+        (o) =>
+          selectedIds.has(o.id) &&
+          !ordersWithDR.has(o.id) &&
+          orderTakesDelivery(o, RESOLVED_DELIVERY_REQUEST_VARIANT),
+      ),
     [filtered, selectedIds, ordersWithDR],
   );
 
   const pageOrders = hasMore ? filtered : paginated;
+
+  const notConfirmedIds = useMemo(
+    () => notConfirmedOrderIds(pageOrders, RESOLVED_DELIVERY_REQUEST_VARIANT),
+    [pageOrders],
+  );
   const selectableOnPage = useMemo(
-    () => pageOrders.filter((o) => !ordersWithDR.has(o.id)),
-    [pageOrders, ordersWithDR],
+    () => pageOrders.filter((o) => !ordersWithDR.has(o.id) && !notConfirmedIds.has(o.id)),
+    [pageOrders, ordersWithDR, notConfirmedIds],
   );
   const selectableOnPageIds = useMemo(() => selectableOnPage.map((o) => o.id), [selectableOnPage]);
   const { allSelected: allPageSelected, someSelected: somePageSelected } =
@@ -1072,6 +1088,7 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
               allSelected: allPageSelected,
               someSelected: somePageSelected,
               disabledIds: ordersWithDR,
+              notConfirmedIds,
             })}
           />
         </Box>

@@ -58,6 +58,7 @@ import type { DateTimeInput } from '@credo/kits/types';
 import type { CMngtDeliveryRequestDirection } from '@credo/connectors/types';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { getInitialStatusValue } from './transitionEngine';
+import { orderTakesDelivery } from './orderTakesDelivery';
 import {
   buildRemainingItemsFromSalesOrder,
   createDeliveryRequestRecord,
@@ -140,7 +141,8 @@ export function DeliveryRequestForm({ variant }: DeliveryRequestFormProps) {
           (so) =>
             !so.isClosed &&
             !so.extra?.isDeleted &&
-            (!ordersWithDR.has(so.id) || so.id === fromSalesOrderId),
+            (!ordersWithDR.has(so.id) || so.id === fromSalesOrderId) &&
+            orderTakesDelivery(so, variant),
         )
         .map((so) => ({
           value: so.id,
@@ -149,7 +151,7 @@ export function DeliveryRequestForm({ variant }: DeliveryRequestFormProps) {
           customerName: so.customerName,
           items: so.items,
         })),
-    [salesOrders, ordersWithDR, fromSalesOrderId],
+    [salesOrders, ordersWithDR, fromSalesOrderId, variant],
   );
 
   const salesOrderMap = useMemo(() => {

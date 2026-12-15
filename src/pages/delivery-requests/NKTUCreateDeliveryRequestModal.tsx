@@ -44,6 +44,8 @@ import type { CMngtDeliveryRequestDirection } from '@credo/connectors/types';
 import type { Customer, SalesOrder, Vendor } from '@/types';
 import { bulkCreateOutboundDeliveryRequests } from './bulkCreateDeliveryRequests';
 import { createDeliveryRequestRecord } from './createDeliveryRequest';
+import { RESOLVED_DELIVERY_REQUEST_VARIANT } from './deliveryRequestVariant';
+import { eligibleOutboundOrders } from './orderTakesDelivery';
 import { DeliveryRequestWarehouseStaffSelect } from './DeliveryRequestWarehouseStaffSelect';
 import {
   resolveCustomerPickupAddress,
@@ -162,10 +164,7 @@ function CreateBody({ onClose, onCreated, t }: CreateBodyProps) {
   }, [deliveryRequests]);
 
   const eligibleOrdersAll = useMemo(
-    () =>
-      salesOrders
-        .filter((so) => !so.isClosed && !so.extra?.isDeleted && !ordersWithDR.has(so.id))
-        .sort((a, b) => b.orderNumber.localeCompare(a.orderNumber)),
+    () => eligibleOutboundOrders(salesOrders, ordersWithDR, RESOLVED_DELIVERY_REQUEST_VARIANT),
     [salesOrders, ordersWithDR],
   );
 

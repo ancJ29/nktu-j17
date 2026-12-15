@@ -16,7 +16,7 @@ type SelectionColumnArgs<T> = {
   readonly rowLabel?: (item: T) => string;
   readonly isDisabled?: (item: T) => boolean;
 
-  readonly disabledTooltip?: string;
+  readonly disabledTooltip?: string | ((item: T) => string | undefined);
 };
 
 export function selectionColumn<T>({
@@ -59,7 +59,13 @@ export function selectionColumn<T>({
           onChange={() => onToggleRow(key)}
           onClick={(e) => e.stopPropagation()}
           aria-label={rowLabel?.(item) ?? key}
-          title={disabled ? disabledTooltip : undefined}
+          title={
+            disabled
+              ? typeof disabledTooltip === 'function'
+                ? disabledTooltip(item)
+                : disabledTooltip
+              : undefined
+          }
         />
       );
     },

@@ -19,6 +19,8 @@ export type DeliveryRequestVariant = {
 
   showScheduledDateInBar: boolean;
 
+  requireConfirmedOrder: boolean;
+
   clientSpecific?: {
     NKTU?: {
       salesDeptScopedView?: boolean;
@@ -38,6 +40,7 @@ export const DEFAULT_DELIVERY_REQUEST_VARIANT: DeliveryRequestVariant = {
   inboundStartsPending: false,
   skipViewScopeGuard: false,
   showScheduledDateInBar: false,
+  requireConfirmedOrder: false,
 };
 
 export const NKTU_DELIVERY_REQUEST_VARIANT: DeliveryRequestVariant = {
@@ -50,6 +53,7 @@ export const NKTU_DELIVERY_REQUEST_VARIANT: DeliveryRequestVariant = {
   inboundStartsPending: true,
   skipViewScopeGuard: true,
   showScheduledDateInBar: true,
+  requireConfirmedOrder: true,
   clientSpecific: {
     NKTU: {
       salesDeptScopedView: true,

@@ -93,6 +93,8 @@ type SalesOrderDataTableProps = {
 
   readonly disabledIds?: ReadonlySet<string>;
 
+  readonly notConfirmedIds?: ReadonlySet<string>;
+
   readonly onShowItems?: (order: SalesOrder) => void;
 
   readonly view: SalesOrderListView;
@@ -131,6 +133,7 @@ export function SalesOrderDataTable({
   allSelected = false,
   someSelected = false,
   disabledIds,
+  notConfirmedIds,
   onShowItems,
   view,
   showCheatMarker = false,
@@ -170,8 +173,12 @@ export function SalesOrderDataTable({
             someSelected,
             selectAllLabel: t('deliveryRequests.bulkCreate.openButton'),
             rowLabel: (o) => o.orderNumber,
-            isDisabled: (o) => disabledIds?.has(o.id) ?? false,
-            disabledTooltip: t('deliveryRequests.bulkCreate.alreadyHasDR'),
+            isDisabled: (o) =>
+              (disabledIds?.has(o.id) ?? false) || (notConfirmedIds?.has(o.id) ?? false),
+            disabledTooltip: (o) =>
+              disabledIds?.has(o.id)
+                ? t('deliveryRequests.bulkCreate.alreadyHasDR')
+                : t('deliveryRequests.bulkCreate.notConfirmed'),
           }),
         ]
       : [];
@@ -740,6 +747,7 @@ export function SalesOrderDataTable({
     allSelected,
     someSelected,
     disabledIds,
+    notConfirmedIds,
     onShowItems,
     view,
     financeMode,
@@ -753,7 +761,7 @@ export function SalesOrderDataTable({
 
   const handleRowClick = (item: SalesOrder) => {
     if (selectable) {
-      if (disabledIds?.has(item.id)) return;
+      if (disabledIds?.has(item.id) || notConfirmedIds?.has(item.id)) return;
       onToggleRow?.(item.id);
       return;
     }

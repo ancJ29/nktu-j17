@@ -85,6 +85,8 @@ import { sweepSalesOrderPlatformLog } from './platformLogSweep';
 import { runShipRecovery } from './shipRecovery';
 import { patchSalesOrderMeta, type SalesOrderMetaPatch } from './salesOrderMetaPatch';
 import { softDeleteLinkedDeliveryRequests } from '@/pages/delivery-requests/deliveryRequestDelete';
+import { RESOLVED_DELIVERY_REQUEST_VARIANT } from '@/pages/delivery-requests/deliveryRequestVariant';
+import { orderTakesDelivery } from '@/pages/delivery-requests/orderTakesDelivery';
 import { netRestockedReturns, restockedReturnsOf } from '@/utils/returnRestockNetting';
 import { planCancelRollback } from '@/utils/cancelStockRollback';
 import type { Stage } from './capabilities/types';
@@ -1840,6 +1842,8 @@ export function useSalesOrderDetail(opts: UseSalesOrderDetailOptions = {}) {
     if (!additionalDRAllowed) return false;
     if (!order || isCancelled) return false;
     if (order.extra.isInternalDelivery === false) return false;
+
+    if (!orderTakesDelivery(order, RESOLVED_DELIVERY_REQUEST_VARIANT)) return false;
 
     return linkedDRs.some((d) => d.direction !== 'inbound');
   }, [order, isCancelled, linkedDRs]);
