@@ -172,7 +172,7 @@
     "refTransportOrderStatus": "Trạng thái đơn vận chuyển: {{status}}",
     "restrictHint": "Giới hạn quyền cho phòng ban này. Ô bỏ chọn là không cho phép; ô được chọn giữ quyền của công ty.",
     "saveFailed": "Lưu cơ cấu tổ chức thất bại",
-    "saved": "Đã lưu cơ cấu tổ chức",
+    "saved": "Đã lưu cơ cấu tổ chức. Trang sẽ tự tải lại sau {{seconds}} giây.",
     "selectDepartment": "Chọn phòng ban",
     "selectDepartmentPlaceholder": "Chọn phòng ban để phân quyền…",
     "title": "Cơ cấu tổ chức",

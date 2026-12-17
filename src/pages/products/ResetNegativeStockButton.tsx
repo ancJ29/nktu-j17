@@ -1,9 +1,10 @@
-import { Button, ScrollArea, Stack, Table, Text } from '@mantine/core';
+import { Button, Checkbox, Group, ScrollArea, Stack, Table, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconRestore } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmModal } from '@/components/ConfirmModal';
+import { useRowSelection } from '@/hooks/useRowSelection';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import type { Product } from '@/types';
 import { isDefaultLocation } from '@/types/location';
@@ -25,6 +26,10 @@ export function ResetNegativeStockButton({ products }: { readonly products: read
   );
 
   const [listed, setListed] = useState<NegativeRow[] | null>(null);
+  const selection = useRowSelection();
+  const listedIds = (listed ?? []).map((target) => target.row.id);
+  const picked = (listed ?? []).filter((target) => selection.isSelected(target.row.id));
+  const { allSelected, someSelected } = selection.headerState(listedIds);
   const [opening, setOpening] = useState(false);
   const [running, setRunning] = useState(false);
 
@@ -33,14 +38,15 @@ export function ResetNegativeStockButton({ products }: { readonly products: read
   const open = async () => {
     setOpening(true);
     await useProductInventoryStore.getState().revalidate();
+
+    selection.clear();
     setListed(findNegativeRows(products, useProductInventoryStore.getState().items));
     setOpening(false);
   };
 
   const confirm = async () => {
-    if (!listed) return;
     setRunning(true);
-    const { done, failed } = await resetNegativeRows(listed, t('products.resetNegative.note'));
+    const { done, failed } = await resetNegativeRows(picked, t('products.resetNegative.note'));
     setRunning(false);
     setListed(null);
     notifications.show({
@@ -70,13 +76,36 @@ export function ResetNegativeStockButton({ products }: { readonly products: read
         message={t('products.resetNegative.message', { total: countProducts(listed ?? []) })}
         confirmLabel={t('products.resetNegative.confirm')}
         loading={running}
-        confirmDisabled={!listed?.length}
+        confirmDisabled={picked.length === 0}
       >
+        <Group justify="space-between">
+          <Checkbox
+            checked={allSelected}
+            indeterminate={someSelected}
+            onChange={() => selection.toggleAllIn(listedIds)}
+            label={t('products.resetNegative.selectAll')}
+          />
+          <Text size="xs" c="dimmed">
+            {t('products.resetNegative.selectedCount', { count: countProducts(picked) })}
+          </Text>
+        </Group>
         <ScrollArea.Autosize mah="50vh">
           <Table>
             <Table.Tbody>
               {listed?.map(({ product, row }) => (
-                <Table.Tr key={row.id}>
+                <Table.Tr
+                  key={row.id}
+                  onClick={() => selection.toggle(row.id)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <Table.Td w={36}>
+                    <Checkbox
+                      checked={selection.isSelected(row.id)}
+                      onChange={() => selection.toggle(row.id)}
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={product.name}
+                    />
+                  </Table.Td>
                   <Table.Td>
                     <Stack gap={0}>
                       <Text size="sm">{product.name}</Text>

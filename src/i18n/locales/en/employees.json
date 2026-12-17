@@ -172,7 +172,7 @@
     "refTransportOrderStatus": "Transport order status: {{status}}",
     "restrictHint": "Restrict permissions for this department. An unchecked flag is denied; a checked flag keeps the company’s permission.",
     "saveFailed": "Failed to save organization settings",
-    "saved": "Organization settings saved",
+    "saved": "Organization settings saved. The page reloads in {{seconds}} seconds.",
     "selectDepartment": "Select department",
     "selectDepartmentPlaceholder": "Choose a department to configure…",
     "title": "Organization",

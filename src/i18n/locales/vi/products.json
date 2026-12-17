@@ -188,9 +188,11 @@
   "resetNegative": {
     "button": "Đưa tồn âm về 0",
     "confirm": "Đưa về 0",
-    "message": "{{total}} sản phẩm đang tồn âm sẽ được đưa về 0.",
+    "message": "{{total}} sản phẩm đang tồn âm. Chọn sản phẩm cần đưa về 0.",
     "note": "Đưa tồn âm về 0",
-    "result": "Đã đưa {{done}} sản phẩm về 0, {{failed}} sản phẩm lỗi."
+    "result": "Đã đưa {{done}} sản phẩm về 0, {{failed}} sản phẩm lỗi.",
+    "selectAll": "Chọn tất cả",
+    "selectedCount": "Đã chọn {{count}}"
   },
   "status": {
     "active": "Đang bán"

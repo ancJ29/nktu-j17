@@ -20,11 +20,14 @@ import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { deepMergePermissions } from '@/utils/permission';
 import { BASE_PERMISSIONS } from '@/types/permissions';
 import { clampDelegateDepartments, MODULES_HIDDEN_FROM_NON_ROOT } from '@/utils/permissionDelegate';
+import { cacheSet } from '@/utils/appCache';
 import { scheduleReload } from '@/utils/scheduleReload';
 import { GuardedDepartmentEditor } from './GuardedDepartmentEditor';
 import { collectDepartmentConfigRefs, countEmployeesByDepartment } from './orgReferences';
 
 const isMobile = device.isMobile;
+
+const RELOAD_DELAY_MS = 3000;
 
 export function EmployeeOrgSettingsPage() {
   const { t } = useTranslation();
@@ -145,9 +148,15 @@ export function EmployeeOrgSettingsPage() {
           : { employees: { departmentOptions, positionOptions, driverDepartments } },
       );
       if (res.success) {
-        notifications.show({ color: 'green', message: t('employees.org.saved') });
+        notifications.show({
+          color: 'green',
+          message: t('employees.org.saved', { seconds: RELOAD_DELAY_MS / 1000 }),
+        });
 
-        scheduleReload('employee org config saved');
+        cacheSet('cfg', res.config);
+        scheduleReload('employee org config saved', RELOAD_DELAY_MS);
+
+        await new Promise((resolve) => setTimeout(resolve, RELOAD_DELAY_MS + 1000));
       } else {
         notifications.show({ color: 'red', message: t('employees.org.saveFailed') });
       }
@@ -159,7 +168,7 @@ export function EmployeeOrgSettingsPage() {
   };
 
   return (
-    <Stack gap="md">
+    <Stack gap="md" inert={saving}>
       <Group justify="space-between" align="flex-start">
         <Stack gap={2}>
           <Title order={3}>

@@ -1,5 +1,8 @@
-import type { DeliveryRequest, SalesOrder, SalesOrderExtra } from '@/types';
-import { readWarehouseStaff } from '@/pages/sales-orders/salesOrderWarehouseStaff';
+import type { DeliveryRequest, SalesOrder } from '@/types';
+import {
+  hasWarehouseStaffMember,
+  readWarehouseStaff,
+} from '@/pages/sales-orders/salesOrderWarehouseStaff';
 
 const WAREHOUSE_DEPARTMENT_CODE = 'warehouse';
 
@@ -17,19 +20,9 @@ export function resolveWarehouseScope(
   return module.canViewAllAsWarehouse ? { seeAll: true } : { seeAll: false, me: viewer.me };
 }
 
-function isMineOrUnassigned(
-  extra: Pick<SalesOrderExtra, 'warehouseStaff'> | undefined,
-  me: string,
-): boolean {
-  const staff = readWarehouseStaff(extra);
-  return staff.length === 0 || staff.includes(me);
-}
-
 export function scopeWarehouseOrders(orders: SalesOrder[], scope: WarehouseScope): SalesOrder[] {
   if (scope.seeAll) return orders;
-  return orders.filter(
-    (o) => (o.extra?.status ?? '') === READY_STATUS || isMineOrUnassigned(o.extra, scope.me),
-  );
+  return orders.filter((o) => hasWarehouseStaffMember(o, scope.me));
 }
 
 export function scopeWarehouseRequests(
@@ -37,5 +30,8 @@ export function scopeWarehouseRequests(
   scope: WarehouseScope,
 ): DeliveryRequest[] {
   if (scope.seeAll) return requests;
-  return requests.filter((d) => isMineOrUnassigned(d.extra, scope.me));
+  return requests.filter((d) => {
+    const staff = readWarehouseStaff(d.extra);
+    return staff.length === 0 || staff.includes(scope.me);
+  });
 }

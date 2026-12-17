@@ -188,9 +188,11 @@
   "resetNegative": {
     "button": "Set negative stock to 0",
     "confirm": "Set to 0",
-    "message": "Products with negative stock to be set to 0: {{total}}.",
+    "message": "Products with negative stock: {{total}}. Select the ones to set to 0.",
     "note": "Set negative stock to 0",
-    "result": "Set to 0: {{done}}. Failed: {{failed}}."
+    "result": "Set to 0: {{done}}. Failed: {{failed}}.",
+    "selectAll": "Select all",
+    "selectedCount": "{{count}} selected"
   },
   "status": {
     "active": "Active"
