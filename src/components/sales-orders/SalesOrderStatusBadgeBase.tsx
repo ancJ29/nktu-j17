@@ -20,6 +20,11 @@ const internalDeliveryAllowed = isInternalDeliveryAllowed();
 const showPrice = isPricingManagementEnabled() && perms.salesOrder.canViewPrice();
 const isMobile = device.isMobile;
 
+const WHOLE_BADGE = {
+  root: { maxWidth: 'none', height: 'auto', minHeight: 'var(--badge-height)', overflow: 'visible' },
+  label: { overflow: 'visible', textOverflow: 'clip', whiteSpace: 'normal', textAlign: 'center' },
+} as const;
+
 type SalesOrderStatusBadgeBaseProps = {
   readonly extra: SalesOrderExtra;
   readonly resolveStatus: (value: string | undefined | null) => ResolvedStatusOption;
@@ -56,35 +61,40 @@ export function SalesOrderStatusBadgeBase({
   const badges = (
     <>
       {status && label ? (
-        <Badge color={status.color} variant="filled" size={statusSize}>
+        <Badge styles={WHOLE_BADGE} color={status.color} variant="filled" size={statusSize}>
           {label}
         </Badge>
       ) : variant.showCancelledFallback && isCancelled ? (
-        <Badge color="red" variant="filled" size={statusSize}>
+        <Badge styles={WHOLE_BADGE} color="red" variant="filled" size={statusSize}>
           {t('salesOrders.cancel.statusBadge')}
         </Badge>
       ) : null}
       {extra.isUrgent && (
-        <Badge color="red" variant="filled" size={size}>
+        <Badge styles={WHOLE_BADGE} color="red" variant="filled" size={size}>
           {t('salesOrders.urgent')}
         </Badge>
       )}
       {variant.showDeliveryKindBadge && internalDeliveryAllowed && (
-        <Badge color={isExternalDelivery ? 'orange' : 'green'} variant="filled" size={size}>
+        <Badge
+          styles={WHOLE_BADGE}
+          color={isExternalDelivery ? 'orange' : 'green'}
+          variant="filled"
+          size={size}
+        >
           {isExternalDelivery
             ? t('__new__.07-entities.salesOrders.list.filterExternalDelivery')
             : t('__new__.07-entities.salesOrders.list.filterInternalDelivery')}
         </Badge>
       )}
       {variant.deliveryMethodBadge === 'outline' && extra.deliveryMethod && (
-        <Badge variant="outline" size={size}>
+        <Badge styles={WHOLE_BADGE} variant="outline" size={size}>
           {resolveDeliveryMethod(extra.deliveryMethod)}
         </Badge>
       )}
       {variant.deliveryMethodBadge === 'externalOnly' &&
         isExternalDelivery &&
         extra.deliveryMethod && (
-          <Badge color="orange" variant="filled" size={size}>
+          <Badge styles={WHOLE_BADGE} color="orange" variant="filled" size={size}>
             {resolveDeliveryMethod(extra.deliveryMethod)}
           </Badge>
         )}
@@ -92,7 +102,7 @@ export function SalesOrderStatusBadgeBase({
           stay uncluttered. Mobile only: the desktop table has dedicated
           billing columns, so badges here would duplicate them. */}
       {variant.showBillingBadges && isMobile && showPrice && extra.isPaid && (
-        <Badge color="teal" variant="light" size={size}>
+        <Badge styles={WHOLE_BADGE} color="teal" variant="light" size={size}>
           {t('salesOrders.billing.paid')}
         </Badge>
       )}
@@ -102,14 +112,14 @@ export function SalesOrderStatusBadgeBase({
         !extra.isPaid &&
         typeof extra.paidAmount === 'number' &&
         extra.paidAmount > 0 && (
-          <Badge color="orange" variant="light" size={size}>
+          <Badge styles={WHOLE_BADGE} color="orange" variant="light" size={size}>
             {t('salesOrders.billing.partialPaidShort', {
               amount: extra.paidAmount.toLocaleString(),
             })}
           </Badge>
         )}
       {variant.showBillingBadges && isMobile && showPrice && extra.invoiceIssued && (
-        <Badge color="blue" variant="light" size={size}>
+        <Badge styles={WHOLE_BADGE} color="blue" variant="light" size={size}>
           {t('salesOrders.billing.invoicedBadge')}
         </Badge>
       )}
@@ -118,7 +128,13 @@ export function SalesOrderStatusBadgeBase({
           const opt = tagOptions.find((o) => o.value === tag);
           if (!opt) return null;
           return (
-            <Badge key={`${tag}-${idx}`} color={opt.color} variant="filled" size={size}>
+            <Badge
+              styles={WHOLE_BADGE}
+              key={`${tag}-${idx}`}
+              color={opt.color}
+              variant="filled"
+              size={size}
+            >
               {opt.label}
             </Badge>
           );

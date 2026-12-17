@@ -22,7 +22,11 @@ export function resolveWarehouseScope(
 
 export function scopeWarehouseOrders(orders: SalesOrder[], scope: WarehouseScope): SalesOrder[] {
   if (scope.seeAll) return orders;
-  return orders.filter((o) => hasWarehouseStaffMember(o, scope.me));
+  return orders.filter(
+    (o) =>
+      hasWarehouseStaffMember(o, scope.me) ||
+      (o.extra?.status === READY_STATUS && readWarehouseStaff(o.extra).length === 0),
+  );
 }
 
 export function scopeWarehouseRequests(

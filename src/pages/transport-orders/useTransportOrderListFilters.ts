@@ -8,6 +8,8 @@ import {
   serializeDateRange,
 } from '@/utils/listFilterDateRange';
 import { useUrlBlobFilters } from '@/hooks/useUrlBlobFilters';
+import { URL_KEY, encodeFilterBlob } from '@/hooks/useUrlFilterState';
+import { ROUTES } from '@/constants/routes';
 import {
   isDefaultStatusSelection,
   shouldEncodeStatusSelection,
@@ -77,6 +79,24 @@ function compactState(state: TransportOrderUrlState): TransportOrderUrlState {
   if (state.ed?.preset) r.ed = state.ed;
   if (state.pg && state.pg > DEFAULT_PAGE) r.pg = state.pg;
   return r;
+}
+
+export function transportOrderListLink(q: {
+  customerCode?: string;
+  truckId?: string;
+  driverId?: string;
+  from: Date;
+  to: Date;
+}): string {
+  const blob = compactState({
+    s: [],
+    hc: true,
+    c: q.customerCode ? [q.customerCode] : undefined,
+    tk: q.truckId,
+    dv: q.driverId,
+    ed: serializeDateRange({ from: q.from, to: q.to, preset: 'custom' }),
+  });
+  return `${ROUTES.TRANSPORT_ORDERS.LIST}?${URL_KEY}=${encodeFilterBlob(blob)}`;
 }
 
 export function useTransportOrderListFilters(storeOrders: TransportOrder[]) {

@@ -80,6 +80,8 @@ type DataTableProps<T> = {
   readonly density?: DataTableDensity;
 
   readonly resizableColumns?: DataTableResizableColumns;
+
+  readonly fitStoredWidths?: boolean;
 };
 
 export function DataTable<T extends Record<string, unknown> & { id: string }>({
@@ -103,6 +105,7 @@ export function DataTable<T extends Record<string, unknown> & { id: string }>({
   loadingMoreLabel,
   density = 'comfortable',
   resizableColumns,
+  fitStoredWidths = false,
 }: DataTableProps<T>) {
   const visibleColumns = useMemo(() => columns.filter((column) => !column.hidden), [columns]);
 
@@ -120,16 +123,19 @@ export function DataTable<T extends Record<string, unknown> & { id: string }>({
     },
     [resizableColumns, hasStored, visibleColumns],
   );
-  const widthOf = (column: DataTableColumn<T>): string | number | undefined =>
-    hasStored
-      ? `${widths![column.key] ?? pxOf(column.width) ?? FALLBACK_COLUMN_PX}px`
-      : column.width;
-  const fixedTableWidth = hasStored
-    ? visibleColumns.reduce(
-        (sum, c) => sum + (widths![c.key] ?? pxOf(c.width) ?? FALLBACK_COLUMN_PX),
-        (withIndex ? 40 : 0) + (!noActions && renderActions ? 60 : 0),
-      )
-    : undefined;
+  const storedPx = (column: DataTableColumn<T>): number =>
+    widths![column.key] ?? pxOf(column.width) ?? FALLBACK_COLUMN_PX;
+  const fixedExtraPx = (withIndex ? 40 : 0) + (!noActions && renderActions ? 60 : 0);
+  const dataPx = hasStored ? visibleColumns.reduce((sum, c) => sum + storedPx(c), 0) : 0;
+  const fixedTableWidth = hasStored ? dataPx + fixedExtraPx : undefined;
+
+  const fits = hasStored && fitStoredWidths && fixedTableWidth != null;
+  const widthOf = (column: DataTableColumn<T>): string | number | undefined => {
+    if (!hasStored) return column.width;
+    return fits
+      ? `calc((100% - ${fixedExtraPx}px) * ${(storedPx(column) / dataPx).toFixed(5)})`
+      : `${storedPx(column)}px`;
+  };
 
   const showsActionsColumn = !noActions && Boolean(renderActions);
   const columnCount = visibleColumns.length + (withIndex ? 1 : 0) + (showsActionsColumn ? 1 : 0);
@@ -174,7 +180,9 @@ export function DataTable<T extends Record<string, unknown> & { id: string }>({
           style={{
             ...(density === 'compact' ? COMPACT_FONT_SCALE : null),
             ...(fixedTableWidth != null
-              ? { tableLayout: 'fixed', width: `${fixedTableWidth}px` }
+              ? fits
+                ? { tableLayout: 'fixed', width: `min(${fixedTableWidth}px, 100%)` }
+                : { tableLayout: 'fixed', width: `${fixedTableWidth}px` }
               : null),
           }}
         >

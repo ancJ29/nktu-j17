@@ -1,4 +1,5 @@
 import { useCallback, useMemo, type Ref } from 'react';
+import { useMediaQuery } from '@mantine/hooks';
 import { useNavigate } from 'react-router';
 import { ActionIcon, Badge, Group, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconListDetails, IconRobot } from '@tabler/icons-react';
@@ -149,6 +150,8 @@ export function SalesOrderDataTable({
 }: SalesOrderDataTableProps) {
   const { t } = useTranslation();
   const resizableColumns = useColumnWidths('sales-orders');
+
+  const narrow = useMediaQuery('(max-width: 1199.98px)') ?? false;
   const navigate = useNavigate();
   const { getByCode: getCustomerByCode } = useCustomerStore();
 
@@ -235,7 +238,7 @@ export function SalesOrderDataTable({
             )}
           </Group>
           {/* The warehouse view gives the customer PO its own column. */}
-          {view !== 'warehouse' && item.extra?.customerPONumber && (
+          {(view !== 'warehouse' || narrow) && item.extra?.customerPONumber && (
             <Text size="xs" c="dimmed" lineClamp={1}>
               {item.extra.customerPONumber}
             </Text>
@@ -435,39 +438,59 @@ export function SalesOrderDataTable({
             />
           ),
           width: '120px',
-          render: (item: SalesOrder) => (
-            <Text size="sm">{formatDate(getSalesOrderReadyDate(item))}</Text>
-          ),
+          render: (item: SalesOrder) => {
+            const day = salesOrderDeadlineDay(item.extra);
+            const overdue = isSalesOrderOverdue(item, todayVn, vatRate);
+            return (
+              <Stack gap={0}>
+                <Text size="sm">{formatDate(getSalesOrderReadyDate(item))}</Text>
+                {narrow && termsOn && (
+                  <Text size="xs" c={overdue ? 'red' : 'dimmed'} fw={overdue ? 600 : undefined}>
+                    {t('salesOrders.finance.dueDateLabel')}:{' '}
+                    {day ? formatDate(item.extra?.paymentDeadline) : '—'}
+                  </Text>
+                )}
+              </Stack>
+            );
+          },
         },
 
         ...(termsOn
           ? [
-              {
-                key: 'financeDueDate',
-                filter: getColumnFilter?.('financeDueDate'),
-                header: (
-                  <SortHeader
-                    label={t('salesOrders.finance.dueDateLabel')}
-                    field="paymentDeadline"
-                    current={sortField}
-                    onChange={onSortChange}
-                  />
-                ),
-                width: '120px',
-                render: (item: SalesOrder) => {
-                  const day = salesOrderDeadlineDay(item.extra);
-                  const overdue = isSalesOrderOverdue(item, todayVn, vatRate);
-                  return day ? (
-                    <Text size="sm" c={overdue ? 'red' : undefined} fw={overdue ? 600 : undefined}>
-                      {formatDate(item.extra?.paymentDeadline)}
-                    </Text>
-                  ) : (
-                    <Text size="sm" c="dimmed">
-                      —
-                    </Text>
-                  );
-                },
-              },
+              ...(narrow
+                ? []
+                : [
+                    {
+                      key: 'financeDueDate',
+                      filter: getColumnFilter?.('financeDueDate'),
+                      header: (
+                        <SortHeader
+                          label={t('salesOrders.finance.dueDateLabel')}
+                          field="paymentDeadline"
+                          current={sortField}
+                          onChange={onSortChange}
+                        />
+                      ),
+                      width: '120px',
+                      render: (item: SalesOrder) => {
+                        const day = salesOrderDeadlineDay(item.extra);
+                        const overdue = isSalesOrderOverdue(item, todayVn, vatRate);
+                        return day ? (
+                          <Text
+                            size="sm"
+                            c={overdue ? 'red' : undefined}
+                            fw={overdue ? 600 : undefined}
+                          >
+                            {formatDate(item.extra?.paymentDeadline)}
+                          </Text>
+                        ) : (
+                          <Text size="sm" c="dimmed">
+                            —
+                          </Text>
+                        );
+                      },
+                    },
+                  ]),
               {
                 key: 'financePayment',
                 header: t('salesOrders.finance.paymentLabel'),
@@ -525,9 +548,24 @@ export function SalesOrderDataTable({
             />
           ),
           width: '120px',
-          render: renderDeliveryDate,
+          render: narrow
+            ? (item: SalesOrder) => {
+                const day = readSuggestedDeliveryDate(item.extra);
+                return (
+                  <Stack gap={0}>
+                    {renderDeliveryDate(item)}
+                    {suggestedDeliveryDateAllowed && (
+                      <Text size="xs" c="dimmed">
+                        {t('salesOrders.detail.suggestedDeliveryDate')}:{' '}
+                        {day === undefined ? '-' : formatDate(day)}
+                      </Text>
+                    )}
+                  </Stack>
+                );
+              }
+            : renderDeliveryDate,
         },
-        ...suggestedDeliveryDateColumns,
+        ...(narrow ? [] : suggestedDeliveryDateColumns),
         customerColumn,
         ...(showPrice
           ? [
@@ -550,18 +588,36 @@ export function SalesOrderDataTable({
               },
             ]
           : []),
-        {
-          key: 'customerPONumber',
-          header: t('salesOrders.form.customerPONumberLabel'),
-          width: '160px',
-          filter: getColumnFilter?.('customerPONumber'),
-          render: (item: SalesOrder) => (
-            <Text size="sm">{item.extra?.customerPONumber || '-'}</Text>
-          ),
-        },
+        ...(narrow
+          ? []
+          : [
+              {
+                key: 'customerPONumber',
+                header: t('salesOrders.form.customerPONumberLabel'),
+                width: '160px',
+                filter: getColumnFilter?.('customerPONumber'),
+                render: (item: SalesOrder) => (
+                  <Text size="sm">{item.extra?.customerPONumber || '-'}</Text>
+                ),
+              },
+            ]),
         labelsColumn,
-        assignedStaffColumn,
-        ...warehouseStaffColumns,
+        narrow && warehouseStaffAllowed
+          ? {
+              ...assignedStaffColumn,
+              render: (item: SalesOrder) => (
+                <Stack gap={0}>
+                  {assignedStaffColumn.render?.(item)}
+                  <Text size="xs" c="dimmed">
+                    {formatWarehouseStaffNames(readWarehouseStaff(item.extra), (id) =>
+                      shortNameById.get(id),
+                    ) || '-'}
+                  </Text>
+                </Stack>
+              ),
+            }
+          : assignedStaffColumn,
+        ...(narrow ? [] : warehouseStaffColumns),
         orderNumberColumn,
         ...itemsColumns,
       ];
@@ -757,6 +813,7 @@ export function SalesOrderDataTable({
     showPaymentColumns,
     statusBadgeVariant,
     getColumnFilter,
+    narrow,
   ]);
 
   const handleRowClick = (item: SalesOrder) => {
@@ -783,9 +840,10 @@ export function SalesOrderDataTable({
   return (
     <DataTable
       resizableColumns={resizableColumns}
+      fitStoredWidths
       withIndex
       noActions
-      density={tableDensity()}
+      density={narrow ? 'compact' : tableDensity()}
       maxHeight="calc(100vh - 250px)"
       viewportRef={viewportRef}
       data={orders as (SalesOrder & Record<string, unknown>)[]}
