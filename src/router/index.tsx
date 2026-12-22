@@ -53,9 +53,7 @@ import {
   TruckAssetFormPage,
   OdometerLogListPage,
   CashBookPage,
-  OilTankListPage,
-  OilTankDetailPage,
-  OilTankFormPage,
+  FuelReportPage,
   ProductInventoryListPage,
   CustomerListPage,
   CustomerDetailPage,
@@ -103,6 +101,7 @@ import {
   TransportRouteListPage,
   TransportRouteFormPage,
   CostNormPage,
+  DriverStatusPage,
   ProfilePage,
   AppConfigPage,
   DebugPage,
@@ -185,16 +184,6 @@ const truckAssetDetailNav = {
       icon: IconName.Truck,
       label: t('assets.truck.title'),
       path: ROUTES.ASSETS.TRUCKS.LIST,
-    },
-  ],
-};
-
-const oilTankDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    {
-      icon: IconName.BucketDroplet,
-      label: t('oilTanks.title'),
-      path: ROUTES.OIL_TANKS.LIST,
     },
   ],
 };
@@ -661,35 +650,8 @@ const oilTankRoutes: RouteObject[] = [
     path: ROUTES.OIL_TANKS.LIST,
     element: gatedComponent(
       { enabled: oilTanksEnabled, requires: oilTankGate.view },
-      OilTankListPage,
+      FuelReportPage,
     ),
-  },
-];
-
-const oilTankDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.OIL_TANKS.NEW,
-    element: gatedComponent(
-      { enabled: oilTanksEnabled, requires: oilTankGate.create },
-      OilTankFormPage,
-    ),
-    handle: oilTankDetailNav,
-  },
-  {
-    path: ROUTES.OIL_TANKS.DETAIL,
-    element: gatedComponent(
-      { enabled: oilTanksEnabled, requires: oilTankGate.view },
-      OilTankDetailPage,
-    ),
-    handle: oilTankDetailNav,
-  },
-  {
-    path: ROUTES.OIL_TANKS.EDIT,
-    element: gatedComponent(
-      { enabled: oilTanksEnabled, requires: oilTankGate.edit },
-      OilTankFormPage,
-    ),
-    handle: oilTankDetailNav,
   },
 ];
 
@@ -975,6 +937,16 @@ const costNormRoutes: RouteObject[] = [
   },
 ];
 
+const driverStatusRoutes: RouteObject[] = [
+  {
+    path: ROUTES.DRIVER_STATUS.LIST,
+    element: gatedComponent(
+      { enabled: transportOrdersEnabled, requires: transportOrderGate.view },
+      DriverStatusPage,
+    ),
+  },
+];
+
 const transportOrderDetailRoutes: RouteObject[] = [
   {
     path: ROUTES.TRANSPORT_ORDERS.NEW,
@@ -1038,6 +1010,7 @@ const router = createBrowserRouter([
           ...transportOrderRoutes,
           ...transportRouteRoutes,
           ...costNormRoutes,
+          ...driverStatusRoutes,
           {
             path: ROUTES.LOOKUPS_V2.LIST,
             element: gatedComponent(
@@ -1280,7 +1253,6 @@ const router = createBrowserRouter([
           ...warehouseDeliveryNoteDetailRoutes,
           ...quotationDetailRoutes,
           ...truckAssetDetailRoutes,
-          ...oilTankDetailRoutes,
           ...customerDetailRoutes,
           ...vendorDetailRoutes,
           ...salesOrderDetailRoutes,

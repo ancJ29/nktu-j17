@@ -17,34 +17,6 @@ export type OperationLogSharedExtra = {
   photos?: OperationLogPhoto[];
 };
 
-export type RefuelLogExtra = {
-  litres?: number;
-
-  unitPrice?: number;
-
-  totalAmount?: number;
-
-  odometerBefore?: number;
-
-  odometer?: number;
-
-  distanceKm?: number;
-
-  driverName?: string;
-
-  driverId?: string;
-
-  fuelSource?: 'tank' | 'external';
-
-  oilTankId?: string;
-  oilTankCode?: string;
-
-  sourceIssueLogId?: string;
-
-  note?: string;
-  [key: string]: unknown;
-};
-
 export type MaintenanceItem = {
   name: string;
 
@@ -127,45 +99,9 @@ export type DriverTrainingLogExtra = {
   [key: string]: unknown;
 };
 
-export type OilTankRefillLogExtra = {
-  litres?: number;
-
-  unitPrice?: number;
-
-  totalAmount?: number;
-
-  supplier?: string;
-
-  note?: string;
-  [key: string]: unknown;
-};
-
-export type OilTankIssueLogExtra = {
-  litres?: number;
-
-  unitPrice?: number;
-
-  totalAmount?: number;
-
-  truckId?: string;
-  truckCode?: string;
-
-  driverName?: string;
-
-  driverId?: string;
-
-  sourceRefuelLogId?: string;
-
-  note?: string;
-  [key: string]: unknown;
-};
-
 export type OperationLogExtra = OperationLogSharedExtra &
-  RefuelLogExtra &
   MaintenanceLogExtra &
   TripLogExtra &
-  DriverTrainingLogExtra &
-  OilTankRefillLogExtra &
-  OilTankIssueLogExtra;
+  DriverTrainingLogExtra;
 
 export type OperationLog = CMngtOperationLog<OperationLogExtra>;

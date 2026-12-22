@@ -1,15 +1,4 @@
-import {
-  ActionIcon,
-  Box,
-  Button,
-  Group,
-  Loader,
-  Select,
-  Stack,
-  Table,
-  Text,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Box, Button, Group, Loader, Select, Stack, Table, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { randomId, useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
@@ -45,7 +34,6 @@ import {
   type OperationLogConfig,
   type OperationLogContext,
   type OperationLogPerms,
-  type OperationLogWriteEvent,
   type TFn,
 } from './operationLogConfig';
 import { LogPhotoCell, LogPhotoField, LogPhotoGalleryModal } from './OperationLogPhotos';
@@ -298,29 +286,8 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
     [config, photoCfg, formHandlers],
   );
 
-  const runAfterWrite = useCallback(
-    async (event: OperationLogWriteEvent) => {
-      if (!config.afterWrite) return;
-      try {
-        await config.afterWrite(event, tr);
-      } catch {
-        notifications.show({
-          color: 'yellow',
-          message: tr(config.afterWriteErrorKey ?? 'operationLogs.notifications.afterWriteError'),
-          autoClose: 10000,
-        });
-      }
-    },
-    [config, tr],
-  );
-
   const handleSubmit = useCallback(
     async (values: LogFormValues) => {
-      const errors = config.validateOnSubmit?.({ values, previous: editing, context, t: tr });
-      if (errors && Object.keys(errors).length > 0) {
-        form.setErrors(errors);
-        return;
-      }
       setSaving(true);
       const logDate = String(values.logDate);
 
@@ -331,9 +298,8 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
       } as OperationLogExtra;
       const nextYear = yearOf(logDate);
       try {
-        let saved: OperationLog;
         if (editing) {
-          const res = await cMngtConnector.updateOperationLog<OperationLogExtra>({
+          await cMngtConnector.updateOperationLog<OperationLogExtra>({
             id: editing.id,
             targetId,
             period: String(year),
@@ -341,33 +307,23 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
             logDate,
             extra,
           });
-          saved = res.operationLog as OperationLog;
           notifications.show({
             color: 'green',
             message: tr('operationLogs.notifications.updateSuccess'),
           });
         } else {
-          const res = await cMngtConnector.createOperationLog<OperationLogExtra>({
+          await cMngtConnector.createOperationLog<OperationLogExtra>({
             targetId,
             targetCode,
             logType: config.logType,
             logDate,
             extra,
           });
-          saved = res.operationLog as OperationLog;
           notifications.show({
             color: 'green',
             message: tr('operationLogs.notifications.createSuccess'),
           });
         }
-
-        await runAfterWrite({
-          op: editing ? 'update' : 'create',
-          log: saved,
-          previous: editing,
-          targetId,
-          targetCode,
-        });
         formHandlers.close();
         setEditing(null);
         setYear(nextYear);
@@ -386,20 +342,7 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
         setSaving(false);
       }
     },
-    [
-      editing,
-      targetId,
-      targetCode,
-      year,
-      config,
-      photoCfg,
-      tr,
-      load,
-      formHandlers,
-      runAfterWrite,
-      context,
-      form,
-    ],
+    [editing, targetId, targetCode, year, config, photoCfg, tr, load, formHandlers],
   );
 
   const handleDelete = useCallback(async () => {
@@ -416,13 +359,6 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
         color: 'green',
         message: tr('operationLogs.notifications.deleteSuccess'),
       });
-      await runAfterWrite({
-        op: 'delete',
-        log: deleteTarget,
-        previous: null,
-        targetId,
-        targetCode,
-      });
       setDeleteTarget(null);
       await load(year);
     } catch (err) {
@@ -434,7 +370,7 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
     } finally {
       setDeleting(false);
     }
-  }, [deleteTarget, targetId, targetCode, year, tr, load, runAfterWrite]);
+  }, [deleteTarget, targetId, year, tr, load]);
 
   if (!canView) return null;
 
@@ -557,7 +493,6 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
       ) : isMobile ? (
         <OperationLogCards
           rows={rows}
-          visibleLogs={sortedLogs}
           config={config}
           t={tr}
           canEdit={canEdit}
@@ -594,7 +529,6 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
             </Table.Thead>
             <Table.Tbody>
               {rows.map(({ log, grouped, firstOfGroup }, index) => {
-                const tone = config.rowTone?.(log, sortedLogs);
                 const isOpen = expanded.has(log.id);
 
                 const locked = config.rowLocked?.(log) ?? false;
@@ -602,11 +536,7 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
                   <Table.Tr
                     key={log.id}
                     style={{
-                      ...(tone?.danger
-                        ? { backgroundColor: 'var(--mantine-color-red-light)' }
-                        : grouped
-                          ? { backgroundColor: 'var(--mantine-color-default-hover)' }
-                          : {}),
+                      ...(grouped ? { backgroundColor: 'var(--mantine-color-default-hover)' } : {}),
                       ...(firstOfGroup && index > 0
                         ? { borderTop: '2px solid var(--mantine-color-default-border)' }
                         : {}),
@@ -671,18 +601,10 @@ export function OperationLogSection({ targetId, targetCode, config, perms, conte
                     )}
                   </Table.Tr>
                 );
-                const toned =
-                  tone?.danger && tone.tooltipKey ? (
-                    <Tooltip key={log.id} label={tr(tone.tooltipKey)} withArrow multiline w={220}>
-                      {row}
-                    </Tooltip>
-                  ) : (
-                    row
-                  );
-                if (!expandable || !isOpen) return toned;
+                if (!expandable || !isOpen) return row;
                 return (
                   <Fragment key={log.id}>
-                    {toned}
+                    {row}
                     <Table.Tr bg="var(--mantine-color-default-hover)">
                       <Table.Td colSpan={detailColSpan} p="md">
                         {config.renderExpanded?.(log, tr)}

@@ -3,7 +3,6 @@ import {
   IconBox,
   IconClipboardCheck,
   IconFileCertificate,
-  IconGasStation,
   IconGauge,
   IconHistory,
   IconInfoCircle,
@@ -16,7 +15,7 @@ import {
   IconTruck,
   IconUser,
 } from '@tabler/icons-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Tabs } from '@credo/base-ui/components';
@@ -27,14 +26,14 @@ import { SectionCard } from '@/components/SectionCard';
 import { StatPill } from '@/components/StatPill';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import { useLookupV2Labels, useLookupV2Options } from '@/hooks/useLookupV2Options';
-import type { OilTankRow, TruckAssetRow } from '@/types';
+import type { TruckAssetRow } from '@/types';
 import { isActivityLoggingEnabled, perms } from '@/utils/permission';
 import { featureFlags } from '@/utils/features';
-import { useOilTankStore } from '@/stores/useOilTankStore';
+import { TruckDocumentFilesCard } from './TruckDocumentFilesCard';
 import { TruckDetailShell } from './shared/TruckDetailShell';
 import { ActivityByTargetPanel } from '@/components/activity/ActivityByTargetPanel';
 import { OperationLogSection } from '@/pages/operation-logs/OperationLogSection';
-import { MAINTENANCE_LOG_CONFIG, REFUEL_LOG_CONFIG, TRIP_LOG_CONFIG } from './truckLogConfigs';
+import { MAINTENANCE_LOG_CONFIG, TRIP_LOG_CONFIG } from './truckLogConfigs';
 
 const isMobile = device.isMobile;
 
@@ -51,28 +50,6 @@ const TRUCK_LOG_PERMS = {
 
 const tabStyle = { flexShrink: 0, whiteSpace: 'nowrap' } as const;
 
-function useOilTankOptions() {
-  const enabled = featureFlags.oilTanks.enabled && perms.oilTank.canEdit();
-  const items = useOilTankStore((s) => s.items);
-  const initialized = useOilTankStore((s) => s.initialized);
-  const loadAll = useOilTankStore((s) => s.loadAll);
-  useEffect(() => {
-    if (enabled && !initialized) loadAll();
-  }, [enabled, initialized, loadAll]);
-  return useMemo(() => {
-    if (!enabled) return undefined;
-    return (items as OilTankRow[])
-      .filter((tank) => tank.isActive && !tank.extra?.isDeleted)
-      .map((tank) => ({
-        value: tank.id,
-        label: `${tank.code} — ${tank.name}`,
-        code: tank.code,
-
-        currentLevel: tank.extra?.currentLevel,
-      }));
-  }, [enabled, items]);
-}
-
 export function TruckAssetDetailPage() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<string | null>('overview');
@@ -80,8 +57,6 @@ export function TruckAssetDetailPage() {
   const truckTypeLabels = useLookupV2Labels('truck-type');
 
   const maintenanceTypeOptions = useLookupV2Options('truck-maintenance-type');
-
-  const oilTankOptions = useOilTankOptions();
 
   return (
     <TruckDetailShell
@@ -112,7 +87,7 @@ export function TruckAssetDetailPage() {
         );
       }}
     >
-      {(truck, dangerZone) => {
+      {(truck, dangerZone, setTruck) => {
         const e = truck.extra ?? {};
         const targetCode = truck.extra?.plateNumber || truck.code;
 
@@ -181,6 +156,11 @@ export function TruckAssetDetailPage() {
               <DetailField label={t('assets.truck.form.boxVolumeLabel')}>
                 {e.boxVolumeM3 != null ? `${e.boxVolumeM3.toLocaleString()} m³` : '—'}
               </DetailField>
+              {(featureFlags.oilTanks.enabled || e.litersPer100km != null) && (
+                <DetailField label={t('assets.truck.form.normLabel')}>
+                  {e.litersPer100km != null ? `${e.litersPer100km.toLocaleString()} L/100 km` : '—'}
+                </DetailField>
+              )}
             </SimpleGrid>
           </SectionCard>
         );
@@ -354,9 +334,6 @@ export function TruckAssetDetailPage() {
               <Tabs.Tab value="trips" leftSection={<IconRoad size={16} />} style={tabStyle}>
                 {t('assets.truck.detail.tabs.trips')}
               </Tabs.Tab>
-              <Tabs.Tab value="refuel" leftSection={<IconGasStation size={16} />} style={tabStyle}>
-                {t('assets.truck.detail.tabs.refuel')}
-              </Tabs.Tab>
               {activityTabVisible && (
                 <Tabs.Tab value="activity" leftSection={<IconHistory size={16} />} style={tabStyle}>
                   {t('assets.truck.detail.tabs.activity')}
@@ -398,6 +375,11 @@ export function TruckAssetDetailPage() {
                   {inspectionCard}
                 </SimpleGrid>
                 {insuranceCard}
+                <TruckDocumentFilesCard
+                  truck={truck}
+                  editable={TRUCK_LOG_PERMS.canEdit}
+                  onTruckChange={setTruck}
+                />
               </Stack>
             </Tabs.Panel>
 
@@ -423,18 +405,6 @@ export function TruckAssetDetailPage() {
                   targetCode={targetCode}
                   perms={TRUCK_LOG_PERMS}
                   context={{ assignedDriver }}
-                />
-              )}
-            </Tabs.Panel>
-
-            <Tabs.Panel value="refuel" pt="md">
-              {activeTab === 'refuel' && (
-                <OperationLogSection
-                  config={REFUEL_LOG_CONFIG}
-                  targetId={targetId}
-                  targetCode={targetCode}
-                  perms={TRUCK_LOG_PERMS}
-                  context={{ assignedDriver, oilTankOptions }}
                 />
               )}
             </Tabs.Panel>

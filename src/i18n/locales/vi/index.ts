@@ -12,8 +12,10 @@ import customersV2 from './customersV2.json';
 import delivery from './delivery.json';
 import deliveryNotesV2 from './deliveryNotesV2.json';
 import deliveryRequests from './deliveryRequests.json';
+import driverStatus from './driverStatus.json';
 import employees from './employees.json';
 import error from './error.json';
+import fuelReport from './fuelReport.json';
 import goodsReceipts from './goodsReceipts.json';
 import goodsReceiptsV2 from './goodsReceiptsV2.json';
 import home from './home.json';
@@ -64,8 +66,10 @@ export default {
   delivery,
   deliveryNotesV2,
   deliveryRequests,
+  driverStatus,
   employees,
   error,
+  fuelReport,
   goodsReceipts,
   goodsReceiptsV2,
   home,

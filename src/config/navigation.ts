@@ -18,6 +18,7 @@ export type NavId =
   | 'transport-orders'
   | 'transport-routes'
   | 'cost-norms'
+  | 'driver-status'
   | 'product-catalog'
   | 'materials-catalog'
   | 'warehouse'
@@ -148,6 +149,13 @@ export const NAV_REGISTRY: Record<NavId, NavRegistryEntry> = {
     labelKey: 'costNorms.title',
     label: 'Cost Norms',
     defaultIcon: IconName.GasStation,
+  },
+
+  'driver-status': {
+    path: ROUTES.DRIVER_STATUS.LIST,
+    labelKey: 'driverStatus.title',
+    label: 'Driver status',
+    defaultIcon: IconName.CheckupList,
   },
   configuration: {
     labelKey: 'configuration.title',
@@ -346,6 +354,7 @@ const DEFAULT_PC_STRUCTURE: NavStructureItem[] = [
   'transport-orders',
   'transport-routes',
   'cost-norms',
+  'driver-status',
   'delivery',
   'goods-receipts',
   'purchase-orders',
@@ -390,6 +399,7 @@ const DEFAULT_MOBILE_STRUCTURE: NavStructureItem[] = [
   'transport-orders',
   'transport-routes',
   'cost-norms',
+  'driver-status',
   'delivery',
   'goods-receipts',
   'purchase-orders',
@@ -472,6 +482,8 @@ const NAV_FEATURE_GATES: Partial<Record<NavId, (flags: FeatureFlags) => boolean>
   'transport-routes': (f) => f.transportOrders?.enabled ?? false,
 
   'cost-norms': (f) => f.transportOrders?.enabled ?? false,
+
+  'driver-status': (f) => f.transportOrders?.enabled ?? false,
   'warehouse-locations': (f) => f.locations?.enabled ?? false,
   'warehouse-product-inventory': (f) => f.productInventory?.enabled ?? false,
   'warehouse-material-inventory': (f) => f.materialInventory?.enabled ?? false,
@@ -504,6 +516,7 @@ export const NAV_PERMISSION_MODULE: Partial<Record<NavId, string>> = {
   'transport-orders': 'transportOrder',
   'transport-routes': 'transportRoute',
   'cost-norms': 'costNorm',
+  'driver-status': 'transportOrder',
   'configuration-products': 'product',
   'configuration-materials': 'material',
   'configuration-customers': 'customer',

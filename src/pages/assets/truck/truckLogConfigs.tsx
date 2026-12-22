@@ -15,19 +15,17 @@ import {
   Textarea,
 } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
-import { IconGasStation, IconPlus, IconRoad, IconTool, IconTrash } from '@tabler/icons-react';
+import { IconPlus, IconRoad, IconTool, IconTrash } from '@tabler/icons-react';
 import { DatePickerField } from '@/components/DatePickerField';
 import { GroupedNumberInput } from '@/components/GroupedNumberInput';
 import { TransportOrderLink } from '@/components/TransportOrderLink';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
-import { formatLitres, formatNumber, LITRE_INPUT_PROPS } from '@/utils/number';
-import { computeRefuelTotals, formatConsumption, refuelConsumption } from '@/utils/refuelStats';
-import type { MaintenanceItem, MaintenanceLogExtra, RefuelLogExtra, TripLogExtra } from '@/types';
+import { formatNumber } from '@/utils/number';
+import type { MaintenanceItem, MaintenanceLogExtra, TripLogExtra } from '@/types';
 import {
   datePart,
   todayString,
   type LogFormLine,
-  type LogFormValue,
   type LogFormValues,
   type OperationLogConfig,
   type TFn,
@@ -42,12 +40,9 @@ import {
   readMaintenanceItems,
   warrantyExpiry,
 } from './maintenanceItems';
-import { exportMaintenanceLogsToExcel, exportRefuelLogsToExcel } from '@/utils/excelParser';
-import { syncTankIssue } from '@/pages/oil-tanks/tankIssueSync';
-import { issueExceedsStock } from '@/pages/oil-tanks/oilTankBalance';
+import { exportMaintenanceLogsToExcel } from '@/utils/excelParser';
 import { LogDriverField } from './LogDriverField';
 import { TruckingSizeCell } from './TruckingSizeCell';
-import { FuelSourceCell } from './FuelSourceCell';
 import { WarrantySummaryCell } from './WarrantySummaryCell';
 import { readTruckingSize } from '@/pages/transport-orders/truckingSize';
 
@@ -69,8 +64,6 @@ function noteCell(note: string | undefined) {
   );
 }
 
-const ABNORMAL_FACTOR = 1.2;
-
 function summaryStat(label: string, value: string) {
   return (
     <Stack gap={2}>
@@ -91,353 +84,6 @@ function dateColumn(headerKey: string): OperationLogConfig['columns'][number] {
     render: (log) => formatDate(log.logDate),
   };
 }
-
-export const REFUEL_LOG_CONFIG: OperationLogConfig = {
-  logType: 'refuel',
-  icon: <IconGasStation size={14} />,
-  titleKey: 'operationLogs.refuel.sectionTitle',
-  addLabelKey: 'operationLogs.addItem',
-  addTitleKey: 'operationLogs.refuel.addItem',
-  editTitleKey: 'operationLogs.refuel.editItem',
-  emptyKey: 'operationLogs.refuel.empty',
-  emptyForm: {
-    logDate: todayString(),
-    litres: '',
-    unitPrice: '',
-    totalAmount: '',
-    odometerBefore: '',
-    odometer: '',
-    distanceKm: '',
-    driverName: '',
-    driverId: '',
-
-    fuelSource: '',
-    oilTankId: '',
-    oilTankCode: '',
-    note: '',
-  },
-  columns: [
-    dateColumn('operationLogs.refuel.columns.date'),
-    {
-      header: 'operationLogs.refuel.columns.litres',
-      align: 'right',
-      render: (log) => formatLitres(log.extra?.litres),
-    },
-    {
-      header: 'operationLogs.refuel.columns.unitPrice',
-      align: 'right',
-      render: (log) => formatNumber(log.extra?.unitPrice),
-    },
-    {
-      header: 'operationLogs.refuel.columns.total',
-      align: 'right',
-      emphasize: true,
-      render: (log) => formatNumber(log.extra?.totalAmount),
-    },
-    {
-      header: 'operationLogs.refuel.columns.source',
-      render: (log) => <FuelSourceCell extra={log.extra as RefuelLogExtra | undefined} />,
-    },
-    {
-      header: 'operationLogs.refuel.columns.odometerOld',
-      align: 'right',
-      render: (log) => formatNumber(log.extra?.odometerBefore),
-    },
-    {
-      header: 'operationLogs.refuel.columns.odometerNew',
-      align: 'right',
-      render: (log) => formatNumber(log.extra?.odometer),
-    },
-    {
-      header: 'operationLogs.refuel.columns.distance',
-      align: 'right',
-      render: (log) => formatNumber(log.extra?.distanceKm),
-    },
-    {
-      header: 'operationLogs.refuel.columns.consumption',
-      align: 'right',
-      render: (log) => {
-        const c = refuelConsumption(log);
-        return c == null ? '—' : formatConsumption(c);
-      },
-    },
-    {
-      header: 'operationLogs.refuel.columns.driver',
-      render: (log) => textCell(log.extra?.driverName),
-    },
-    { header: '__new__.01-common.labels.note', render: (log) => noteCell(log.extra?.note) },
-  ],
-
-  entityFilter: {
-    labelKey: 'operationLogs.refuel.columns.driver',
-    valueOf: (log) => log.extra?.driverName,
-  },
-  validate: (t) => ({
-    logDate: (v) => (v ? null : t('operationLogs.validation.dateRequired')),
-    litres: (v) =>
-      v === '' || Number(v) >= 0 ? null : t('operationLogs.validation.litresInvalid'),
-    unitPrice: (v) =>
-      v === '' || Number(v) >= 0 ? null : t('operationLogs.validation.unitPriceInvalid'),
-
-    oilTankId: (v, values) =>
-      values.fuelSource !== 'tank' || String(v ?? '').trim()
-        ? null
-        : t('operationLogs.refuel.validation.tankRequired'),
-  }),
-
-  validateOnSubmit: ({ values, previous, context, t }) => {
-    if (values.fuelSource !== 'tank') return null;
-    const tankId = String(values.oilTankId ?? '').trim();
-    const tank = context?.oilTankOptions?.find((o) => o.value === tankId);
-
-    if (!tank) return null;
-    const prev = previous?.extra;
-    const sameTank = prev?.fuelSource === 'tank' && prev?.oilTankId === tankId;
-    const { refused, available } = issueExceedsStock({
-      litres: values.litres,
-      currentLevel: tank.currentLevel,
-      previousLitres: sameTank ? Number(prev?.litres) || 0 : 0,
-    });
-    if (!refused) return null;
-    return {
-      litres: t('oilTanks.logs.validation.exceedsStock', {
-        available: formatLitres(available ?? 0),
-      }),
-    };
-  },
-  buildExtra: (values): Partial<RefuelLogExtra> => ({
-    ...(values.litres !== '' && { litres: Number(values.litres) }),
-    ...(values.unitPrice !== '' && { unitPrice: Number(values.unitPrice) }),
-    ...(values.totalAmount !== '' && { totalAmount: Number(values.totalAmount) }),
-    ...(values.odometerBefore !== '' && { odometerBefore: Number(values.odometerBefore) }),
-    ...(values.odometer !== '' && { odometer: Number(values.odometer) }),
-    ...(values.distanceKm !== '' && { distanceKm: Number(values.distanceKm) }),
-    ...(String(values.driverName).trim() && { driverName: String(values.driverName).trim() }),
-    ...(String(values.driverId).trim() && { driverId: String(values.driverId).trim() }),
-
-    ...(values.fuelSource === 'tank' && String(values.oilTankId).trim()
-      ? {
-          fuelSource: 'tank' as const,
-          oilTankId: String(values.oilTankId).trim(),
-          ...(String(values.oilTankCode).trim() && {
-            oilTankCode: String(values.oilTankCode).trim(),
-          }),
-        }
-      : {}),
-    ...(String(values.note).trim() && { note: String(values.note).trim() }),
-  }),
-  toForm: (log): LogFormValues => {
-    const e = log.extra ?? {};
-    return {
-      logDate: datePart(log.logDate),
-      litres: e.litres ?? '',
-      unitPrice: e.unitPrice ?? '',
-      totalAmount: e.totalAmount ?? '',
-      odometerBefore: e.odometerBefore ?? '',
-      odometer: e.odometer ?? '',
-      distanceKm: e.distanceKm ?? '',
-      driverName: e.driverName ?? '',
-      driverId: e.driverId ?? '',
-      fuelSource: e.fuelSource === 'tank' ? 'tank' : '',
-      oilTankId: e.oilTankId ?? '',
-      oilTankCode: e.oilTankCode ?? '',
-      note: e.note ?? '',
-    };
-  },
-  renderFields: (form, t, ctx) => {
-    const tankOptions = ctx?.oilTankOptions ?? [];
-
-    const syncTotal = (litres: LogFormValue, unitPrice: LogFormValue) => {
-      const lit = Number(litres);
-      const price = Number(unitPrice);
-      if (litres !== '' && unitPrice !== '' && lit >= 0 && price >= 0) {
-        form.setFieldValue('totalAmount', Math.round(lit * price));
-      }
-    };
-
-    const syncDistance = (before: LogFormValue, after: LogFormValue) => {
-      const b = Number(before);
-      const a = Number(after);
-      if (before !== '' && after !== '' && a >= b) {
-        form.setFieldValue('distanceKm', a - b);
-      } else {
-        form.setFieldValue('distanceKm', '');
-      }
-    };
-    return (
-      <>
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          <DatePickerField
-            label={t('operationLogs.refuel.columns.date')}
-            withAsterisk
-            clearable={false}
-            {...form.getInputProps('logDate')}
-            value={String(form.values.logDate)}
-          />
-          <LogDriverField
-            form={form}
-            t={t}
-            label={t('operationLogs.refuel.columns.driver')}
-            assignedDriver={ctx?.assignedDriver}
-          />
-        </SimpleGrid>
-        {/* Self-gating: the picker renders when the host says tanks are usable
-            OR when this entry is already bound to one. The second half is what
-            keeps a tank-sourced entry editable (and visibly so) by someone whose
-            permissions or feature flag would otherwise hide the control — the
-            values round-trip either way, but silently is the wrong way. */}
-        {(tankOptions.length > 0 || form.values.fuelSource === 'tank') && (
-          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-            <Select
-              label={t('operationLogs.refuel.columns.source')}
-              data={[
-                { value: 'external', label: t('operationLogs.refuel.source.external') },
-                { value: 'tank', label: t('operationLogs.refuel.source.tank') },
-              ]}
-              allowDeselect={false}
-              value={form.values.fuelSource === 'tank' ? 'tank' : 'external'}
-              onChange={(v) => {
-                form.setFieldValue('fuelSource', v === 'tank' ? 'tank' : '');
-
-                if (v !== 'tank') {
-                  form.setFieldValue('oilTankId', '');
-                  form.setFieldValue('oilTankCode', '');
-                }
-              }}
-            />
-            {form.values.fuelSource === 'tank' && (
-              <Select
-                label={t('operationLogs.refuel.form.tankLabel')}
-                placeholder={t('operationLogs.refuel.form.tankPlaceholder')}
-                data={tankOptions}
-                searchable
-                allowDeselect={false}
-                value={String(form.values.oilTankId) || null}
-                onChange={(v) => {
-                  form.setFieldValue('oilTankId', v ?? '');
-
-                  form.setFieldValue(
-                    'oilTankCode',
-                    tankOptions.find((o) => o.value === v)?.code ?? '',
-                  );
-                }}
-              />
-            )}
-          </SimpleGrid>
-        )}
-        <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
-          <NumberInput
-            label={t('operationLogs.refuel.columns.litres')}
-            {...LITRE_INPUT_PROPS}
-            {...form.getInputProps('litres')}
-            onChange={(v) => {
-              form.setFieldValue('litres', v);
-              syncTotal(v, form.values.unitPrice);
-            }}
-          />
-          <GroupedNumberInput
-            label={t('operationLogs.refuel.columns.unitPrice')}
-            min={0}
-            {...form.getInputProps('unitPrice')}
-            onChange={(v) => {
-              form.setFieldValue('unitPrice', v);
-              syncTotal(form.values.litres, v);
-            }}
-          />
-          <GroupedNumberInput
-            label={t('operationLogs.refuel.columns.total')}
-            min={0}
-            {...form.getInputProps('totalAmount')}
-          />
-        </SimpleGrid>
-        <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
-          <GroupedNumberInput
-            label={t('operationLogs.refuel.columns.odometerOld')}
-            min={0}
-            suffix=" km"
-            {...form.getInputProps('odometerBefore')}
-            onChange={(v) => {
-              form.setFieldValue('odometerBefore', v);
-              syncDistance(v, form.values.odometer);
-            }}
-          />
-          <GroupedNumberInput
-            label={t('operationLogs.refuel.columns.odometerNew')}
-            min={0}
-            suffix=" km"
-            {...form.getInputProps('odometer')}
-            onChange={(v) => {
-              form.setFieldValue('odometer', v);
-              syncDistance(form.values.odometerBefore, v);
-            }}
-          />
-          <GroupedNumberInput
-            label={t('operationLogs.refuel.columns.distance')}
-            variant="filled"
-            readOnly
-            suffix=" km"
-            {...form.getInputProps('distanceKm')}
-          />
-        </SimpleGrid>
-        <Textarea
-          label={t('__new__.01-common.labels.note')}
-          placeholder={t('operationLogs.refuel.form.notePlaceholder')}
-          autosize
-          minRows={2}
-          maxRows={5}
-          {...form.getInputProps('note')}
-        />
-      </>
-    );
-  },
-  summary: (logs, t) => {
-    const { litres, cost, distance, avgConsumption } = computeRefuelTotals(logs);
-    return (
-      <Card withBorder radius="md" padding="sm" mt="xs" bg="var(--mantine-color-default-hover)">
-        <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md">
-          {summaryStat(t('operationLogs.refuel.summary.totalLitres'), `${formatLitres(litres)} L`)}
-          {summaryStat(t('operationLogs.refuel.summary.totalCost'), `${formatNumber(cost)} ₫`)}
-          {summaryStat(
-            t('operationLogs.refuel.summary.totalDistance'),
-            `${formatNumber(distance)} km`,
-          )}
-          {summaryStat(
-            t('operationLogs.refuel.summary.avgConsumption'),
-            avgConsumption == null ? '—' : `${formatConsumption(avgConsumption)} L/100km`,
-          )}
-        </SimpleGrid>
-      </Card>
-    );
-  },
-
-  rowTone: (log, visibleLogs) => {
-    const c = refuelConsumption(log);
-    if (c == null) return undefined;
-    const { avgConsumption } = computeRefuelTotals(visibleLogs);
-    if (avgConsumption == null || avgConsumption <= 0) return undefined;
-    return c > avgConsumption * ABNORMAL_FACTOR
-      ? { danger: true, tooltipKey: 'operationLogs.refuel.abnormalTooltip' }
-      : undefined;
-  },
-
-  photos: { directoryType: 'truck-refuel-log', labelKey: 'operationLogs.refuel.columns.photos' },
-
-  rowLocked: (log) => Boolean(log.extra?.sourceIssueLogId),
-
-  afterWrite: syncTankIssue,
-  afterWriteErrorKey: 'operationLogs.refuel.notifications.tankSyncError',
-  export: (logs, meta) => {
-    const periodLabel = meta.monthLabel ? `${meta.monthLabel} ${meta.year}` : String(meta.year);
-    const fileTag =
-      meta.month === 'all' ? String(meta.year) : `${meta.year}-${meta.month.padStart(2, '0')}`;
-    exportRefuelLogsToExcel(logs, {
-      language: meta.language,
-      vehicleLabel: meta.targetCode,
-      periodLabel,
-      fileTag,
-    });
-  },
-};
 
 function monthsLabel(t: TFn, months: number): string {
   return t('operationLogs.maintenance.months', { count: months });

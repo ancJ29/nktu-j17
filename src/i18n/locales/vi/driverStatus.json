@@ -1,0 +1,103 @@
+{
+  "columns": {
+    "customer": "Khách hàng",
+    "delivery": "Nơi giao hàng",
+    "driver": "Tên tài xế",
+    "index": "STT",
+    "note": "Ghi chú",
+    "pickup": "Nơi lấy hàng",
+    "shipmentType": "Nhập/Xuất",
+    "truck": "Số xe"
+  },
+  "containers_one": "{{count}} cont",
+  "containers_other": "{{count}} cont",
+  "day": {
+    "label": "Ngày",
+    "next": "Ngày sau",
+    "previous": "Ngày trước",
+    "today": "Hôm nay"
+  },
+  "empty": "Chưa có tài xế nào trong danh sách và không có chuyến nào trong ngày này.",
+  "excelColumns": {
+    "index": "STT",
+    "date": "Ngày V/C",
+    "truck": "Số xe",
+    "driver": "Tên tài xế",
+    "customer": "Khách hàng",
+    "shipmentType": "Nhập/Xuất",
+    "pickup": "Nơi lấy hàng",
+    "delivery": "Nơi giao hàng",
+    "note": "Ghi chú"
+  },
+  "exportError": "Không xuất được file Excel.",
+  "free": "Trống",
+  "hired": "Thầu phụ",
+  "leave": {
+    "add": "Thêm nghỉ phép",
+    "addTitle": "Nghỉ phép của {{name}}",
+    "clash": "Có chuyến trong ngày nghỉ",
+    "clashShort": "Trùng chuyến",
+    "from": "Từ ngày",
+    "label": "Nghỉ phép",
+    "labelRange": "Nghỉ phép {{from}} – {{to}}",
+    "note": "Ghi chú",
+    "remove": "Bỏ nghỉ phép",
+    "removeBody": "Bỏ nghỉ phép của {{name}} từ {{from}} đến {{to}}? Những ngày đó sẽ trở lại trống.",
+    "removeTitle": "Bỏ nghỉ phép này?",
+    "save": "Lưu nghỉ phép",
+    "to": "Đến ngày"
+  },
+  "loadError": "Không tải được các đơn của ngày này.",
+  "notifications": {
+    "leaveError": "Không lưu được nghỉ phép.",
+    "leaveRemoveError": "Không bỏ được nghỉ phép.",
+    "leaveRemoved": "Đã bỏ nghỉ phép.",
+    "leaveSaved": "Đã lưu nghỉ phép."
+  },
+  "openOrder": "Mở đơn {{number}}",
+  "retry": "Thử lại",
+  "skipped_one": "{{count}} đơn không xếp được vào ngày nào (không đọc được ngày hoặc chặng) nên không hiện.",
+  "skipped_other": "{{count}} đơn không xếp được vào ngày nào (không đọc được ngày hoặc chặng) nên không hiện.",
+  "summary": {
+    "clash_one": "{{count}} trùng lịch",
+    "clash_other": "{{count}} trùng lịch",
+    "free_one": "{{count}} trống",
+    "free_other": "{{count}} trống",
+    "hired_one": "{{count}} chuyến thầu phụ",
+    "hired_other": "{{count}} chuyến thầu phụ",
+    "onLeave_one": "{{count}} nghỉ phép",
+    "onLeave_other": "{{count}} nghỉ phép",
+    "working_one": "{{count}} đang chạy",
+    "working_other": "{{count}} đang chạy"
+  },
+  "title": "Tình trạng tài xế",
+  "view": {
+    "day": "Ngày",
+    "week": "Tuần",
+    "label": "Xem theo"
+  },
+  "week": {
+    "previous": "Tuần trước",
+    "next": "Tuần sau",
+    "current": "Tuần này",
+    "range": "Tuần {{from}} – {{to}}",
+    "unlisted": "Chưa có trong danh sách",
+    "leaveChip": "P",
+    "jobs_one": "{{count}} chuyến",
+    "jobs_other": "{{count}} chuyến",
+    "dow": {
+      "mon": "T2",
+      "tue": "T3",
+      "wed": "T4",
+      "thu": "T5",
+      "fri": "T6",
+      "sat": "T7",
+      "sun": "CN"
+    },
+    "totals": {
+      "jobDays": "Ngày chạy",
+      "leaveDays": "Ngày nghỉ",
+      "jobs": "Số chuyến"
+    }
+  }
+}

@@ -1,12 +1,12 @@
 {
-  "addItem": "Thêm đổ dầu",
+  "addItem": "Thêm nhật ký",
   "allMonths": "Tất cả các tháng",
   "cards": {
     "toggleDetail": "Xem chi tiết"
   },
   "deleteConfirm": {
     "message": "Xóa nhật ký ngày {{date}}? Không thể hoàn tác.",
-    "title": "Xóa nhật ký đổ dầu?"
+    "title": "Xóa nhật ký?"
   },
   "driverTraining": {
     "addItem": "Thêm buổi đào tạo",
@@ -82,7 +82,6 @@
     "warrantyUntil": "đến {{date}}"
   },
   "notifications": {
-    "afterWriteError": "Đã lưu phiếu nhưng một cập nhật liên quan bị lỗi.",
     "createError": "Không lưu được",
     "createSuccess": "Đã lưu",
     "deleteError": "Không xóa được",
@@ -95,47 +94,6 @@
     "add": "Thêm ảnh",
     "label": "Hình ảnh",
     "view": "Xem ảnh"
-  },
-  "refuel": {
-    "abnormalTooltip": "Mức tiêu hao cao hơn bình thường",
-    "addItem": "Thêm nhật ký đổ dầu",
-    "columns": {
-      "consumption": "L/100km",
-      "date": "Ngày",
-      "distance": "Quãng đường (km)",
-      "driver": "Lái xe",
-      "litres": "Số lít",
-      "odometerNew": "ODO mới (km)",
-      "odometerOld": "ODO cũ (km)",
-      "photos": "Hoá đơn",
-      "source": "Nguồn",
-      "total": "Thành tiền",
-      "unitPrice": "Đơn giá"
-    },
-    "editItem": "Sửa nhật ký đổ dầu",
-    "empty": "Chưa có nhật ký đổ dầu năm {{year}}.",
-    "form": {
-      "notePlaceholder": "Ghi chú (tùy chọn)",
-      "tankLabel": "Bồn dầu",
-      "tankPlaceholder": "Chọn bồn"
-    },
-    "notifications": {
-      "tankSyncError": "Đã lưu phiếu đổ dầu nhưng chưa cập nhật được sổ của bồn. Lưu lại phiếu, hoặc bấm “Tính lại tồn” trên bồn."
-    },
-    "sectionTitle": "Nhật ký đổ dầu",
-    "source": {
-      "external": "Cây xăng",
-      "tank": "Bồn nhà"
-    },
-    "summary": {
-      "avgConsumption": "Tiêu hao TB",
-      "totalCost": "Tổng chi phí",
-      "totalDistance": "Tổng quãng đường",
-      "totalLitres": "Tổng số lít"
-    },
-    "validation": {
-      "tankRequired": "Chọn bồn đã lấy dầu"
-    }
   },
   "sort": {
     "default": "Mới nhất"
@@ -165,8 +123,6 @@
     }
   },
   "validation": {
-    "dateRequired": "Bắt buộc nhập ngày",
-    "litresInvalid": "Số lít không được âm",
-    "unitPriceInvalid": "Đơn giá không được âm"
+    "dateRequired": "Bắt buộc nhập ngày"
   }
 }

@@ -37,6 +37,7 @@
       },
       "basicTitle": "Basic information",
       "driverTitle": "Driver information",
+      "filesTitle": "Document files",
       "inspectionTitle": "Inspection certificate",
       "insuranceTitle": "Insurance",
       "operationTitle": "Operation information",
@@ -51,7 +52,6 @@
         "driverOperation": "Driver & Operation",
         "maintenance": "Maintenance",
         "overview": "Overview",
-        "refuel": "Refuel logs",
         "trips": "Trips"
       }
     },
@@ -67,11 +67,6 @@
     },
     "filters": {
       "truckType": "Truck type"
-    },
-    "fleetExport": {
-      "button": "Export fleet fuel logs",
-      "empty": "No refuel logs for the selected period",
-      "error": "Failed to export fleet fuel logs"
     },
     "form": {
       "badgeExpiryLabel": "Badge expiry",
@@ -121,6 +116,8 @@
       "modelPlaceholder": "e.g. FH16",
       "namePlaceholder": "e.g. Volvo FH16 — Fleet 12",
       "noDrivers": "No drivers available",
+      "normHint": "Leave empty to use the vehicle type's norm from Cost Norms.",
+      "normLabel": "Fuel norm",
       "operationSection": "Operation information",
       "plateLabel": "Plate number",
       "platePlaceholder": "e.g. 51C-123.45",
@@ -152,6 +149,7 @@
     "validation": {
       "capacityInvalid": "Capacity cannot be negative",
       "dimensionInvalid": "Dimension cannot be negative",
+      "normInvalid": "The norm must be above 0.",
       "plateNumberRequired": "Plate number is required",
       "typeRequired": "Please select a truck type",
       "volumeInvalid": "Volume cannot be negative",

@@ -7,8 +7,6 @@ import { LogPhotoCell } from './OperationLogPhotos';
 
 type Props = {
   readonly rows: GroupedRow[];
-
-  readonly visibleLogs: OperationLog[];
   readonly config: OperationLogConfig;
   readonly t: TFn;
   readonly canEdit: boolean;
@@ -33,7 +31,6 @@ function FieldLine({ label, children }: { readonly label: string; readonly child
 
 export function OperationLogCards({
   rows,
-  visibleLogs,
   config,
   t,
   canEdit,
@@ -51,7 +48,6 @@ export function OperationLogCards({
   return (
     <Stack gap="sm">
       {rows.map(({ log, grouped, firstOfGroup }, index) => {
-        const tone = config.rowTone?.(log, visibleLogs);
         const isOpen = expanded.has(log.id);
 
         const locked = config.rowLocked?.(log) ?? false;
@@ -63,14 +59,7 @@ export function OperationLogCards({
             withBorder
             radius="md"
             padding="sm"
-
-            bg={
-              tone?.danger
-                ? 'var(--mantine-color-red-light)'
-                : grouped
-                  ? 'var(--mantine-color-default-hover)'
-                  : undefined
-            }
+            bg={grouped ? 'var(--mantine-color-default-hover)' : undefined}
             style={
               firstOfGroup && index > 0 ? { marginTop: 'var(--mantine-spacing-md)' } : undefined
             }
@@ -126,15 +115,6 @@ export function OperationLogCards({
                   </Text>
                 </FieldLine>
               ))}
-
-              {/* The table puts this on a hover tooltip, which a touch screen has
-                  no way to reach — so on a card the reason is simply written out.
-                  Losing it entirely is how "why is this row red?" goes unanswered. */}
-              {tone?.danger && tone.tooltipKey && (
-                <Text size="xs" c="red" fw={500}>
-                  {t(tone.tooltipKey)}
-                </Text>
-              )}
 
               {expandable && isOpen && (
                 <Box style={{ overflowX: 'auto' }} pt={4}>

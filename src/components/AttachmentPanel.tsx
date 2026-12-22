@@ -61,6 +61,8 @@ type AttachmentPanelProps = {
   onClaimFiles?: (files: File[]) => File[];
 
   claimHint?: string;
+
+  mobileUpload?: boolean;
 };
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
@@ -91,6 +93,7 @@ export function AttachmentPanel({
   currentUserName,
   onClaimFiles,
   claimHint,
+  mobileUpload = false,
 }: AttachmentPanelProps) {
   const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
@@ -330,6 +333,30 @@ export function AttachmentPanel({
               </Text>
             )}
           </Stack>
+        </Box>
+      )}
+
+      {/* Phone upload (opt-in): one button, the OS picker */}
+      {editable && isMobile && mobileUpload && (
+        <Box>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept={ACCEPTED_TYPES.join(',')}
+            onChange={handleFileInputChange}
+            style={{ display: 'none' }}
+          />
+          <Button
+            variant="light"
+            size="sm"
+            fullWidth
+            leftSection={uploading ? <Loader size={14} /> : <IconUpload size={14} />}
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploading ? t('attachments.uploading') : t('attachments.upload')}
+          </Button>
         </Box>
       )}
 

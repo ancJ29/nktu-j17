@@ -1,6 +1,6 @@
 import { Card, Group, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { useTruckAssetStore } from '@/stores/useTruckAssetStore';
@@ -58,7 +58,7 @@ const FILTER_DEFAULTS: TruckFilters = {
   page: 1,
 };
 
-export function TruckListShell({ headerExtraActions }: { headerExtraActions?: ReactNode }) {
+export function TruckListShell() {
   const { t } = useTranslation();
   const tk = (key: string): string => t(key as never);
   const { Icon, i18nKey } = TRUCK_CONFIG;
@@ -200,7 +200,6 @@ export function TruckListShell({ headerExtraActions }: { headerExtraActions?: Re
           cachedAt={cachedAt}
           loading={loading}
           onRefresh={handleForceRefresh}
-          extraActions={headerExtraActions}
           createCta={{
             to: TRUCK_CONFIG.routes.NEW,
             label: tk(`${i18nKey}.addItem`),

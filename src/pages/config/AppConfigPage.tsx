@@ -213,11 +213,12 @@ const MODULE_LABELS: Record<string, string> = {
   trucksEnabled: 'Enable Trucks',
   trucksEnabledDesc:
     'When enabled, the Trucks section is available in navigation (subject to per-user permissions).',
-  oilTanksModule: 'Oil Tanks',
-  oilTanksModuleDesc: 'On-site fuel tanks (single-mode-records stack).',
-  oilTanksEnabled: 'Enable Oil Tanks',
+  oilTanksModule: 'Fuel Report',
+  oilTanksModuleDesc:
+    "The month's fuel fills, each truck's consumption against its norm, and the on-site tanks' stock.",
+  oilTanksEnabled: 'Enable Fuel Report',
   oilTanksEnabledDesc:
-    'When enabled, the Oil Tanks section is available in navigation (subject to per-user permissions). Independent of Trucks: a fleet can run entirely on external stations.',
+    'When enabled, the Fuel Report (Đổ dầu) page is available in navigation (subject to per-user permissions). Independent of Trucks.',
   nktuOdometerLogModule: 'Odometer Log (NKTU)',
   nktuOdometerLogModuleDesc:
     "Daily end-of-shift odometer reading + photo, logged by the delivery department. Built to NKTU's practice — the client code is in the flag name deliberately.",

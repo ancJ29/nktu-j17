@@ -1,0 +1,140 @@
+{
+  "add": "Thêm lần đổ",
+  "columns": {
+    "amount": "Thành tiền",
+    "consumption": "Mức tiêu hao",
+    "date": "Ngày",
+    "delta": "So sánh",
+    "driver": "Tài xế",
+    "km": "Số km mới",
+    "kmBefore": "Số km cũ",
+    "kmRun": "Số km đã chạy",
+    "litres": "Số lít",
+    "norm": "Định mức chuẩn",
+    "note": "Ghi chú",
+    "place": "Nơi đổ",
+    "plate": "Số xe",
+    "status": "Tình trạng",
+    "stt": "STT",
+    "unitPrice": "Đơn giá"
+  },
+  "confirmDelete": "Xóa lần đổ này? Lần đổ đã xóa không còn trong bảng kê và các tổng.",
+  "confirmDeleteTitle": "Xóa lần đổ",
+  "copy": "Sao chép",
+  "delete": "Xóa",
+  "deleted": "Đã xóa lần đổ.",
+  "edit": "Sửa",
+  "empty": "Tháng này chưa có lần đổ nào.",
+  "excel": {
+    "sheet": "ĐỔ DẦU (T{{month}})",
+    "summarySheet": "ĐM + TH TRONG THÁNG",
+    "monthLine": "THÁNG {{month}}/{{year}}"
+  },
+  "exportFailed": "Không xuất được file Excel.",
+  "hover": {
+    "createdBy": "Nhập bởi {{name}}",
+    "updatedBy": "Sửa bởi {{name}}"
+  },
+  "issue": {
+    "dateMissing": "Chọn ngày.",
+    "litresNeeded": "Nhập số lít lớn hơn 0.",
+    "placeMissing": "Chọn nơi đổ.",
+    "truckMissing": "Chọn xe."
+  },
+  "loadFailed": "Không tải được dữ liệu.",
+  "mark": {
+    "amountOff": "Thành tiền lệch quá 1% so với Số lít × Đơn giá. Số liệu giữ nguyên như hóa đơn.",
+    "kmBefore": "Số km cũ khác số km mới của lần đổ trước của xe này.",
+    "kmNotAbove": "Số km mới không lớn hơn số km cũ, nên không có mức tiêu hao.",
+    "priceOffLog": "Đơn giá khác giá trong Định mức chi phí vào ngày đổ."
+  },
+  "modal": {
+    "addTitle": "Thêm lần đổ dầu",
+    "amountHint": "Để trống Thành tiền thì tính bằng Số lít × Đơn giá.",
+    "editTitle": "Sửa lần đổ dầu",
+    "saveAgain": "Lưu và thêm tiếp"
+  },
+  "month": "Tháng",
+  "moveIssue": {
+    "dateMissing": "Chọn ngày.",
+    "litresNeeded": "Nhập số lít (nhập dầu phải lớn hơn 0, điều chỉnh khác 0).",
+    "noteNeeded": "Điều chỉnh phải có ghi chú.",
+    "tankMissing": "Chọn bồn."
+  },
+  "moveKind": {
+    "adjustment": "Điều chỉnh",
+    "delivery": "Nhập dầu"
+  },
+  "movedOut": "Lần đổ ngày {{month}} nằm ngoài tháng đang xem.",
+  "movesTable": {
+    "date": "Ngày",
+    "empty": "Tháng này chưa có lần nhập dầu hay điều chỉnh nào.",
+    "kind": "Loại",
+    "litres": "Số lít",
+    "note": "Ghi chú",
+    "tank": "Bồn"
+  },
+  "place": {
+    "outside": "Cây ngoài"
+  },
+  "status": {
+    "blank": "Chưa có số liệu",
+    "notYet": "Chưa đạt",
+    "ok": "Đạt",
+    "warning": "Cảnh báo"
+  },
+  "tabs": {
+    "sheet": "Bảng kê",
+    "tanks": "Bồn dầu",
+    "trucks": "Theo xe"
+  },
+  "tank": {
+    "add": "Thêm bồn",
+    "dateMissing": "Chọn ngày.",
+    "name": "Tên bồn",
+    "nameMissing": "Nhập tên bồn.",
+    "nameTaken": "Đã có bồn tên này.",
+    "openingDate": "Ngày tồn ban đầu",
+    "openingHint": "Số lít trong bồn vào ngày tồn ban đầu. Không sửa được sau khi lưu.",
+    "openingLevel": "Tồn ban đầu",
+    "openingNeeded": "Nhập số lít tồn ban đầu.",
+    "saveFailed": "Không lưu được bồn."
+  },
+  "tankBlock": {
+    "adjustments": "Điều chỉnh",
+    "carriedIn": "Tồn đầu",
+    "closing": "Tồn cuối",
+    "deliveries": "Nhập",
+    "out": "Xuất",
+    "outside": "Dầu/Xăng ngoài",
+    "tank": "Bồn"
+  },
+  "tankState": {
+    "noOpening": "Chưa có tồn đầu",
+    "notOpen": "Chưa mở"
+  },
+  "tanksTab": {
+    "addAdjustment": "Điều chỉnh",
+    "addDelivery": "Nhập dầu",
+    "adjustmentHint": "Số lít có dấu: âm để giảm, dương để tăng. Bắt buộc ghi chú.",
+    "adjustments": "Điều chỉnh",
+    "carriedIn": "Tồn đầu",
+    "closing": "Tồn cuối",
+    "deliveries": "Nhập",
+    "empty": "Chưa có bồn nào. Bấm Thêm bồn.",
+    "opening": "Tồn ban đầu",
+    "out": "Xuất",
+    "tank": "Bồn"
+  },
+  "title": "Bảng kê theo dõi đổ dầu & mức tiêu hao nhiên liệu",
+  "total": "Tổng",
+  "trucksTab": {
+    "stt": "STT",
+    "driver": "Tài xế",
+    "plate": "Số xe",
+    "norm": "Định mức",
+    "average": "Mức tiêu hao bình quân",
+    "delta": "So sánh",
+    "status": "Tình trạng"
+  }
+}

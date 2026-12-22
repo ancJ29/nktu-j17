@@ -179,9 +179,6 @@ export const BASE_PERMISSIONS: Permissions = {
     canCreate: false,
     canEdit: false,
     canDelete: false,
-    actions: {
-      canExport: false,
-    },
     query: {
       canViewAll: false,
       canViewSelf: false,

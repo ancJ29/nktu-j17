@@ -1,3 +1,4 @@
+import type { DateTimeInput } from '@credo/kits/types';
 import type { SingleRecordRow } from '@/stores/createSingleRecordsStore';
 
 export type TruckInsurance = {
@@ -34,6 +35,8 @@ export type TruckAssetExtra = {
   boxVolumeM3?: number;
   tireSize?: string;
 
+  litersPer100km?: number;
+
   inspectionExpiry?: string;
   badgeExpiry?: string;
 
@@ -52,6 +55,8 @@ export type TruckAssetExtra = {
   otherInsuranceExpiry?: string;
 
   otherInsuranceCompany?: string;
+
+  documentFiles?: TruckDocumentFile[];
 
   driverId?: string;
   driverName?: string;
@@ -95,3 +100,14 @@ export type TruckAssetCopyFrom = Pick<TruckAssetRow, 'name' | 'description'> &
   > & {
     copyFromId: string;
   };
+
+export type TruckDocumentFile = {
+  url: string;
+  fileName: string;
+  fileSize: number;
+  contentType: string;
+  timestamp: DateTimeInput;
+  userId?: string;
+  userName?: string;
+  isDeleted?: boolean;
+};

@@ -1,0 +1,146 @@
+import type { FuelFill, FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
+import {
+  fillLitres,
+  fillSource,
+  fillTankId,
+  isLiveFill,
+  LITRE_PLACES,
+  num,
+} from './fuelReportModel';
+
+export type TankInfo = {
+  id: string;
+  name: string;
+  openingLevel?: number;
+  openingDate?: string;
+};
+
+const finite = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+export const isLiveMove = (m: FuelTankMove): boolean => !m.extra?.isDeleted;
+export const moveTankId = (m: FuelTankMove): string => text(m.extra?.tankId);
+export const moveLitres = (m: FuelTankMove): number => finite(m.extra?.litres) ?? 0;
+export const moveKind = (m: FuelTankMove): FuelTankMoveKind =>
+  m.extra?.kind === 'adjustment' ? 'adjustment' : 'delivery';
+export const moveNote = (m: FuelTankMove): string => text(m.extra?.note);
+
+export type TankMonth =
+  | { state: 'noOpening' | 'notOpen' }
+  | {
+      state: 'open';
+      carriedIn: number;
+      deliveries: number;
+      out: number;
+      adjustments: number;
+      closing: number;
+    };
+
+const r3 = (n: number) => Number(n.toFixed(LITRE_PLACES));
+
+export function tankMonth(
+  tank: TankInfo,
+  month: string,
+  fills: readonly FuelFill[],
+  moves: readonly FuelTankMove[],
+): TankMonth {
+  const opening = finite(tank.openingLevel);
+  const openedOn = tank.openingDate;
+  if (opening === undefined || !openedOn) return { state: 'noOpening' };
+  const first = `${month}-01`;
+  const last = `${month}-32`;
+  if (openedOn >= last) return { state: 'notOpen' };
+  let carriedIn = opening;
+  let deliveries = 0;
+  let out = 0;
+  let adjustments = 0;
+  for (const f of fills) {
+    if (!isLiveFill(f) || fillSource(f) !== 'tank' || fillTankId(f) !== tank.id) continue;
+    const day = text(f.recordDate);
+    if (day < openedOn || day >= last) continue;
+    if (day < first) carriedIn -= fillLitres(f);
+    else out += fillLitres(f);
+  }
+  for (const m of moves) {
+    if (!isLiveMove(m) || moveTankId(m) !== tank.id) continue;
+    const day = text(m.recordDate);
+    if (day < openedOn || day >= last) continue;
+    const litres = moveLitres(m);
+    if (day < first) carriedIn += litres;
+    else if (moveKind(m) === 'delivery') deliveries += litres;
+    else adjustments += litres;
+  }
+  return {
+    state: 'open',
+    carriedIn: r3(carriedIn),
+    deliveries: r3(deliveries),
+    out: r3(out),
+    adjustments: r3(adjustments),
+    closing: r3(carriedIn + deliveries + adjustments - out),
+  };
+}
+
+export function outsideLitres(fills: readonly FuelFill[], month: string): number {
+  let total = 0;
+  for (const f of fills) {
+    if (!isLiveFill(f) || fillSource(f) !== 'outside') continue;
+    if (text(f.recordDate).slice(0, 7) === month) total += fillLitres(f);
+  }
+  return r3(total);
+}
+
+export type MoveDraft = {
+  tankId: string;
+  recordDate: string;
+  litres: number | string | undefined;
+  note: string;
+};
+export type MoveIssue = 'tankMissing' | 'dateMissing' | 'litresNeeded' | 'noteNeeded';
+
+export function validateMove(
+  kind: FuelTankMoveKind,
+  d: MoveDraft,
+):
+  | { ok: true; value: { recordDate: string; extra: FuelTankMove['extra'] } }
+  | { ok: false; issue: MoveIssue } {
+  if (!d.tankId) return { ok: false, issue: 'tankMissing' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.recordDate)) return { ok: false, issue: 'dateMissing' };
+  const litres = num(d.litres);
+  if (litres === undefined || litres === 0 || (kind === 'delivery' && litres < 0)) {
+    return { ok: false, issue: 'litresNeeded' };
+  }
+  const note = d.note.trim();
+  if (kind === 'adjustment' && !note) return { ok: false, issue: 'noteNeeded' };
+  return {
+    ok: true,
+    value: {
+      recordDate: d.recordDate,
+      extra: { tankId: d.tankId, kind, litres, ...(note && { note }), createdBy: '' },
+    },
+  };
+}
+
+export type TankDraft = {
+  name: string;
+  openingLevel: number | string | undefined;
+  openingDate: string;
+};
+export type TankIssue = 'nameMissing' | 'nameTaken' | 'openingNeeded' | 'dateMissing';
+
+export function validateTank(
+  d: TankDraft,
+  existingNames: readonly string[],
+):
+  | { ok: true; value: { name: string; openingLevel: number; openingDate: string } }
+  | { ok: false; issue: TankIssue } {
+  const name = d.name.trim();
+  if (!name) return { ok: false, issue: 'nameMissing' };
+  if (existingNames.some((n) => n.toLowerCase() === name.toLowerCase())) {
+    return { ok: false, issue: 'nameTaken' };
+  }
+  const openingLevel = num(d.openingLevel);
+  if (openingLevel === undefined) return { ok: false, issue: 'openingNeeded' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.openingDate)) return { ok: false, issue: 'dateMissing' };
+  return { ok: true, value: { name, openingLevel, openingDate: d.openingDate } };
+}

@@ -1,0 +1,140 @@
+{
+  "add": "Add a fill",
+  "columns": {
+    "amount": "Amount",
+    "consumption": "L/100 km",
+    "date": "Date",
+    "delta": "Over norm",
+    "driver": "Driver",
+    "km": "Odometer now",
+    "kmBefore": "Odometer before",
+    "kmRun": "Km run",
+    "litres": "Litres",
+    "norm": "Norm",
+    "note": "Note",
+    "place": "Filled at",
+    "plate": "Plate",
+    "status": "Status",
+    "stt": "No.",
+    "unitPrice": "Unit price"
+  },
+  "confirmDelete": "Delete this fill? A deleted fill leaves the sheet and the totals.",
+  "confirmDeleteTitle": "Delete fill",
+  "copy": "Copy",
+  "delete": "Delete",
+  "deleted": "Fill deleted.",
+  "edit": "Edit",
+  "empty": "No fills in this month yet.",
+  "excel": {
+    "sheet": "FUEL (M{{month}})",
+    "summarySheet": "NORMS + SUMMARY",
+    "monthLine": "MONTH {{month}}/{{year}}"
+  },
+  "exportFailed": "Could not export to Excel.",
+  "hover": {
+    "createdBy": "Entered by {{name}}",
+    "updatedBy": "Edited by {{name}}"
+  },
+  "issue": {
+    "dateMissing": "Pick a date.",
+    "litresNeeded": "Enter litres above 0.",
+    "placeMissing": "Pick where it was filled.",
+    "truckMissing": "Pick a truck."
+  },
+  "loadFailed": "Could not load the data.",
+  "mark": {
+    "amountOff": "Amount is more than 1% off Litres × Unit price. The figure is kept as the receipt has it.",
+    "kmBefore": "Odometer before differs from this truck's previous fill's odometer.",
+    "kmNotAbove": "Odometer now is not above odometer before, so there is no figure.",
+    "priceOffLog": "Unit price differs from the Cost Norms price on that day."
+  },
+  "modal": {
+    "addTitle": "Add a fuel fill",
+    "amountHint": "Leave Amount empty to use Litres × Unit price.",
+    "editTitle": "Edit fuel fill",
+    "saveAgain": "Save and add another"
+  },
+  "month": "Month",
+  "moveIssue": {
+    "dateMissing": "Pick a date.",
+    "litresNeeded": "Enter litres (a delivery above 0, an adjustment not 0).",
+    "noteNeeded": "An adjustment needs a note.",
+    "tankMissing": "Pick a tank."
+  },
+  "moveKind": {
+    "adjustment": "Adjustment",
+    "delivery": "Delivery"
+  },
+  "movedOut": "The fill dated {{month}} is outside the month shown.",
+  "movesTable": {
+    "date": "Date",
+    "empty": "No deliveries or adjustments this month.",
+    "kind": "Kind",
+    "litres": "Litres",
+    "note": "Note",
+    "tank": "Tank"
+  },
+  "place": {
+    "outside": "Outside"
+  },
+  "status": {
+    "blank": "No figure",
+    "notYet": "Not yet",
+    "ok": "On norm",
+    "warning": "Warning"
+  },
+  "tabs": {
+    "sheet": "Sheet",
+    "tanks": "Tanks",
+    "trucks": "By truck"
+  },
+  "tank": {
+    "add": "Add tank",
+    "dateMissing": "Pick a date.",
+    "name": "Tank name",
+    "nameMissing": "Enter the tank's name.",
+    "nameTaken": "A tank with this name exists.",
+    "openingDate": "Opening date",
+    "openingHint": "Litres in the tank on the opening date. Not editable once saved.",
+    "openingLevel": "Opening stock",
+    "openingNeeded": "Enter the opening litres.",
+    "saveFailed": "Could not save the tank."
+  },
+  "tankBlock": {
+    "adjustments": "Adjustments",
+    "carriedIn": "Opening",
+    "closing": "Closing",
+    "deliveries": "In",
+    "out": "Out",
+    "outside": "Filled outside",
+    "tank": "Tank"
+  },
+  "tankState": {
+    "noOpening": "No opening yet",
+    "notOpen": "Not open yet"
+  },
+  "tanksTab": {
+    "addAdjustment": "Adjust",
+    "addDelivery": "Add delivery",
+    "adjustmentHint": "Signed litres: negative to reduce, positive to raise. A note is required.",
+    "adjustments": "Adjustments",
+    "carriedIn": "Opening",
+    "closing": "Closing",
+    "deliveries": "In",
+    "empty": "No tanks yet. Click Add tank.",
+    "opening": "Opening stock",
+    "out": "Out",
+    "tank": "Tank"
+  },
+  "title": "Fuel fills and consumption sheet",
+  "total": "Total",
+  "trucksTab": {
+    "stt": "No.",
+    "driver": "Driver",
+    "plate": "Plate",
+    "norm": "Norm",
+    "average": "Average L/100 km",
+    "delta": "Over norm",
+    "status": "Status"
+  }
+}

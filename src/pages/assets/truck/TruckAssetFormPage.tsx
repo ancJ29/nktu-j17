@@ -59,6 +59,7 @@ import { syncDriverLinkFromTruck } from '@/utils/driverTruckLink';
 import { useLookupV2Options } from '@/hooks/useLookupV2Options';
 import { buildNextTruckCode, FALLBACK_PAD, FALLBACK_PREFIX, TYPE_PAD } from './truckCode';
 import { Form } from '@/components/Form';
+import { featureFlags } from '@/utils/features';
 
 const isMobile = device.isMobile;
 const ROUTES_T = ROUTES.ASSETS.TRUCKS;
@@ -128,6 +129,8 @@ type TruckFormValues = {
   boxHeightMm: number | string;
   boxVolumeM3: number | string;
   tireSize: string;
+
+  litersPer100km: number | string;
 
   inspectionExpiry: string | null;
   badgeExpiry: string | null;
@@ -226,6 +229,7 @@ export function TruckAssetFormPage() {
       boxHeightMm: '',
       boxVolumeM3: '',
       tireSize: '',
+      litersPer100km: '',
       inspectionExpiry: null,
       badgeExpiry: null,
       registrationType: 'original',
@@ -263,6 +267,8 @@ export function TruckAssetFormPage() {
         v === '' || Number(v) >= 0 ? null : t('assets.truck.validation.dimensionInvalid'),
       boxVolumeM3: (v) =>
         v === '' || Number(v) >= 0 ? null : t('assets.truck.validation.volumeInvalid'),
+      litersPer100km: (v) =>
+        v === '' || Number(v) > 0 ? null : t('assets.truck.validation.normInvalid'),
     },
   });
 
@@ -325,6 +331,7 @@ export function TruckAssetFormPage() {
         boxHeightMm: e.boxHeightMm ?? '',
         boxVolumeM3: e.boxVolumeM3 ?? '',
         tireSize: e.tireSize ?? '',
+        litersPer100km: e.litersPer100km ?? '',
         inspectionExpiry: e.inspectionExpiry ?? null,
         badgeExpiry: e.badgeExpiry ?? null,
 
@@ -400,6 +407,7 @@ export function TruckAssetFormPage() {
         ...(values.boxHeightMm !== '' && { boxHeightMm: Number(values.boxHeightMm) }),
         ...(values.boxVolumeM3 !== '' && { boxVolumeM3: Number(values.boxVolumeM3) }),
         ...(values.tireSize.trim() && { tireSize: values.tireSize.trim() }),
+        ...(values.litersPer100km !== '' && { litersPer100km: Number(values.litersPer100km) }),
         ...(values.inspectionExpiry && { inspectionExpiry: values.inspectionExpiry }),
         ...(values.badgeExpiry && { badgeExpiry: values.badgeExpiry }),
 
@@ -643,6 +651,16 @@ export function TruckAssetFormPage() {
                       placeholder={t('assets.truck.form.tireSizePlaceholder')}
                       {...form.getInputProps('tireSize')}
                     />
+                    {(featureFlags.oilTanks.enabled || form.values.litersPer100km !== '') && (
+                      <NumberInput
+                        label={t('assets.truck.form.normLabel')}
+                        description={t('assets.truck.form.normHint')}
+                        min={0}
+                        decimalScale={2}
+                        suffix=" L/100 km"
+                        {...form.getInputProps('litersPer100km')}
+                      />
+                    )}
                   </SimpleGrid>
                 </FormSection>
               </Stack>

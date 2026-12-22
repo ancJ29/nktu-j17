@@ -66,6 +66,10 @@ export const ROUTES = {
   COST_NORMS: {
     LIST: '/cost-norms',
   },
+
+  DRIVER_STATUS: {
+    LIST: '/driver-status',
+  },
   INVENTORY: {
     PRODUCTS: '/inventory/products',
     MATERIALS: '/inventory/materials',
@@ -111,9 +115,6 @@ export const ROUTES = {
   },
   OIL_TANKS: {
     LIST: '/oil-tanks',
-    NEW: '/oil-tanks/new',
-    DETAIL: '/oil-tanks/:id',
-    EDIT: '/oil-tanks/:id/edit',
   },
   PRODUCTS: {
     LIST: '/products',

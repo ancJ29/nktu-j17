@@ -37,6 +37,7 @@
       },
       "basicTitle": "Thông tin cơ bản",
       "driverTitle": "Thông tin tài xế",
+      "filesTitle": "Giấy tờ",
       "inspectionTitle": "Giấy đăng kiểm",
       "insuranceTitle": "Bảo hiểm",
       "operationTitle": "Thông tin vận hành",
@@ -51,7 +52,6 @@
         "driverOperation": "Tài xế & Vận hành",
         "maintenance": "Bảo trì",
         "overview": "Tổng quan",
-        "refuel": "Nhật ký đổ dầu",
         "trips": "Chuyến đi"
       }
     },
@@ -67,11 +67,6 @@
     },
     "filters": {
       "truckType": "Loại xe"
-    },
-    "fleetExport": {
-      "button": "Xuất nhật ký dầu đội xe",
-      "empty": "Không có nhật ký đổ dầu trong kỳ đã chọn",
-      "error": "Xuất nhật ký dầu đội xe thất bại"
     },
     "form": {
       "badgeExpiryLabel": "Thời hạn phù hiệu",
@@ -121,6 +116,8 @@
       "modelPlaceholder": "vd. FH16",
       "namePlaceholder": "vd. Volvo FH16 — Đội 12",
       "noDrivers": "Không có tài xế",
+      "normHint": "Để trống thì dùng định mức của loại xe trong Định mức chi phí.",
+      "normLabel": "Định mức tiêu hao",
       "operationSection": "Thông tin vận hành",
       "plateLabel": "Biển số xe",
       "platePlaceholder": "vd. 51C-123.45",
@@ -152,6 +149,7 @@
     "validation": {
       "capacityInvalid": "Tải trọng không được âm",
       "dimensionInvalid": "Kích thước không được âm",
+      "normInvalid": "Định mức phải lớn hơn 0.",
       "plateNumberRequired": "Vui lòng nhập biển số xe",
       "typeRequired": "Vui lòng chọn loại xe",
       "volumeInvalid": "Thể tích không được âm",

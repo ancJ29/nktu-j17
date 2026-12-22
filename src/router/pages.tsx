@@ -125,14 +125,8 @@ export const OdometerLogListPage = lazy(() =>
 export const CashBookPage = lazy(() =>
   import('../pages/cash-book').then((m) => ({ default: m.CashBookPage })),
 );
-export const OilTankListPage = lazy(() =>
-  import('../pages/oil-tanks').then((m) => ({ default: m.OilTankListPage })),
-);
-export const OilTankDetailPage = lazy(() =>
-  import('../pages/oil-tanks').then((m) => ({ default: m.OilTankDetailPage })),
-);
-export const OilTankFormPage = lazy(() =>
-  import('../pages/oil-tanks').then((m) => ({ default: m.OilTankFormPage })),
+export const FuelReportPage = lazy(() =>
+  import('../pages/fuel-report').then((m) => ({ default: m.FuelReportPage })),
 );
 
 export const CustomerListPage = lazy(() =>
@@ -296,6 +290,9 @@ export const TransportRouteFormPage = lazy(() =>
 );
 export const CostNormPage = lazy(() =>
   import('../pages/cost-norms').then((m) => ({ default: m.CostNormPage })),
+);
+export const DriverStatusPage = lazy(() =>
+  import('../pages/driver-status').then((m) => ({ default: m.DriverStatusPage })),
 );
 
 export const ProfilePage = lazy(() =>

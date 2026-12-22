@@ -11,7 +11,7 @@ const driverFilter = (e: Employee) =>
   e.isActive && !e.extra?.isDeleted && isDriverDepartment(e.department);
 
 /**
- * Driver field for a truck operation log (refuel / trip).
+ * Driver field for a truck operation log (trip).
  *
  * - **Truck has an assigned driver** → locked, read-only display of that driver;
  *   every log is stamped with them (seeded into the form here so `buildExtra`

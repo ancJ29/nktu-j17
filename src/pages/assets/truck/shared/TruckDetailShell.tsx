@@ -10,9 +10,10 @@ import { asyncDeduplicator, device } from '@credo/base-ui/utils';
 import { NotFoundState } from '@/components/NotFoundState';
 import { useTruckAssetStore, TRUCK_ASSET_RECORD_TARGET } from '@/stores/useTruckAssetStore';
 import { perms } from '@/utils/permission';
-import type { TruckAssetCopyFrom, TruckAssetRow } from '@/types';
+import type { TruckAssetRow } from '@/types';
 import { TRUCK_CONFIG } from '../truckConfig';
 import { TruckDangerZone } from '../TruckDangerZone';
+import { buildTruckCopyFrom } from '../truckCopyFrom';
 
 const isMobile = device.isMobile;
 const canEdit = perms.truck.canEdit();
@@ -21,7 +22,11 @@ const canCreate = perms.truck.canCreate();
 type TruckDetailShellProps = {
   headerStats?: (truck: TruckAssetRow) => ReactNode;
 
-  children: (truck: TruckAssetRow, dangerZone: ReactNode) => ReactNode;
+  children: (
+    truck: TruckAssetRow,
+    dangerZone: ReactNode,
+    setTruck: (truck: TruckAssetRow) => void,
+  ) => ReactNode;
 };
 
 export function TruckDetailShell({ headerStats, children }: TruckDetailShellProps) {
@@ -35,26 +40,7 @@ export function TruckDetailShell({ headerStats, children }: TruckDetailShellProp
 
   const handleCopy = useCallback(() => {
     if (!truck) return;
-    const e = truck.extra ?? {};
-    const copyFrom: TruckAssetCopyFrom = {
-      copyFromId: truck.id,
-      name: truck.name,
-      description: truck.description,
-      truckType: e.truckType,
-      makeModel: e.makeModel,
-      model: e.model,
-      year: e.year,
-      capacityTons: e.capacityTons,
-      boxType: e.boxType,
-      boxLengthMm: e.boxLengthMm,
-      boxWidthMm: e.boxWidthMm,
-      boxHeightMm: e.boxHeightMm,
-      boxVolumeM3: e.boxVolumeM3,
-      tireSize: e.tireSize,
-      baseLocation: e.baseLocation,
-      region: e.region,
-      notes: e.notes,
-    };
+    const copyFrom = buildTruckCopyFrom(truck);
     navigate(routes.NEW, { state: { copyFrom } });
   }, [truck, navigate, routes.NEW]);
 
@@ -181,7 +167,7 @@ export function TruckDetailShell({ headerStats, children }: TruckDetailShellProp
           mobile visitor back to the list (`TruckAssetFormPage`), so a phone-width
           Edit button navigated to a page that immediately bounced. Editing a
           truck is desktop-only, like the danger zone and every other form. */}
-      {children(truck, <TruckDangerZone truck={truck} onUpdated={setTruck} />)}
+      {children(truck, <TruckDangerZone truck={truck} onUpdated={setTruck} />, setTruck)}
     </Stack>
   );
 }

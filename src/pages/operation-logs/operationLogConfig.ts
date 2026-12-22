@@ -49,34 +49,6 @@ export type OperationLogContext = {
   assignedDriver?: { id?: string; name: string };
 
   maintenanceTypeOptions?: LookupOption[];
-
-  oilTankOptions?: {
-    value: string;
-    label: string;
-    code: string;
-
-    currentLevel?: number;
-  }[];
-
-  tankCurrentLevel?: number;
-
-  truckOptions?: {
-    value: string;
-    label: string;
-    code: string;
-    driverName?: string;
-    driverId?: string;
-  }[];
-};
-
-export type OperationLogWriteEvent = {
-  op: 'create' | 'update' | 'delete';
-
-  log: OperationLog;
-
-  previous: OperationLog | null;
-  targetId: string;
-  targetCode: string;
 };
 
 export type GroupedRow = {
@@ -99,8 +71,6 @@ export type OperationLogColumn = {
 
   sortField?: string;
 };
-
-export type OperationLogRowTone = { danger: boolean; tooltipKey?: string };
 
 export type OperationLogExportMeta = {
   targetId: string;
@@ -146,14 +116,6 @@ export type OperationLogConfig = {
 
   validate: (t: TFn) => Record<string, (value: unknown, values: LogFormValues) => ReactNode>;
 
-  validateOnSubmit?: (args: {
-    values: LogFormValues;
-
-    previous: OperationLog | null;
-    context?: OperationLogContext;
-    t: TFn;
-  }) => Record<string, ReactNode> | null;
-
   buildExtra: (values: LogFormValues) => Partial<OperationLogExtra>;
 
   toForm: (log: OperationLog) => LogFormValues;
@@ -176,17 +138,11 @@ export type OperationLogConfig = {
 
   summary?: (logs: OperationLog[], t: TFn) => ReactNode;
 
-  rowTone?: (log: OperationLog, visibleLogs: OperationLog[]) => OperationLogRowTone | undefined;
-
   photos?: {
     directoryType: string;
 
     labelKey?: string;
   };
-
-  afterWrite?: (event: OperationLogWriteEvent, t: TFn) => Promise<void>;
-
-  afterWriteErrorKey?: string;
 
   export?: (logs: OperationLog[], meta: OperationLogExportMeta) => void;
   exportLabelKey?: string;

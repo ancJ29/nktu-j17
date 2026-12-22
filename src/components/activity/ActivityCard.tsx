@@ -644,8 +644,8 @@ const ENTITY_VERB_CONFIG: Record<string, EntityVerbConfig> = {
     i18nKey: 'vendors.detail.activityVerbs.removeNote',
     targetType: 'vendor',
   },
-  // truck — the fleet register (client-gated). Its operation logs (refuel /
-  // maintenance / trip) are NOT activity-logged: they're a domain register of
+  // truck — the fleet register (client-gated). Its operation logs
+  // (maintenance / trip) are NOT activity-logged: they're a domain register of
   // their own, already visible on the truck detail.
   'truck.create': {
     icon: <IconTruck size={16} />,
@@ -666,9 +666,8 @@ const ENTITY_VERB_CONFIG: Record<string, EntityVerbConfig> = {
     i18nKey: 'assets.truck.detail.activityVerbs.delete',
     targetType: 'truck',
   },
-  // oil-tank — the fuel register (client-gated). Like trucks, its movement
-  // logs (refill / issue) are NOT activity-logged: they are a domain register
-  // of their own, already visible on the tank detail.
+  // oil-tank — the retired tank register's entries (2026-12-22): nothing writes
+  // them any more, but past activity rows still render through these verbs.
   'oilTank.create': {
     icon: <IconBucketDroplet size={16} />,
     color: 'green',

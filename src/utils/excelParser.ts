@@ -1,6 +1,4 @@
 import * as XLSX from 'xlsx';
-import { LITRE_DECIMAL_SCALE } from '@/utils/number';
-import { computeRefuelTotals, refuelConsumption } from '@/utils/refuelStats';
 import type { MaintenanceLogExtra, Material, OperationLog, Product } from '@/types';
 import {
   itemQuantity,
@@ -1926,9 +1924,7 @@ export const generateEmployeeExcelTemplate = ({
   XLSX.writeFile(workbook, 'employees_template.xlsx');
 };
 
-export type RefuelExportEntry = { vehicleLabel?: string; log: OperationLog };
-
-export type RefuelExportOptions = {
+export type LogExportOptions = {
   language?: string;
 
   periodLabel: string;
@@ -1938,13 +1934,6 @@ export type RefuelExportOptions = {
   vehicleLabel?: string;
 };
 
-const round1 = (n: number) => Math.round(n * 10) / 10;
-
-const roundLitres = (n: number) => {
-  const f = 10 ** LITRE_DECIMAL_SCALE;
-  return Math.round(n * f) / f;
-};
-
 const numCell = (v: unknown): number | string => {
   const n = Number(v);
   return Number.isFinite(n) ? n : '';
@@ -1952,111 +1941,9 @@ const numCell = (v: unknown): number | string => {
 
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|[\]]/g, '').trim() || 'export';
 
-function buildRefuelSheet(
-  entries: RefuelExportEntry[],
-  withVehicle: boolean,
-  isVietnamese: boolean,
-) {
-  type Col = { header: string; width: number };
-  const vehicleCol: Col = { header: isVietnamese ? 'Xe' : 'Vehicle', width: 16 };
-  const dataCols: Col[] = isVietnamese
-    ? [
-        { header: 'Ngày', width: 12 },
-        { header: 'ODO cũ (km)', width: 12 },
-        { header: 'ODO mới (km)', width: 12 },
-        { header: 'Quãng đường (km)', width: 14 },
-        { header: 'Số lít', width: 10 },
-        { header: 'Đơn giá', width: 12 },
-        { header: 'Thành tiền', width: 14 },
-        { header: 'L/100km', width: 10 },
-        { header: 'Nguồn', width: 16 },
-        { header: 'Lái xe', width: 18 },
-        { header: 'Ghi chú', width: 30 },
-      ]
-    : [
-        { header: 'Date', width: 12 },
-        { header: 'Old ODO (km)', width: 12 },
-        { header: 'New ODO (km)', width: 12 },
-        { header: 'Distance (km)', width: 14 },
-        { header: 'Litres', width: 10 },
-        { header: 'Unit price', width: 12 },
-        { header: 'Amount', width: 14 },
-        { header: 'L/100km', width: 10 },
-        { header: 'Source', width: 16 },
-        { header: 'Driver', width: 18 },
-        { header: 'Note', width: 30 },
-      ];
-  const columns = withVehicle ? [vehicleCol, ...dataCols] : dataCols;
-
-  const dataRows = entries.map(({ log, vehicleLabel }) => {
-    const e = log.extra ?? {};
-    const cons = refuelConsumption(log);
-    const base: (number | string)[] = [
-      String(log.logDate).slice(0, 10),
-      numCell(e.odometerBefore),
-      numCell(e.odometer),
-      numCell(e.distanceKm),
-      numCell(e.litres),
-      numCell(e.unitPrice),
-      numCell(e.totalAmount),
-      cons == null ? '' : round1(cons),
-
-      e.fuelSource === 'tank'
-        ? (e.oilTankCode ?? (isVietnamese ? 'Bồn dầu' : 'Tank'))
-        : isVietnamese
-          ? 'Ngoài'
-          : 'External',
-      typeof e.driverName === 'string' ? e.driverName : '',
-      typeof e.note === 'string' ? e.note : '',
-    ];
-    return withVehicle ? [vehicleLabel ?? '', ...base] : base;
-  });
-
-  const { litres, cost, distance, avgConsumption } = computeRefuelTotals(entries.map((x) => x.log));
-  const totalRow: (number | string)[] = new Array(columns.length).fill('');
-  const off = withVehicle ? 1 : 0;
-  totalRow[0] = isVietnamese ? 'Tổng' : 'Total';
-  totalRow[off + 3] = round1(distance);
-  totalRow[off + 4] = roundLitres(litres);
-  totalRow[off + 6] = round1(cost);
-  totalRow[off + 7] = avgConsumption == null ? '' : round1(avgConsumption);
-
-  const headerRow = columns.map((c) => c.header);
-  const worksheet = XLSX.utils.aoa_to_sheet([headerRow, ...dataRows, totalRow]);
-  worksheet['!cols'] = columns.map((c) => ({ width: c.width }));
-  return worksheet;
-}
-
-export const exportRefuelLogsToExcel = (
-  logs: ReadonlyArray<OperationLog>,
-  { language, periodLabel, fileTag, vehicleLabel }: RefuelExportOptions,
-) => {
-  const isVietnamese = language === 'vi';
-  const worksheet = buildRefuelSheet(
-    logs.map((log) => ({ log })),
-    false,
-    isVietnamese,
-  );
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, safeName(periodLabel).slice(0, 31));
-  const vehiclePart = vehicleLabel ? `${safeName(vehicleLabel)}_` : '';
-  XLSX.writeFile(workbook, `refuel_${vehiclePart}${fileTag}.xlsx`);
-};
-
-export const exportFleetRefuelLogsToExcel = (
-  entries: ReadonlyArray<RefuelExportEntry>,
-  { language, periodLabel, fileTag }: Omit<RefuelExportOptions, 'vehicleLabel'>,
-) => {
-  const isVietnamese = language === 'vi';
-  const worksheet = buildRefuelSheet([...entries], true, isVietnamese);
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, safeName(periodLabel).slice(0, 31));
-  XLSX.writeFile(workbook, `fleet_refuel_${fileTag}.xlsx`);
-};
-
 export const exportMaintenanceLogsToExcel = (
   logs: ReadonlyArray<OperationLog>,
-  { language, periodLabel, fileTag, vehicleLabel }: RefuelExportOptions,
+  { language, periodLabel, fileTag, vehicleLabel }: LogExportOptions,
 ) => {
   const isVietnamese = language === 'vi';
   const columns = isVietnamese
