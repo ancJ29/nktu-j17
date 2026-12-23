@@ -15,11 +15,7 @@ const DOW_KEYS = [
 const shortDate = (day: string) => day.slice(8, 10) + '/' + day.slice(5, 7);
 
 const cellBg = (state: WeekCell['state']): string | undefined =>
-  state === 'clash'
-    ? 'var(--mantine-color-red-0)'
-    : state === 'leave'
-      ? 'var(--mantine-color-orange-0)'
-      : undefined;
+  state === 'leave' ? 'var(--mantine-color-orange-0)' : undefined;
 
 function useWeekWords() {
   const { t } = useTranslation();
@@ -28,15 +24,9 @@ function useWeekWords() {
       ? t('driverStatus.week.jobs', { count: cell.jobs })
       : cell.state === 'leave'
         ? t('driverStatus.leave.label')
-        : t('driverStatus.free');
-  const rowName = (row: WeekRow) =>
-    row.kind === 'hired'
-      ? t('driverStatus.hired')
-      : row.kind === 'unlisted'
-        ? t('driverStatus.week.unlisted')
-        : (row.driver?.name ?? '');
-  const truckOf = (row: WeekRow) =>
-    row.driver ? [row.driver.truckCode, row.driver.truckPlate].filter(Boolean).join(' · ') : '';
+        : '';
+  const rowName = (row: WeekRow) => row.driver || row.truck;
+  const truckOf = (row: WeekRow) => (row.driver ? row.truck : '');
   return { t, cellText, rowName, truckOf };
 }
 
@@ -81,7 +71,7 @@ function WeekTable({ week, onOpenDay }: Omit<Props, 'isPhone'>) {
       </Table.Thead>
       <Table.Tbody>
         {week.rows.map((row, i) => (
-          <Table.Tr key={row.key} data-testid={`week-row-${row.key}`}>
+          <Table.Tr key={row.key} data-testid={`week-row-${i}`}>
             <Table.Td>{i + 1}</Table.Td>
             <Table.Td>
               <Text size="sm" fw={500}>
@@ -96,7 +86,7 @@ function WeekTable({ week, onOpenDay }: Omit<Props, 'isPhone'>) {
                 key={cell.day}
                 p={0}
                 style={{ background: cellBg(cell.state) }}
-                data-testid={`week-cell-${row.key}-${cell.day}`}
+                data-testid={`week-cell-${i}-${cell.day}`}
                 data-state={cell.state}
                 data-jobs={cell.jobs}
               >
@@ -107,24 +97,19 @@ function WeekTable({ week, onOpenDay }: Omit<Props, 'isPhone'>) {
                   aria-label={`${rowName(row)} ${shortDate(cell.day)}: ${cellText(cell)}`}
                   onClick={() => onOpenDay(cell.day)}
                 >
-                  <Text size="sm" c={cell.state === 'free' ? 'dimmed' : undefined}>
+                  <Text size="sm" mih={20}>
                     {cellText(cell)}
                   </Text>
-                  {cell.state === 'clash' && (
-                    <Text size="xs" c="red" fw={600}>
-                      {t('driverStatus.leave.clashShort')}
-                    </Text>
-                  )}
                 </UnstyledButton>
               </Table.Td>
             ))}
-            <Table.Td ta="center" data-testid={`week-total-jobDays-${row.key}`}>
+            <Table.Td ta="center" data-testid={`week-total-jobDays-${i}`}>
               {row.totals.jobDays}
             </Table.Td>
-            <Table.Td ta="center" data-testid={`week-total-leaveDays-${row.key}`}>
+            <Table.Td ta="center" data-testid={`week-total-leaveDays-${i}`}>
               {row.totals.leaveDays}
             </Table.Td>
-            <Table.Td ta="center" data-testid={`week-total-jobs-${row.key}`}>
+            <Table.Td ta="center" data-testid={`week-total-jobs-${i}`}>
               {row.totals.jobs}
             </Table.Td>
           </Table.Tr>
@@ -135,7 +120,7 @@ function WeekTable({ week, onOpenDay }: Omit<Props, 'isPhone'>) {
 }
 
 const chipColor = (state: WeekCell['state']) =>
-  state === 'clash' ? 'red' : state === 'leave' ? 'orange' : state === 'job' ? 'blue' : 'gray';
+  state === 'leave' ? 'orange' : state === 'job' ? 'blue' : 'gray';
 
 export function WeekCard({
   row,
@@ -148,7 +133,7 @@ export function WeekCard({
 }) {
   const { t, rowName, truckOf } = useWeekWords();
   return (
-    <Card withBorder padding="sm" radius="md" data-testid={`week-card-${row.key}`}>
+    <Card withBorder padding="sm" radius="md" data-testid={`week-card-${n - 1}`}>
       <Group justify="space-between" wrap="nowrap" mb={6}>
         <Text fw={600}>
           {n}. {rowName(row)}
@@ -162,7 +147,7 @@ export function WeekCard({
           <UnstyledButton
             key={cell.day}
             onClick={() => onOpenDay(cell.day)}
-            data-testid={`week-chip-${row.key}-${cell.day}`}
+            data-testid={`week-chip-${n - 1}-${cell.day}`}
             data-state={cell.state}
             data-jobs={cell.jobs}
             aria-label={`${rowName(row)} ${shortDate(cell.day)}`}

@@ -26,14 +26,43 @@
   "edit": "Sửa",
   "empty": "Tháng này chưa có lần đổ nào.",
   "excel": {
+    "monthLine": "THÁNG {{month}}/{{year}}",
     "sheet": "ĐỔ DẦU (T{{month}})",
-    "summarySheet": "ĐM + TH TRONG THÁNG",
-    "monthLine": "THÁNG {{month}}/{{year}}"
+    "summarySheet": "DM + TH TRONG THANG",
+    "summaryTitle": "Mức tiêu hao nhiên liệu bình quân"
   },
   "exportFailed": "Không xuất được file Excel.",
   "hover": {
     "createdBy": "Nhập bởi {{name}}",
     "updatedBy": "Sửa bởi {{name}}"
+  },
+  "import": {
+    "button": "Nhập từ Excel",
+    "title": "Nhập lần đổ từ Excel",
+    "sheet": "Trang tính",
+    "noSheet": "File này không có trang tính “ĐỔ DẦU” nào đang hiển thị.",
+    "noHeader": "Không tìm thấy dòng tiêu đề (Ngày, Số xe, Số lít…) trong trang tính này.",
+    "readFailed": "Không đọc được file Excel này.",
+    "counts": "{{new}} mới · {{have}} đã có · {{refused}} không nhập",
+    "row": "Dòng",
+    "result": "Kết quả",
+    "new": "Mới",
+    "have": "Đã có",
+    "refused": "Không nhập: {{why}}",
+    "why": {
+      "noDate": "không có ngày, hoặc ngày sai",
+      "noLitres": "không có số lít",
+      "noTruck": "biển số “{{plate}}” không có trong danh sách xe",
+      "manyTrucks": "biển số “{{plate}}” trùng với hơn một xe",
+      "noPlace": "không có nơi đổ",
+      "noTank": "nơi đổ “{{place}}” không có trong danh sách bồn"
+    },
+    "confirm": "Nhập {{count}} dòng",
+    "nothing": "Không có dòng nào để nhập.",
+    "hint": "Chỉ các lần đổ được đọc. Bồn dầu (tồn đầu, nhập, điều chỉnh) vẫn nhập ở tab Bồn dầu. Dòng “Đã có” được bỏ qua, nên nhập lại cùng một file không thêm gì.",
+    "progress": "Đang nhập {{done}} / {{total}}",
+    "done": "Đã nhập {{count}} dòng.",
+    "stopped": "Dừng sau {{done}} / {{total}} dòng vì một lần ghi bị từ chối. Mở lại file để nhập tiếp: các dòng đã có được bỏ qua."
   },
   "issue": {
     "dateMissing": "Chọn ngày.",
@@ -74,6 +103,34 @@
     "note": "Ghi chú",
     "tank": "Bồn"
   },
+  "normImport": {
+    "button": "Nhập định mức",
+    "title": "Nhập định mức từ Excel",
+    "note": "Định mức là của từng xe, không theo tháng: đổi định mức thì mọi tháng của xe đó được tính lại. Chỉ cột Định mức được đọc; tài xế của xe không đổi.",
+    "noSheet": "File này không có trang tính “DM + TH TRONG THANG” nào đang hiển thị.",
+    "noHeader": "Không tìm thấy dòng tiêu đề (Số xe, Định mức) trong trang tính này.",
+    "readFailed": "Không đọc được file Excel này.",
+    "counts": "{{change}} đổi · {{same}} giữ nguyên · {{refused}} không nhập",
+    "row": "Dòng",
+    "plate": "Số xe",
+    "norm": "Định mức (file)",
+    "result": "Kết quả",
+    "change": "Đổi {{from}} → {{to}}",
+    "same": "Giữ nguyên",
+    "refused": "Không nhập: {{why}}",
+    "none": "chưa có",
+    "why": {
+      "noTruck": "biển số “{{plate}}” không có trong danh sách xe",
+      "manyTrucks": "biển số “{{plate}}” trùng với hơn một xe",
+      "noNorm": "không có định mức (để trống hoặc không lớn hơn 0)",
+      "twice": "biển số “{{plate}}” có hai dòng trong file"
+    },
+    "confirm": "Cập nhật {{count}} xe",
+    "nothing": "Không có dòng nào để nhập.",
+    "progress": "Đang cập nhật {{done}} / {{total}}",
+    "done": "Đã cập nhật định mức của {{count}} xe.",
+    "stopped": "Dừng sau {{done}} / {{total}} xe vì một lần ghi bị từ chối (xe vừa được sửa ở nơi khác). Mở lại file để nhập tiếp: các xe đã cập nhật hiện “Giữ nguyên”."
+  },
   "place": {
     "outside": "Cây ngoài"
   },
@@ -107,6 +164,7 @@
     "deliveries": "Nhập",
     "out": "Xuất",
     "outside": "Dầu/Xăng ngoài",
+    "sum": "∑ Các bồn",
     "tank": "Bồn"
   },
   "tankState": {

@@ -39,9 +39,13 @@ export type FuelExportLabels = {
     out: string;
     adjustments: string;
     closing: string;
+
+    sum: string;
   };
 
   summaryColumns: readonly string[];
+
+  summaryTitle: string;
   status: Record<FuelStatus, string>;
 };
 
@@ -56,111 +60,200 @@ export type FuelExportInput = {
   labels: FuelExportLabels;
 };
 
-type Cell = string | number | null;
-const dayLabel = (d: string) => d.split('-').reverse().join('/');
-const blankIf = (n: number | undefined): Cell => (n === undefined ? '' : n);
+type Cell = string | number | { f: string; v: number; z?: string } | null | undefined;
 
-export function fuelSheetRows(input: FuelExportInput): Cell[][] {
+const LITRES_Z = '_(* #,##0.000_);_(* \\(#,##0.000\\);_(* "-"??_);_(@_)';
+const MONEY_Z = '#,##0';
+const TOTAL_Z = '_(* #,##0_);_(* \\(#,##0\\);_(* "-"??_);_(@_)';
+const FIGURE_Z = '0.00';
+const DELTA_Z = '_(* #,##0.00_);_(* \\(#,##0.00\\);_(* "-"??_);_(@_)';
+const DATE_Z = 'm/d/yy';
+const BLOCK_Z = '#,##0.000';
+const COLUMN_WIDTHS = [
+  3.83, 8.5, 17.33, 9.5, 10.17, 11.17, 13.5, 11.83, 12.33, 12.33, 12.33, 12.33, 12.33, 12.33, 9.83,
+  31,
+];
+
+const BLOCK_COL = 7;
+const FIRST_HEADER_ROW = 8;
+const TITLE_COL = 3;
+
+const blankIf = (n: number | undefined): Cell => (n === undefined ? undefined : n);
+
+export const isoToExcelDay = (iso: string): number => {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  return Date.UTC(y, m - 1, d) / 86_400_000 + 25569;
+};
+
+type Placed = { r: number; c: number; cell: Cell; z?: string };
+
+function sheetCells(input: FuelExportInput): { cells: Placed[]; header: number; last: number } {
   const { labels: l, rows } = input;
   const block = l.tankBlock;
-  const out: Cell[][] = [
-    [
-      '',
-      block.tank,
-      block.carriedIn,
-      block.deliveries,
-      block.out,
-      block.adjustments,
-      block.closing,
-    ],
-  ];
-  for (const { tank, month } of input.tankRows) {
-    out.push(
-      month.state === 'open'
-        ? [
-            '',
-            tank.name,
-            month.carriedIn,
-            month.deliveries,
-            month.out,
-            month.adjustments,
-            month.closing,
-          ]
-        : ['', tank.name, month.state === 'notOpen' ? l.notOpen : l.noOpening],
-    );
-  }
-  out.push(['', l.outsideFill, '', '', input.outside]);
-  out.push([], [], [l.title], [l.monthLine], []);
-  out.push([...l.columns]);
-  rows.forEach((row, i) => {
-    const fig = fillFigures(row, input.normOf(row));
-    out.push([
-      i + 1,
-      dayLabel(String(row.recordDate)),
-      fillDriver(row),
-      fillPlate(row),
-      fillLitres(row),
-      blankIf(fillUnitPrice(row)),
-      blankIf(fillAmount(row)),
-      blankIf(fillOdometerBefore(row)),
-      blankIf(fillOdometer(row)),
+  const cells: Placed[] = [];
+  const put = (r: number, c: number, cell: Cell, z?: string) => {
+    if (cell === undefined || cell === '' || cell === null) return;
+    cells.push({ r, c, cell, ...(z && { z }) });
+  };
 
-      fillOdometerBefore(row) === undefined ? '' : fig.kmRun,
-      fillSource(row) === 'outside' ? l.outsidePlace : fillTankName(row),
-      blankIf(fig.consumption),
-      blankIf(input.normOf(row)),
-      blankIf(fig.delta),
-      fig.status ? l.status[fig.status] : '',
-      fillNote(row),
-    ]);
+  [
+    block.tank,
+    block.carriedIn,
+    block.deliveries,
+    block.out,
+    block.adjustments,
+    block.closing,
+  ].forEach((h, i) => put(0, BLOCK_COL + i, h));
+  let r = 1;
+  const sum = [0, 0, 0, 0, 0];
+  let anyOpen = false;
+  for (const { tank, month } of input.tankRows) {
+    put(r, BLOCK_COL, tank.name);
+    if (month.state === 'open') {
+      const figures = [
+        month.carriedIn,
+        month.deliveries,
+        month.out,
+        month.adjustments,
+        month.closing,
+      ];
+      figures.forEach((v, i) => {
+        put(r, BLOCK_COL + 1 + i, v, BLOCK_Z);
+        sum[i] = (sum[i] ?? 0) + v;
+      });
+      anyOpen = true;
+    } else {
+      put(r, BLOCK_COL + 1, month.state === 'notOpen' ? l.notOpen : l.noOpening);
+    }
+    r += 1;
+  }
+  if (input.tankRows.length > 0) {
+    put(r, BLOCK_COL, block.sum);
+    if (anyOpen) sum.forEach((v, i) => put(r, BLOCK_COL + 1 + i, Number(v.toFixed(3)), BLOCK_Z));
+    r += 1;
+  }
+  put(r, BLOCK_COL, l.outsideFill);
+  put(r, BLOCK_COL + 3, input.outside, BLOCK_Z);
+  const header = Math.max(FIRST_HEADER_ROW, r + 2);
+  put(header - 3, TITLE_COL, l.title);
+  put(header - 2, TITLE_COL, l.monthLine);
+  l.columns.forEach((h, i) => put(header, i, h));
+  const first = header + 1;
+  const col = (c: number) => XLSX.utils.encode_col(c);
+  rows.forEach((row, i) => {
+    const at = first + i;
+    const fig = fillFigures(row, input.normOf(row));
+    const takeover = fillOdometerBefore(row) === undefined;
+
+    put(at, 0, { f: `SUBTOTAL(3,$B$${first + 1}:B${at + 1})`, v: i + 1 });
+    put(at, 1, isoToExcelDay(String(row.recordDate)), DATE_Z);
+    put(at, 2, fillDriver(row));
+    put(at, 3, fillPlate(row));
+    put(at, 4, fillLitres(row), LITRES_Z);
+    put(at, 5, blankIf(fillUnitPrice(row)), MONEY_Z);
+    put(at, 6, blankIf(fillAmount(row)), MONEY_Z);
+    put(at, 7, blankIf(fillOdometerBefore(row)), MONEY_Z);
+    put(at, 8, blankIf(fillOdometer(row)), MONEY_Z);
+
+    put(at, 9, takeover ? undefined : fig.kmRun, MONEY_Z);
+    put(at, 10, fillSource(row) === 'outside' ? l.outsidePlace : fillTankName(row));
+    put(at, 11, blankIf(fig.consumption), FIGURE_Z);
+    put(at, 12, blankIf(input.normOf(row)), FIGURE_Z);
+    put(at, 13, blankIf(fig.delta), DELTA_Z);
+    put(at, 14, fig.status ? l.status[fig.status] : '');
+    put(at, 15, fillNote(row));
   });
+  const last = first + rows.length - 1;
+  const total = last + 1;
   const t = fillTotals(rows);
-  out.push([l.total, '', '', '', t.litres, '', t.amount, '', '', t.km]);
-  return out;
+  put(total, 0, l.total);
+  const subtotal = (c: number, v: number) =>
+    rows.length > 0 ? { f: `SUBTOTAL(9,${col(c)}${first + 1}:${col(c)}${last + 1})`, v } : v;
+  put(total, 4, subtotal(4, t.litres), TOTAL_Z);
+  put(total, 6, subtotal(6, t.amount), TOTAL_Z);
+  put(total, 9, subtotal(9, t.km), TOTAL_Z);
+  return { cells, header, last };
 }
 
-export function fuelSummaryRows(input: FuelExportInput): Cell[][] {
+function buildFuelSheet(input: FuelExportInput): XLSX.WorkSheet {
+  const { cells, header, last } = sheetCells(input);
+  const ws: XLSX.WorkSheet = {};
+  let maxR = 0;
+  let maxC = 0;
+  for (const { r, c, cell, z } of cells) {
+    const addr = XLSX.utils.encode_cell({ r, c });
+    if (typeof cell === 'string') ws[addr] = { t: 's', v: cell };
+    else if (typeof cell === 'number') ws[addr] = { t: 'n', v: cell, ...(z && { z }) };
+    else if (cell) ws[addr] = { t: 'n', v: cell.v, f: cell.f, ...(z && { z }) };
+    maxR = Math.max(maxR, r);
+    maxC = Math.max(maxC, c);
+  }
+  ws['!ref'] = XLSX.utils.encode_range({
+    s: { r: 0, c: 0 },
+    e: { r: maxR, c: Math.max(maxC, 15) },
+  });
+  ws['!cols'] = COLUMN_WIDTHS.map((wch) => ({ wch }));
+
+  ws['!autofilter'] = {
+    ref: XLSX.utils.encode_range({
+      s: { r: header, c: 0 },
+      e: { r: Math.max(last, header), c: 15 },
+    }),
+  };
+  return ws;
+}
+
+const SUMMARY_WIDTHS = [
+  5.17, 19.92, 9.25, 8.25, 9.58, 9.58, 9.58, 11.17, 11.17, 11.17, 11.17, 8.25,
+];
+const MONTH_Z = 'mm/yyyy';
+
+function buildSummarySheet(input: FuelExportInput): XLSX.WorkSheet {
   const { labels: l } = input;
-  return [
-    [...l.summaryColumns],
-    ...input.summaries.map((s, i): Cell[] => [
-      i + 1,
-      s.driver ?? '',
-      s.plate,
-      blankIf(s.norm),
-      blankIf(s.figure),
-      blankIf(s.delta),
-      s.status ? l.status[s.status] : '',
-    ]),
+  const [stt, driver, plate, norm, , delta, status] = l.summaryColumns;
+  const ws: XLSX.WorkSheet = {};
+  const put = (r: number, c: number, v: string | number | undefined, z?: string) => {
+    if (v === undefined || v === '') return;
+    const addr = XLSX.utils.encode_cell({ r, c });
+    ws[addr] = typeof v === 'string' ? { t: 's', v } : { t: 'n', v, ...(z && { z }) };
+  };
+  put(1, 0, stt);
+  put(1, 1, driver);
+  put(1, 2, plate);
+  put(1, 3, norm);
+  put(1, 4, l.summaryTitle);
+  put(2, 4, isoToExcelDay(`${input.month}-01`), MONTH_Z);
+  put(2, 5, delta);
+  put(2, 6, status);
+  input.summaries.forEach((s, i) => {
+    const r = 3 + i;
+    put(r, 0, i + 1);
+    put(r, 1, s.driver);
+    put(r, 2, s.plate);
+    put(r, 3, s.norm, FIGURE_Z);
+    put(r, 4, s.figure, FIGURE_Z);
+    put(r, 5, s.delta, FIGURE_Z);
+    put(r, 6, s.status ? l.status[s.status] : undefined);
+  });
+  const last = Math.max(3, 2 + input.summaries.length);
+  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 1, c: 0 }, e: { r: last, c: 10 } });
+  ws['!merges'] = [
+    { s: { r: 1, c: 4 }, e: { r: 1, c: 10 } },
+    { s: { r: 1, c: 3 }, e: { r: 2, c: 3 } },
+    { s: { r: 1, c: 2 }, e: { r: 2, c: 2 } },
+    { s: { r: 1, c: 0 }, e: { r: 2, c: 0 } },
+    { s: { r: 1, c: 1 }, e: { r: 2, c: 1 } },
   ];
+  ws['!cols'] = SUMMARY_WIDTHS.map((wch) => ({ wch }));
+  ws['!autofilter'] = {
+    ref: XLSX.utils.encode_range({ s: { r: 2, c: 0 }, e: { r: last, c: 10 } }),
+  };
+  return ws;
 }
 
 export function buildFuelWorkbook(input: FuelExportInput): XLSX.WorkBook {
-  const sheet = XLSX.utils.aoa_to_sheet(fuelSheetRows(input));
-  const summary = XLSX.utils.aoa_to_sheet(fuelSummaryRows(input));
-
-  const firstRow = fuelSheetRows(input).findIndex((r) => r[0] === input.labels.columns[0]);
-  const lastRow = firstRow + input.rows.length + 1;
-  for (let r = firstRow + 1; r <= lastRow; r++) {
-    for (const [col, z] of [
-      [4, '0.000'],
-      [5, '#,##0'],
-      [6, '#,##0'],
-      [7, '#,##0'],
-      [8, '#,##0'],
-      [9, '#,##0'],
-      [11, '0.00'],
-      [12, '0.00'],
-      [13, '0.00'],
-    ] as const) {
-      const cell = sheet[XLSX.utils.encode_cell({ r, c: col })];
-      if (cell && cell.t === 'n') cell.z = z;
-    }
-  }
-  sheet['!cols'] = [6, 11, 24, 14, 11, 10, 14, 12, 12, 12, 12, 12, 10, 10, 12, 24].map((wch) => ({
-    wch,
-  }));
-  summary['!cols'] = [6, 24, 14, 10, 14, 10, 12].map((wch) => ({ wch }));
+  const sheet = buildFuelSheet(input);
+  const summary = buildSummarySheet(input);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, sheet, input.labels.sheet.slice(0, 31));
   XLSX.utils.book_append_sheet(wb, summary, input.labels.summarySheet.slice(0, 31));

@@ -1,23 +1,39 @@
 {
+  "actions": {
+    "add": "Thêm dòng",
+    "copyFrom": "Chép từ ngày…",
+    "delete": "Xóa dòng",
+    "fill": "Điền xe và tài xế",
+    "insertBelow": "Thêm dòng bên dưới",
+    "moveDown": "Chuyển xuống",
+    "moveUp": "Chuyển lên"
+  },
   "columns": {
+    "actions": "Thao tác",
     "customer": "Khách hàng",
+    "date": "Ngày V/C",
     "delivery": "Nơi giao hàng",
     "driver": "Tên tài xế",
     "index": "STT",
+    "leave": "Nghỉ phép",
     "note": "Ghi chú",
     "pickup": "Nơi lấy hàng",
     "shipmentType": "Nhập/Xuất",
     "truck": "Số xe"
   },
-  "containers_one": "{{count}} cont",
-  "containers_other": "{{count}} cont",
   "day": {
     "label": "Ngày",
     "next": "Ngày sau",
     "previous": "Ngày trước",
     "today": "Hôm nay"
   },
-  "empty": "Chưa có tài xế nào trong danh sách và không có chuyến nào trong ngày này.",
+  "delete": {
+    "body": "Xóa dòng {{name}}? Dòng sẽ biến khỏi bảng của ngày này.",
+    "confirm": "Xóa",
+    "title": "Xóa dòng này?"
+  },
+  "empty": "Ngày này chưa có dòng nào.",
+  "emptyWeek": "Tuần này chưa có dòng nào.",
   "excelColumns": {
     "index": "STT",
     "date": "Ngày V/C",
@@ -30,58 +46,37 @@
     "note": "Ghi chú"
   },
   "exportError": "Không xuất được file Excel.",
-  "free": "Trống",
-  "hired": "Thầu phụ",
+  "filling": "Đang điền các dòng…",
+  "hover": {
+    "createdBy": "Nhập bởi {{name}}",
+    "updatedBy": "Sửa bởi {{name}}"
+  },
   "leave": {
-    "add": "Thêm nghỉ phép",
-    "addTitle": "Nghỉ phép của {{name}}",
-    "clash": "Có chuyến trong ngày nghỉ",
-    "clashShort": "Trùng chuyến",
-    "from": "Từ ngày",
     "label": "Nghỉ phép",
-    "labelRange": "Nghỉ phép {{from}} – {{to}}",
-    "note": "Ghi chú",
-    "remove": "Bỏ nghỉ phép",
-    "removeBody": "Bỏ nghỉ phép của {{name}} từ {{from}} đến {{to}}? Những ngày đó sẽ trở lại trống.",
-    "removeTitle": "Bỏ nghỉ phép này?",
-    "save": "Lưu nghỉ phép",
-    "to": "Đến ngày"
+    "notePlaceholder": "Ghi chú"
   },
-  "loadError": "Không tải được các đơn của ngày này.",
+  "loadError": "Không tải được bảng của ngày này.",
   "notifications": {
-    "leaveError": "Không lưu được nghỉ phép.",
-    "leaveRemoveError": "Không bỏ được nghỉ phép.",
-    "leaveRemoved": "Đã bỏ nghỉ phép.",
-    "leaveSaved": "Đã lưu nghỉ phép."
+    "copied": "Đã chép {{count}} dòng từ ngày {{from}}.",
+    "deleted": "Đã xóa dòng.",
+    "saveError": "Không lưu được dòng này."
   },
-  "openOrder": "Mở đơn {{number}}",
   "retry": "Thử lại",
-  "skipped_one": "{{count}} đơn không xếp được vào ngày nào (không đọc được ngày hoặc chặng) nên không hiện.",
-  "skipped_other": "{{count}} đơn không xếp được vào ngày nào (không đọc được ngày hoặc chặng) nên không hiện.",
-  "summary": {
-    "clash_one": "{{count}} trùng lịch",
-    "clash_other": "{{count}} trùng lịch",
-    "free_one": "{{count}} trống",
-    "free_other": "{{count}} trống",
-    "hired_one": "{{count}} chuyến thầu phụ",
-    "hired_other": "{{count}} chuyến thầu phụ",
-    "onLeave_one": "{{count}} nghỉ phép",
-    "onLeave_other": "{{count}} nghỉ phép",
-    "working_one": "{{count}} đang chạy",
-    "working_other": "{{count}} đang chạy"
+  "shipment": {
+    "in": "Nhập",
+    "out": "Xuất"
   },
   "title": "Tình trạng tài xế",
   "view": {
     "day": "Ngày",
-    "week": "Tuần",
-    "label": "Xem theo"
+    "label": "Xem theo",
+    "week": "Tuần"
   },
   "week": {
     "previous": "Tuần trước",
     "next": "Tuần sau",
     "current": "Tuần này",
     "range": "Tuần {{from}} – {{to}}",
-    "unlisted": "Chưa có trong danh sách",
     "leaveChip": "P",
     "jobs_one": "{{count}} chuyến",
     "jobs_other": "{{count}} chuyến",
@@ -99,5 +94,18 @@
       "leaveDays": "Ngày nghỉ",
       "jobs": "Số chuyến"
     }
+  },
+  "copy": {
+    "title": "Sao chép từ ngày cũ",
+    "pick": "Chọn ngày tham chiếu",
+    "count": "Ngày này có {{count}} dòng (số xe và tên tài xế).",
+    "none": "Ngày này không có dòng nào để chép.",
+    "loading": "Đang tải ngày này…",
+    "confirm": "Chép",
+    "skipped": "Ngày này đã có dòng được nhập, nên không chép."
+  },
+  "picker": {
+    "add": "Thêm “{{value}}”",
+    "empty": "Không có gì khớp"
   }
 }

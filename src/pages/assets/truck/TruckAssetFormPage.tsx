@@ -44,7 +44,7 @@ import { device } from '@credo/base-ui/utils';
 import { DateField } from '@/components/DateField';
 import { EmployeeSelector } from '@/components/selectors';
 import { useInitFormFromFetch } from '@/hooks';
-import { isDriverDepartment, perms } from '@/utils/permission';
+import { isAssignableDriver, perms } from '@/utils/permission';
 import { TRUCK_ASSET_RECORD_TARGET, useTruckAssetStore } from '@/stores/useTruckAssetStore';
 import type {
   Employee,
@@ -66,8 +66,7 @@ const ROUTES_T = ROUTES.ASSETS.TRUCKS;
 
 const TRUCK_TYPE_CATEGORY = 'truck-type';
 
-const driverEmployeeFilter = (e: Employee) =>
-  e.isActive && !e.extra?.isDeleted && isDriverDepartment(e.department);
+const driverEmployeeFilter = (e: Employee) => isAssignableDriver(e);
 
 type InsuranceRow = { id: string; company: string; type: string; expiry: string | null };
 

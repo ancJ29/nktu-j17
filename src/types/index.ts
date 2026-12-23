@@ -24,7 +24,7 @@ export * from './transport-order';
 export * from './transport-route';
 export * from './cost-norm';
 export * from './truck-asset';
-export * from './driver-leave';
+export * from './driver-status';
 export * from './operation-log';
 export * from './odometer-log';
 export * from './odometer-fuel';

@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Button,
+  FileButton,
   Group,
   Select,
   Stack,
@@ -19,6 +20,7 @@ import {
   IconPencil,
   IconPlus,
   IconTrash,
+  IconUpload,
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,11 +38,32 @@ import {
 } from '@/stores/useFuelReportStores';
 import { useTruckAssetStore } from '@/stores/useTruckAssetStore';
 import type { FuelFill, FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
-import { resolveActorId } from '@/utils/activityLogger';
+import { logActivity, resolveActorId } from '@/utils/activityLogger';
+import { deepDiff } from '@/utils/deepDiff';
+import type { TruckAssetRow } from '@/types';
 import { todayInVnDateString } from '@/utils/dateTimeField';
 import { formatLitres, formatNumber } from '@/utils/number';
 import { perms } from '@/utils/permission';
+import * as XLSX from 'xlsx';
 import { exportFuelReportToExcel } from './fuelReportExcel';
+import { FuelImportModal, type ImportProgress } from './FuelImportModal';
+import { FuelNormImportModal } from './FuelNormImportModal';
+import {
+  buildNormWrite,
+  classifyNorms,
+  normSheetName,
+  readNormSheet,
+  type NormPlan,
+  type NormRow,
+} from './fuelNormImport';
+import {
+  classifyImport,
+  fuelSheetNames,
+  readFuelSheet,
+  type ImportColumn,
+  type ImportPlan,
+  type ImportRow,
+} from './fuelReportImport';
 import { FuelTankBlock } from './FuelTankBlock';
 import { FuelTanksTab } from './FuelTanksTab';
 import { MoveModal, TankModal } from './FuelTankModals';
@@ -84,6 +107,8 @@ const canEdit = perms.oilTank.canEdit();
 const canDelete = perms.oilTank.canDelete();
 
 const canExport = perms.oilTank.canView();
+
+const canEditTrucks = perms.truck.canEdit();
 
 const STATUS_COLOR: Record<FuelStatus, string> = { ok: 'green', notYet: 'orange', warning: 'red' };
 const fixed = (n: number | undefined, places = 2) =>
@@ -478,6 +503,229 @@ function FuelReport() {
 
   const defaultDate = monthKeyOf(today) === month ? today : monthStart(month);
 
+  const updateTruck = useTruckAssetStore((s) => s.updateSafely);
+  const [normImp, setNormImp] = useState<{ rows: NormRow[]; error: 'noHeader' | null } | null>(
+    null,
+  );
+  const [normProgress, setNormProgress] = useState<ImportProgress | null>(null);
+  const [normStopped, setNormStopped] = useState<ImportProgress | null>(null);
+  const normTrucks = useMemo(
+    () =>
+      trucks
+        .filter((x) => !x.extra?.isDeleted && x.isActive !== false)
+        .map((x) => ({
+          id: x.id,
+          plate: x.extra?.plateNumber || x.name || x.code,
+          current: normOfTruck(x.id),
+        })),
+    [trucks, normOfTruck],
+  );
+  const normPlan: NormPlan | null = useMemo(
+    () => (normImp && !normImp.error ? classifyNorms(normImp.rows, normTrucks) : null),
+    [normImp, normTrucks],
+  );
+  const onNormFile = async (file: File | null) => {
+    if (!file) return;
+    setNormStopped(null);
+    try {
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const name = normSheetName(wb);
+      if (!name) {
+        notifications.show({ color: 'red', message: tr('fuelReport.normImport.noSheet') });
+        return;
+      }
+      const read = readNormSheet(wb, name, {
+        plate: tr('fuelReport.trucksTab.plate'),
+        norm: tr('fuelReport.trucksTab.norm'),
+      });
+      setNormImp(read.ok ? { rows: read.rows, error: null } : { rows: [], error: read.reason });
+    } catch {
+      notifications.show({ color: 'red', message: tr('fuelReport.normImport.readFailed') });
+    }
+  };
+
+  const confirmNorms = () => {
+    const plan = normPlan;
+    if (!plan) return;
+    const todo = plan.lines.filter((l) => l.verdict.kind === 'change' && l.truckId);
+    setNormStopped(null);
+    setNormProgress({ done: 0, total: todo.length });
+    void enqueue(async () => {
+      let done = 0;
+      try {
+        for (const line of todo) {
+          const fresh = useTruckAssetStore.getState().items.find((x) => x.id === line.truckId);
+          if (!fresh || line.verdict.kind !== 'change') throw new Error('truck gone');
+          const write = buildNormWrite(fresh, line.verdict.to);
+          await updateTruck({ id: fresh.id, version: fresh.version, patch: write });
+          logActivity(
+            'truck.update',
+            fresh.id,
+            deepDiff(
+              { extra: { litersPer100km: (fresh as TruckAssetRow).extra?.litersPer100km } },
+              { extra: { litersPer100km: line.verdict.to } },
+            ),
+          );
+          done += 1;
+          setNormProgress({ done, total: todo.length });
+        }
+        notifications.show({
+          color: 'green',
+          message: tr('fuelReport.normImport.done', { count: done }),
+        });
+        setNormImp(null);
+      } catch {
+        setNormStopped({ done, total: todo.length });
+      } finally {
+        setNormProgress(null);
+      }
+    });
+  };
+
+  type ImportState = {
+    wb: XLSX.WorkBook;
+    sheets: string[];
+    sheet: string;
+    rows: ImportRow[];
+    existing: FuelFill[];
+    error: 'noHeader' | null;
+    loading: boolean;
+  };
+  const [imp, setImp] = useState<ImportState | null>(null);
+  const [impProgress, setImpProgress] = useState<ImportProgress | null>(null);
+  const [impStopped, setImpStopped] = useState<ImportProgress | null>(null);
+
+  const importLabels = useMemo(() => {
+    const keys: ImportColumn[] = [
+      'date',
+      'driver',
+      'plate',
+      'litres',
+      'unitPrice',
+      'amount',
+      'kmBefore',
+      'km',
+      'place',
+      'note',
+    ];
+    return Object.fromEntries(keys.map((k) => [k, tr(`fuelReport.columns.${k}`)])) as Record<
+      ImportColumn,
+      string
+    >;
+  }, [tr]);
+  const importTrucks = useMemo(
+    () => truckOptions.map((o) => ({ id: o.value, plate: o.label })),
+    [truckOptions],
+  );
+  const importTanks = useMemo(() => tanks.map((x) => ({ id: x.id, name: x.code })), [tanks]);
+  const outsideLabel = tr('fuelReport.place.outside');
+
+  const prepareImport = useCallback(
+    async (wb: XLSX.WorkBook, sheets: string[], sheet: string) => {
+      const read = readFuelSheet(wb, sheet, importLabels);
+      if (!read.ok) {
+        setImp({ wb, sheets, sheet, rows: [], existing: [], error: 'noHeader', loading: false });
+        return;
+      }
+      setImp({ wb, sheets, sheet, rows: read.rows, existing: [], error: null, loading: true });
+      const months = [
+        ...new Set(read.rows.flatMap((r) => (r.recordDate ? [monthKeyOf(r.recordDate)] : []))),
+      ];
+      try {
+        const existing = (
+          await Promise.all(months.map((m) => fuelFillsBundle.loadPartition(m)))
+        ).flat();
+        setImp({ wb, sheets, sheet, rows: read.rows, existing, error: null, loading: false });
+      } catch {
+        setImp(null);
+        notifications.show({ color: 'red', message: tr('fuelReport.loadFailed') });
+      }
+    },
+    [importLabels, tr],
+  );
+
+  const onImportFile = async (file: File | null) => {
+    if (!file) return;
+    setImpStopped(null);
+    try {
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const sheets = fuelSheetNames(wb);
+      if (sheets.length === 0) {
+        notifications.show({ color: 'red', message: tr('fuelReport.import.noSheet') });
+        return;
+      }
+      await prepareImport(wb, sheets, sheets[0]!);
+    } catch {
+      notifications.show({ color: 'red', message: tr('fuelReport.import.readFailed') });
+    }
+  };
+
+  const importPlan: ImportPlan | null = useMemo(
+    () =>
+      imp && !imp.error && !imp.loading
+        ? classifyImport(imp.rows, {
+            trucks: importTrucks,
+            tanks: importTanks,
+            existing: imp.existing,
+            outsideLabel,
+          })
+        : null,
+    [imp, importTrucks, importTanks, outsideLabel],
+  );
+
+  const confirmImport = () => {
+    const state = imp;
+    if (!state || !importPlan) return;
+    setImpStopped(null);
+    setImpProgress({ done: 0, total: importPlan.counts.new });
+    void enqueue(async () => {
+      const created: FuelFill[] = [];
+      let total = importPlan.counts.new;
+      try {
+        const fresh = (
+          await Promise.all(importPlan.months.map((m) => fuelFillsBundle.loadPartition(m)))
+        ).flat();
+        const plan = classifyImport(state.rows, {
+          trucks: importTrucks,
+          tanks: importTanks,
+          existing: [
+            ...state.existing.filter((f) => !importPlan.months.includes(monthKeyOf(f.recordDate))),
+            ...fresh,
+          ],
+          outsideLabel,
+        });
+        const todo = plan.lines.filter((l) => l.verdict.kind === 'new' && l.valid);
+        total = todo.length;
+        setImpProgress({ done: 0, total });
+        const actor = resolveActorId() ?? '';
+        for (const line of todo) {
+          const write = buildFillWrite(line.valid!, actor);
+          created.push(
+            await fuelFillsBundle.createSafely({
+              item: write,
+              partitionKey: monthKeyOf(write.recordDate),
+            }),
+          );
+          setImpProgress({ done: created.length, total });
+        }
+        notifications.show({
+          color: 'green',
+          message: tr('fuelReport.import.done', { count: created.length }),
+        });
+        setImp(null);
+      } catch {
+        setImpStopped({ done: created.length, total });
+      } finally {
+        const here = created.filter((f) => monthKeyOf(f.recordDate) === monthRef.current);
+        if (here.length > 0) setRows((prev) => [...prev, ...here]);
+        if (created.some((f) => monthKeyOf(f.recordDate) !== monthRef.current)) {
+          await reloadHistory();
+        }
+        setImpProgress(null);
+      }
+    });
+  };
+
   const exportRows = () => {
     const [y, m] = month.split('-') as [string, string];
     const columns = [
@@ -524,7 +772,9 @@ function FuelReport() {
             out: tr('fuelReport.tankBlock.out'),
             adjustments: tr('fuelReport.tankBlock.adjustments'),
             closing: tr('fuelReport.tankBlock.closing'),
+            sum: tr('fuelReport.tankBlock.sum'),
           },
+          summaryTitle: tr('fuelReport.excel.summaryTitle'),
           summaryColumns: ['stt', 'driver', 'plate', 'norm', 'average', 'delta', 'status'].map(
             (c) => tr(`fuelReport.trucksTab.${c}`),
           ),
@@ -699,6 +949,20 @@ function FuelReport() {
                 >
                   {tr('fuelReport.add')}
                 </Button>
+              )}
+              {canCreate && (
+                <FileButton onChange={(f) => void onImportFile(f)} accept=".xlsx,.xlsm,.xls">
+                  {(props) => (
+                    <Button
+                      {...props}
+                      variant="default"
+                      leftSection={<IconUpload size={14} />}
+                      data-action="import"
+                    >
+                      {tr('fuelReport.import.button')}
+                    </Button>
+                  )}
+                </FileButton>
               )}
               {canExport && (
                 <Button
@@ -891,7 +1155,25 @@ function FuelReport() {
           </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="trucks" pt="md">
-          <FuelTrucksTab summaries={summaries} />
+          <Stack gap="md">
+            {canEditTrucks && (
+              <Group>
+                <FileButton onChange={(f) => void onNormFile(f)} accept=".xlsx,.xlsm,.xls">
+                  {(props) => (
+                    <Button
+                      {...props}
+                      variant="default"
+                      leftSection={<IconUpload size={14} />}
+                      data-action="import-norms"
+                    >
+                      {tr('fuelReport.normImport.button')}
+                    </Button>
+                  )}
+                </FileButton>
+              </Group>
+            )}
+            <FuelTrucksTab summaries={summaries} />
+          </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="tanks" pt="md">
           <FuelTanksTab
@@ -906,6 +1188,35 @@ function FuelReport() {
         </Tabs.Panel>
       </Tabs>
 
+      <FuelNormImportModal
+        opened={normImp !== null}
+        onClose={() => {
+          setNormImp(null);
+          setNormStopped(null);
+        }}
+        plan={normPlan}
+        error={normImp?.error ?? null}
+        loading={false}
+        progress={normProgress}
+        stopped={normStopped}
+        onConfirm={confirmNorms}
+      />
+      <FuelImportModal
+        opened={imp !== null}
+        onClose={() => {
+          setImp(null);
+          setImpStopped(null);
+        }}
+        sheets={imp?.sheets ?? []}
+        sheet={imp?.sheet ?? ''}
+        onSheet={(name) => imp && void prepareImport(imp.wb, imp.sheets, name)}
+        plan={importPlan}
+        error={imp?.error ?? null}
+        loading={imp?.loading ?? false}
+        progress={impProgress}
+        stopped={impStopped}
+        onConfirm={confirmImport}
+      />
       {modal && (
         <FuelFillModal
           opened

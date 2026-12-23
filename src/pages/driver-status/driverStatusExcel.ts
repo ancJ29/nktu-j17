@@ -1,12 +1,11 @@
 import * as XLSX from 'xlsx';
-import { jobNote, type BoardRow, type DayBoard } from './buildDayBoard';
+import type { SheetLine } from './buildDaySheet';
 
 export type DriverStatusExportLabels = {
   columns: readonly string[];
   leave: string;
-  free: string;
-  hired: string;
-  containers: (count: number) => string;
+
+  shipment: { in: string; out: string };
 };
 
 type Cell = string | number | null;
@@ -20,66 +19,41 @@ export function excelSerial(day: string): number {
   return Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(1899, 11, 30)) / 86400000);
 }
 
-function linesOf(
-  row: BoardRow,
-  labels: DriverStatusExportLabels,
-): Array<{ truck: string; driver: string; rest: Cell[] | 'leave' | 'free'; text?: string }> {
-  const truck = (plate?: string) => row.driver?.truckPlate || row.driver?.truckCode || plate || '';
-  const driver = (name?: string) => row.driver?.name ?? name ?? '';
-  const out: ReturnType<typeof linesOf> = [];
-  for (const l of row.leaves) {
-    out.push({
-      truck: truck(),
-      driver: driver(),
-      rest: 'leave',
-      text: l.note ? `${labels.leave} – ${l.note}` : labels.leave,
-    });
-  }
-  for (const j of row.jobs) {
-    out.push({
-      truck: truck(j.plate),
-      driver: driver(j.driverName),
-      rest: [
-        j.customer,
-        j.shipmentType,
-        j.pickup,
-        j.delivery,
-        jobNote(j, { containers: labels.containers, hired: labels.hired }),
-      ],
-    });
-  }
-  if (out.length === 0) {
-    out.push({ truck: truck(), driver: driver(), rest: 'free', text: labels.free });
-  }
-  return out;
-}
-
 export function daySheet(
-  board: DayBoard,
+  lines: readonly SheetLine[],
   day: string,
   labels: DriverStatusExportLabels,
 ): { rows: Cell[][]; merges: XLSX.Range[] } {
   const rows: Cell[][] = [[...labels.columns]];
   const merges: XLSX.Range[] = [];
-  board.rows.forEach((row, i) => {
-    linesOf(row, labels).forEach((line, k) => {
-      const lead: Cell[] = [k === 0 ? i + 1 : '', excelSerial(day), line.truck, line.driver];
-      if (line.rest === 'leave' || line.rest === 'free') {
-        rows.push([...lead, line.text ?? '', '', '', '', '']);
-        merges.push({
-          s: { r: rows.length - 1, c: FIRST_JOB_COL },
-          e: { r: rows.length - 1, c: LAST_JOB_COL },
-        });
-      } else {
-        rows.push([...lead, ...line.rest]);
-      }
-    });
-  });
+  for (const l of lines) {
+    const lead: Cell[] = [l.stt, excelSerial(day), l.truck, l.driver];
+    if (l.leave) {
+      rows.push([...lead, l.note ? `${labels.leave} – ${l.note}` : labels.leave, '', '', '', '']);
+      merges.push({
+        s: { r: rows.length - 1, c: FIRST_JOB_COL },
+        e: { r: rows.length - 1, c: LAST_JOB_COL },
+      });
+    } else {
+      rows.push([
+        ...lead,
+        l.customer,
+        l.shipmentType ? labels.shipment[l.shipmentType] : '',
+        l.pickup,
+        l.delivery,
+        l.note,
+      ]);
+    }
+  }
   return { rows, merges };
 }
 
-function sheetOf(board: DayBoard, day: string, labels: DriverStatusExportLabels): XLSX.WorkSheet {
-  const { rows, merges } = daySheet(board, day, labels);
+function sheetOf(
+  lines: readonly SheetLine[],
+  day: string,
+  labels: DriverStatusExportLabels,
+): XLSX.WorkSheet {
+  const { rows, merges } = daySheet(lines, day, labels);
   const sheet = XLSX.utils.aoa_to_sheet(rows);
   for (let r = 1; r < rows.length; r++) {
     const cell = sheet[XLSX.utils.encode_cell({ r, c: 1 })];
@@ -92,22 +66,22 @@ function sheetOf(board: DayBoard, day: string, labels: DriverStatusExportLabels)
 
 export function buildDriverStatusWorkbook(
   days: readonly string[],
-  boards: readonly DayBoard[],
+  sheets: readonly (readonly SheetLine[])[],
   labels: DriverStatusExportLabels,
 ): XLSX.WorkBook {
   const wb = XLSX.utils.book_new();
   days.forEach((day, i) => {
-    XLSX.utils.book_append_sheet(wb, sheetOf(boards[i], day, labels), dayLabel(day));
+    XLSX.utils.book_append_sheet(wb, sheetOf(sheets[i], day, labels), dayLabel(day));
   });
   return wb;
 }
 
 export function exportDriverStatusToExcel(
   days: readonly string[],
-  boards: readonly DayBoard[],
+  sheets: readonly (readonly SheetLine[])[],
   labels: DriverStatusExportLabels,
 ): string {
   const name = `tinh-trang-tai-xe_${days.length > 1 ? `${days[0]}_${days[days.length - 1]}` : days[0]}.xlsx`;
-  XLSX.writeFile(buildDriverStatusWorkbook(days, boards, labels), name);
+  XLSX.writeFile(buildDriverStatusWorkbook(days, sheets, labels), name);
   return name;
 }

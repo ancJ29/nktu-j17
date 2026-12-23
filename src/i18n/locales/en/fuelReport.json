@@ -26,14 +26,43 @@
   "edit": "Edit",
   "empty": "No fills in this month yet.",
   "excel": {
+    "monthLine": "MONTH {{month}}/{{year}}",
     "sheet": "FUEL (M{{month}})",
-    "summarySheet": "NORMS + SUMMARY",
-    "monthLine": "MONTH {{month}}/{{year}}"
+    "summarySheet": "DM + TH TRONG THANG",
+    "summaryTitle": "Average fuel consumption"
   },
   "exportFailed": "Could not export to Excel.",
   "hover": {
     "createdBy": "Entered by {{name}}",
     "updatedBy": "Edited by {{name}}"
+  },
+  "import": {
+    "button": "Import from Excel",
+    "title": "Import fills from Excel",
+    "sheet": "Sheet",
+    "noSheet": "This file has no visible “ĐỔ DẦU” sheet.",
+    "noHeader": "No header row (Date, Plate, Litres…) found on this sheet.",
+    "readFailed": "This Excel file could not be read.",
+    "counts": "{{new}} new · {{have}} already stored · {{refused}} not imported",
+    "row": "Row",
+    "result": "Result",
+    "new": "New",
+    "have": "Already stored",
+    "refused": "Not imported: {{why}}",
+    "why": {
+      "noDate": "no date, or a wrong one",
+      "noLitres": "no litres",
+      "noTruck": "plate “{{plate}}” is in no truck of the list",
+      "manyTrucks": "plate “{{plate}}” matches more than one truck",
+      "noPlace": "no place",
+      "noTank": "place “{{place}}” is in no tank of the list"
+    },
+    "confirm": "Import {{count}} rows",
+    "nothing": "Nothing to import.",
+    "hint": "Only the fills are read. The tanks (openings, deliveries, corrections) are still typed in the tanks tab. Rows already stored are skipped, so importing the same file twice adds nothing.",
+    "progress": "Importing {{done}} / {{total}}",
+    "done": "Imported {{count}} rows.",
+    "stopped": "Stopped after {{done}} / {{total}} rows because a write was refused. Open the file again to carry on: rows already stored are skipped."
   },
   "issue": {
     "dateMissing": "Pick a date.",
@@ -74,6 +103,34 @@
     "note": "Note",
     "tank": "Tank"
   },
+  "normImport": {
+    "button": "Import norms",
+    "title": "Import norms from Excel",
+    "note": "A norm belongs to one truck, not to a month: changing it regrades every month of that truck. Only the Norm column is read; a truck’s driver does not change.",
+    "noSheet": "This file has no visible “DM + TH TRONG THANG” sheet.",
+    "noHeader": "No header row (Plate, Norm) found on this sheet.",
+    "readFailed": "This Excel file could not be read.",
+    "counts": "{{change}} to change · {{same}} unchanged · {{refused}} not imported",
+    "row": "Row",
+    "plate": "Plate",
+    "norm": "Norm (file)",
+    "result": "Result",
+    "change": "Change {{from}} → {{to}}",
+    "same": "Unchanged",
+    "refused": "Not imported: {{why}}",
+    "none": "none",
+    "why": {
+      "noTruck": "plate “{{plate}}” is in no truck of the list",
+      "manyTrucks": "plate “{{plate}}” matches more than one truck",
+      "noNorm": "no norm (blank, or not above 0)",
+      "twice": "plate “{{plate}}” has two rows in the file"
+    },
+    "confirm": "Update {{count}} trucks",
+    "nothing": "Nothing to import.",
+    "progress": "Updating {{done}} / {{total}}",
+    "done": "Updated the norm of {{count}} trucks.",
+    "stopped": "Stopped after {{done}} / {{total}} trucks because a write was refused (the truck was changed elsewhere). Open the file again to carry on: the trucks already updated show “Unchanged”."
+  },
   "place": {
     "outside": "Outside"
   },
@@ -107,6 +164,7 @@
     "deliveries": "In",
     "out": "Out",
     "outside": "Filled outside",
+    "sum": "∑ All tanks",
     "tank": "Tank"
   },
   "tankState": {

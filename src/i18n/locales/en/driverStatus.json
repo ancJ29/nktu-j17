@@ -1,23 +1,39 @@
 {
+  "actions": {
+    "add": "Add line",
+    "copyFrom": "Copy from a day…",
+    "delete": "Delete line",
+    "fill": "Fill trucks and drivers",
+    "insertBelow": "Insert a line below",
+    "moveDown": "Move down",
+    "moveUp": "Move up"
+  },
   "columns": {
+    "actions": "Actions",
     "customer": "Customer",
+    "date": "Date",
     "delivery": "Delivery place",
     "driver": "Driver",
     "index": "No.",
+    "leave": "On leave",
     "note": "Note",
     "pickup": "Pickup place",
     "shipmentType": "Import/Export",
     "truck": "Truck"
   },
-  "containers_one": "{{count}} cont",
-  "containers_other": "{{count}} cont",
   "day": {
     "label": "Day",
     "next": "Next day",
     "previous": "Previous day",
     "today": "Today"
   },
-  "empty": "No drivers are listed yet, and no job falls on this day.",
+  "delete": {
+    "body": "Delete the line {{name}}? It disappears from this day's sheet.",
+    "confirm": "Delete",
+    "title": "Delete this line?"
+  },
+  "empty": "This day has no lines yet.",
+  "emptyWeek": "This week has no lines yet.",
   "excelColumns": {
     "index": "No.",
     "date": "Date",
@@ -30,58 +46,37 @@
     "note": "Note"
   },
   "exportError": "The Excel file could not be written.",
-  "free": "Free",
-  "hired": "Subcontractor",
+  "filling": "Filling the lines…",
+  "hover": {
+    "createdBy": "Typed by {{name}}",
+    "updatedBy": "Edited by {{name}}"
+  },
   "leave": {
-    "add": "Add leave",
-    "addTitle": "Leave for {{name}}",
-    "clash": "Has a job on a leave day",
-    "clashShort": "Job clash",
-    "from": "From",
     "label": "On leave",
-    "labelRange": "On leave {{from}} – {{to}}",
-    "note": "Note",
-    "remove": "Remove leave",
-    "removeBody": "Remove the leave of {{name}} from {{from}} to {{to}}? The days are then free again.",
-    "removeTitle": "Remove this leave?",
-    "save": "Save leave",
-    "to": "To"
+    "notePlaceholder": "Note"
   },
-  "loadError": "The day's orders could not be loaded.",
+  "loadError": "This day's sheet could not be loaded.",
   "notifications": {
-    "leaveError": "The leave could not be saved.",
-    "leaveRemoveError": "The leave could not be removed.",
-    "leaveRemoved": "Leave removed.",
-    "leaveSaved": "Leave saved."
+    "copied": "Copied {{count}} lines from {{from}}.",
+    "deleted": "Line deleted.",
+    "saveError": "The line could not be saved."
   },
-  "openOrder": "Open order {{number}}",
-  "retry": "Try again",
-  "skipped_one": "{{count}} order could not be placed on a day (no readable date or legs) and is not shown.",
-  "skipped_other": "{{count}} orders could not be placed on a day (no readable date or legs) and are not shown.",
-  "summary": {
-    "clash_one": "{{count}} clash",
-    "clash_other": "{{count}} clashes",
-    "free_one": "{{count}} free",
-    "free_other": "{{count}} free",
-    "hired_one": "{{count}} subcontractor job",
-    "hired_other": "{{count}} subcontractor jobs",
-    "onLeave_one": "{{count}} on leave",
-    "onLeave_other": "{{count}} on leave",
-    "working_one": "{{count}} working",
-    "working_other": "{{count}} working"
+  "retry": "Retry",
+  "shipment": {
+    "in": "Import",
+    "out": "Export"
   },
   "title": "Driver status",
   "view": {
     "day": "Day",
-    "week": "Week",
-    "label": "View"
+    "label": "View by",
+    "week": "Week"
   },
   "week": {
     "previous": "Previous week",
     "next": "Next week",
     "current": "This week",
     "range": "Week {{from}} – {{to}}",
-    "unlisted": "Not on the list",
     "leaveChip": "L",
     "jobs_one": "{{count}} job",
     "jobs_other": "{{count}} jobs",
@@ -95,9 +90,22 @@
       "sun": "Sun"
     },
     "totals": {
-      "jobDays": "Days working",
-      "leaveDays": "Days on leave",
+      "jobDays": "Working days",
+      "leaveDays": "Leave days",
       "jobs": "Jobs"
     }
+  },
+  "copy": {
+    "title": "Copy from a day",
+    "pick": "Pick the day to copy",
+    "count": "That day has {{count}} lines (truck and driver).",
+    "none": "That day has no lines to copy.",
+    "loading": "Reading that day…",
+    "confirm": "Copy",
+    "skipped": "This day already has typed lines, so nothing was copied."
+  },
+  "picker": {
+    "add": "Add “{{value}}”",
+    "empty": "Nothing matches"
   }
 }

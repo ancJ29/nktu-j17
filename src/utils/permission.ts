@@ -423,6 +423,12 @@ export function isDriverDepartment(department?: string): boolean {
   return !!department && driverDepartmentsSet.has(department);
 }
 
+export const isAssignableDriver = (e: {
+  isActive: boolean;
+  department?: string;
+  extra?: { isDeleted?: boolean };
+}): boolean => e.isActive && !e.extra?.isDeleted && isDriverDepartment(e.department);
+
 export function hasBulkImportForProducts() {
   return featureFlags?.products?.bulkImport ?? false;
 }
