@@ -1,5 +1,3 @@
-import { featureFlags } from '@/config';
-import { useMaterialInventoryV2Store } from '@/stores/useMaterialInventoryV2Store';
 import { useProductInventoryV2Store } from '@/stores/useProductInventoryV2Store';
 import type { SalesOrderV2ItemType } from '@/types/sales-order-v2';
 import { forecastOf } from '../master-data/stockLevel';
@@ -30,17 +28,11 @@ export function useSalesOrderLineStock(): {
   readonly pending: boolean;
 } {
   const productStock = useInventoryV2(useProductInventoryV2Store, true);
-  const materialStock = useInventoryV2(
-    useMaterialInventoryV2Store,
-    featureFlags.materialsV2.enabled,
-  );
 
   return {
-    pending: !productStock.ready || !materialStock.ready,
+    pending: !productStock.ready,
     read: (line, orderId) => {
-      const row = (line.itemType === 'material' ? materialStock : productStock).byItemId.get(
-        line.itemId,
-      );
+      const row = productStock.byItemId.get(line.itemId);
       if (!row) return null;
       const held = orderId
         ? (row.outgoingBy?.find((entry) => entry.orderId === orderId)?.quantity ?? 0)

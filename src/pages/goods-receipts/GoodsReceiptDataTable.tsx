@@ -8,11 +8,9 @@ import type { GoodsReceipt, GoodsReceiptExtra } from '@/types';
 import { DataTable } from '@credo/base-ui/components';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import { findStatus } from './goodsReceiptStatuses';
-import { isLocationsEnabled, tableDensity } from '@/utils/permission';
+import { tableDensity } from '@/utils/permission';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { useColumnWidths } from '@/hooks/useColumnWidths';
-
-const locationsEnabled = isLocationsEnabled();
 
 type Props = {
   readonly receipts: GoodsReceipt[];
@@ -63,11 +61,6 @@ export function GoodsReceiptDataTable({ receipts, isLoading, viewportRef, onShow
             <Text fz="md" fw={500} lh={1.25} lineClamp={1}>
               {item.vendorName}
             </Text>
-            {locationsEnabled && item.locationName && (
-              <Text size="xs" c="dimmed" lineClamp={1}>
-                {item.locationName}
-              </Text>
-            )}
           </Stack>
         ),
       },

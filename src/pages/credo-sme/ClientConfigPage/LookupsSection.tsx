@@ -16,7 +16,7 @@ export function LookupsSection({
         checked={value.enabled}
         onChange={(e) => onChange({ ...value, enabled: e.currentTarget.checked })}
         label="Meta-data manager"
-        description="One page for every lookup category the client uses — units, product and material categories, truck types. Root users only, wherever it appears in the menu."
+        description="One page for every lookup category the client uses — units, product categories, truck types. Root users only, wherever it appears in the menu."
       />
 
       <MultiSelect

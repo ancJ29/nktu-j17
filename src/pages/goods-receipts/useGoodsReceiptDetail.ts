@@ -450,8 +450,6 @@ export function useGoodsReceiptDetail(t: TFunction): UseGoodsReceiptDetailReturn
     const copyFrom: GoodsReceiptCopyFrom = {
       vendorCode: receipt.vendorCode,
       vendorName: receipt.vendorName,
-      locationCode: receipt.locationCode,
-      locationName: receipt.locationName,
       reference: receipt.reference || '',
       notes: receipt.notes || '',
       assignedTo: receipt.extra?.assignedTo,

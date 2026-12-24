@@ -3,13 +3,11 @@ import { cacheGet, cacheSet } from '@/utils/appCache';
 import { resolveClientCode } from '@/config/client-code';
 import { logger } from '@credo/base-ui/utils';
 import type { CMngtMasterDataHashes } from '@credo/connectors/types';
-import { DEFAULT_LOCATION_CODE, type Location, type LocationExtra } from '@/types';
 import type { EntityStore } from './createEntityStore';
 import { employeesOnOwnRegister, useEmployeeStore } from './useEmployeeStore';
 import { useProductStore } from './useProductStore';
 import { useCustomerStore } from './useCustomerStore';
 import { useVendorStore } from './useVendorStore';
-import { useLocationStore } from './useLocationStore';
 
 let inflightPromise: Promise<void> | null = null;
 
@@ -36,7 +34,6 @@ async function hydrateAllFromCache(): Promise<void> {
   await Promise.all([
     useEmployeeStore.getState().hydrateFromCache(),
     useProductStore.getState().hydrateFromCache(),
-    useLocationStore.getState().hydrateFromCache(),
   ]);
 }
 
@@ -46,8 +43,6 @@ function buildHashesToSend(cached: CMngtMasterDataHashes): CMngtMasterDataHashes
     out.employees = cached.employees;
   if (cached.products && useProductStore.getState().items.length > 0)
     out.products = cached.products;
-  if (cached.locations && useLocationStore.getState().items.length > 0)
-    out.locations = cached.locations;
   return out;
 }
 
@@ -59,7 +54,6 @@ const HASH_KEY_TO_STORE: ReadonlyArray<
 > = [
   ['employees', useEmployeeStore],
   ['products', useProductStore],
-  ['locations', useLocationStore],
 ];
 
 function applyListHashes(hashes: CMngtMasterDataHashes): void {
@@ -88,7 +82,6 @@ async function doLoad(): Promise<void> {
     const res = await cMngtConnector.getAllMasterData({
       ...(toSend.employees && { employeesHash: toSend.employees }),
       ...(toSend.products && { productsHash: toSend.products }),
-      ...(toSend.locations && { locationsHash: toSend.locations }),
     });
 
     if (res.changed) {
@@ -97,7 +90,6 @@ async function doLoad(): Promise<void> {
       if (u.employees && !employeesOnOwnRegister)
         useEmployeeStore.getState().setItems(u.employees as never[]);
       if (u.products) useProductStore.getState().setItems(u.products as never[]);
-      if (u.locations) useLocationStore.getState().setItems(u.locations as never[]);
     }
 
     applyListHashes(res.hashes);
@@ -118,8 +110,6 @@ async function doLoad(): Promise<void> {
     ensureStoresInitialized();
   }
 
-  void ensureDefaultLocation();
-
   await Promise.all([vendorsReady, customersReady]);
 }
 
@@ -128,7 +118,6 @@ function ensureStoresInitialized(): void {
   initIfEmpty(useProductStore);
   initIfEmpty(useCustomerStore);
   initIfEmpty(useVendorStore);
-  initIfEmpty(useLocationStore);
 }
 
 function initIfEmpty<T extends { id: string }>(store: {
@@ -136,19 +125,4 @@ function initIfEmpty<T extends { id: string }>(store: {
 }): void {
   const state = store.getState();
   if (!state.initialized) state.setItems(state.items);
-}
-
-async function ensureDefaultLocation(): Promise<void> {
-  const store = useLocationStore.getState();
-  if (store.items.length > 0) return;
-  try {
-    const res = await cMngtConnector.createLocation<LocationExtra>({
-      name: 'Default location',
-      code: DEFAULT_LOCATION_CODE,
-    });
-    store.upsertItem(res.location as Location);
-    logger.debug('Master data: seeded DEFAULT location');
-  } catch (e) {
-    logger.error('Failed to seed DEFAULT location', e);
-  }
 }

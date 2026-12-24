@@ -20,18 +20,12 @@ export type NavId =
   | 'cost-norms'
   | 'driver-status'
   | 'product-catalog'
-  | 'materials-catalog'
   | 'warehouse'
-  | 'warehouse-locations'
   | 'warehouse-product-inventory'
-  | 'warehouse-material-inventory'
-  | 'warehouse-receipts'
-  | 'warehouse-delivery-notes'
   | 'partners'
   | 'payments'
   | 'configuration'
   | 'configuration-products'
-  | 'configuration-materials'
   | 'configuration-customers'
   | 'configuration-vendors'
   | 'configuration-app-config'
@@ -39,7 +33,6 @@ export type NavId =
   | 'vendors-v2'
   | 'customers-v2'
   | 'products-v2'
-  | 'materials-v2'
   | 'goods-receipts-v2'
   | 'sales-orders-v2'
   | 'delivery-notes-v2'
@@ -168,12 +161,6 @@ export const NAV_REGISTRY: Record<NavId, NavRegistryEntry> = {
     label: 'Products',
     defaultIcon: IconName.Package,
   },
-  'configuration-materials': {
-    path: ROUTES.MATERIALS.LIST,
-    labelKey: 'configuration.materials',
-    label: 'Materials',
-    defaultIcon: IconName.Box,
-  },
   'configuration-customers': {
     path: ROUTES.CUSTOMERS.LIST,
     labelKey: 'common.labels.customer',
@@ -192,44 +179,15 @@ export const NAV_REGISTRY: Record<NavId, NavRegistryEntry> = {
     label: 'Product Catalog',
     defaultIcon: IconName.Category,
   },
-  'materials-catalog': {
-    labelKey: 'nav.materialsCatalog',
-    label: 'Materials Catalog',
-    defaultIcon: IconName.Box,
-  },
   warehouse: {
     labelKey: 'nav.warehouse',
     label: 'Warehouse',
-    defaultIcon: IconName.BuildingWarehouse,
-  },
-  'warehouse-locations': {
-    path: ROUTES.LOCATIONS.LIST,
-    labelKey: 'locations.title',
-    label: 'Locations',
     defaultIcon: IconName.BuildingWarehouse,
   },
   'warehouse-product-inventory': {
     path: ROUTES.INVENTORY.PRODUCTS,
     labelKey: 'common.labels.productInventory',
     label: 'Product Inventory',
-    defaultIcon: IconName.Package,
-  },
-  'warehouse-material-inventory': {
-    path: ROUTES.INVENTORY.MATERIALS,
-    labelKey: 'materialInventory.title',
-    label: 'Material Inventory',
-    defaultIcon: IconName.Box,
-  },
-  'warehouse-receipts': {
-    path: ROUTES.WAREHOUSE_RECEIPTS.LIST,
-    labelKey: 'warehouseReceipt.title',
-    label: 'Warehouse Receipts',
-    defaultIcon: IconName.Package,
-  },
-  'warehouse-delivery-notes': {
-    path: ROUTES.WAREHOUSE_DELIVERY_NOTES.LIST,
-    labelKey: 'warehouseDeliveryNote.title',
-    label: 'Delivery Notes',
     defaultIcon: IconName.Package,
   },
   partners: {
@@ -277,12 +235,6 @@ export const NAV_REGISTRY: Record<NavId, NavRegistryEntry> = {
     labelKey: 'nav.productsV2',
     label: 'Products (v2)',
     defaultIcon: IconName.Package,
-  },
-  'materials-v2': {
-    path: ROUTES.MATERIALS_V2.LIST,
-    labelKey: 'nav.materialsV2',
-    label: 'Materials (v2)',
-    defaultIcon: IconName.Box,
   },
 
   'goods-receipts-v2': {
@@ -365,18 +317,8 @@ const DEFAULT_PC_STRUCTURE: NavStructureItem[] = [
     subs: ['configuration-products'],
   },
   {
-    id: 'materials-catalog',
-    subs: ['configuration-materials'],
-  },
-  {
     id: 'warehouse',
-    subs: [
-      'warehouse-locations',
-      'warehouse-product-inventory',
-      'warehouse-material-inventory',
-      'warehouse-receipts',
-      'warehouse-delivery-notes',
-    ],
+    subs: ['warehouse-product-inventory'],
   },
   'truck-assets',
   'oil-tanks',
@@ -407,13 +349,7 @@ const DEFAULT_MOBILE_STRUCTURE: NavStructureItem[] = [
 
   {
     id: 'warehouse',
-    subs: [
-      'warehouse-locations',
-      'warehouse-product-inventory',
-      'warehouse-material-inventory',
-      'warehouse-receipts',
-      'warehouse-delivery-notes',
-    ],
+    subs: ['warehouse-product-inventory'],
   },
   'truck-assets',
   'oil-tanks',
@@ -429,23 +365,17 @@ type FeatureFlags = {
   employees?: { enabled?: boolean; selfManage?: boolean };
   permissionManagement?: { enabled?: boolean; rootUserOnly?: boolean };
   products?: { enabled?: boolean };
-  materials?: { enabled?: boolean };
   customers?: { enabled?: boolean };
   vendors?: { enabled?: boolean };
   salesOrders?: { enabled?: boolean };
   deliveryRequests?: { enabled?: boolean };
   goodsReceipts?: { enabled?: boolean };
   purchaseOrders?: { enabled?: boolean };
-  warehouseReceipts?: { enabled?: boolean };
-  warehouseDeliveryNotes?: { enabled?: boolean };
   transportOrders?: { enabled?: boolean };
-  locations?: { enabled?: boolean };
   productInventory?: { enabled?: boolean };
-  materialInventory?: { enabled?: boolean };
   vendorsV2?: { enabled?: boolean };
   customersV2?: { enabled?: boolean };
   productsV2?: { enabled?: boolean };
-  materialsV2?: { enabled?: boolean };
   goodsReceiptsV2?: { enabled?: boolean };
   salesOrdersV2?: { enabled?: boolean };
   deliveryNotesV2?: { enabled?: boolean };
@@ -465,7 +395,6 @@ const NAV_FEATURE_GATES: Partial<Record<NavId, (flags: FeatureFlags) => boolean>
     (f.employees?.selfManage ?? false) &&
     (f.permissionManagement?.enabled ?? false),
   'configuration-products': (f) => f.products?.enabled ?? false,
-  'configuration-materials': (f) => f.materials?.enabled ?? false,
   'configuration-customers': (f) => f.customers?.enabled ?? false,
   'configuration-vendors': (f) => f.vendors?.enabled ?? false,
   'sales-orders': (f) => f.salesOrders?.enabled ?? false,
@@ -484,15 +413,10 @@ const NAV_FEATURE_GATES: Partial<Record<NavId, (flags: FeatureFlags) => boolean>
   'cost-norms': (f) => f.transportOrders?.enabled ?? false,
 
   'driver-status': (f) => f.transportOrders?.enabled ?? false,
-  'warehouse-locations': (f) => f.locations?.enabled ?? false,
   'warehouse-product-inventory': (f) => f.productInventory?.enabled ?? false,
-  'warehouse-material-inventory': (f) => f.materialInventory?.enabled ?? false,
-  'warehouse-receipts': (f) => f.warehouseReceipts?.enabled ?? false,
-  'warehouse-delivery-notes': (f) => f.warehouseDeliveryNotes?.enabled ?? false,
   'vendors-v2': (f) => f.vendorsV2?.enabled ?? false,
   'customers-v2': (f) => f.customersV2?.enabled ?? false,
   'products-v2': (f) => f.productsV2?.enabled ?? false,
-  'materials-v2': (f) => f.materialsV2?.enabled ?? false,
   'goods-receipts-v2': (f) => f.goodsReceiptsV2?.enabled ?? false,
   'sales-orders-v2': (f) => f.salesOrdersV2?.enabled ?? false,
   'delivery-notes-v2': (f) => f.deliveryNotesV2?.enabled ?? false,
@@ -518,20 +442,14 @@ export const NAV_PERMISSION_MODULE: Partial<Record<NavId, string>> = {
   'cost-norms': 'costNorm',
   'driver-status': 'transportOrder',
   'configuration-products': 'product',
-  'configuration-materials': 'material',
   'configuration-customers': 'customer',
   'configuration-vendors': 'vendor',
-  'warehouse-locations': 'location',
   'warehouse-product-inventory': 'productInventory',
-  'warehouse-material-inventory': 'materialInventory',
-  'warehouse-receipts': 'warehouseReceipt',
-  'warehouse-delivery-notes': 'warehouseDeliveryNote',
 
   'vendors-v2': 'vendor',
 
   'customers-v2': 'customer',
   'products-v2': 'product',
-  'materials-v2': 'material',
 
   'goods-receipts-v2': 'goodsReceipt',
   'sales-orders-v2': 'salesOrder',
@@ -895,16 +813,13 @@ export const defaultNavigation = buildNavigation({
   features: {
     employees: { enabled: true },
     products: { enabled: true },
-    materials: { enabled: true },
     customers: { enabled: true },
     vendors: { enabled: true },
     salesOrders: { enabled: true },
     deliveryRequests: { enabled: true },
     goodsReceipts: { enabled: true },
     transportOrders: { enabled: true },
-    locations: { enabled: true },
     productInventory: { enabled: true },
-    materialInventory: { enabled: true },
     trucks: { enabled: true },
     lookupV2: { enabled: true },
   },

@@ -1,6 +1,6 @@
 import { useMemo, type Ref } from 'react';
 import { Badge, Box, Group, HoverCard, Loader, Stack, Text, Tooltip } from '@mantine/core';
-import { IconAlertTriangle, IconMapPin } from '@tabler/icons-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { ProductSetBadge } from '@/components/ProductSetBadge';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,9 +12,8 @@ import {
 import { formatDate, formatDateTime, formatTime } from '@/utils/dateFormat';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { lookupLabelOf, useLookupV2Labels, type InboundEntry } from '@/hooks';
-import type { Location, Product, ProductInventorySummary } from '@/types';
-import { isDefaultLocation } from '@/types';
-import { isLocationsEnabled, tableDensity } from '@/utils/permission';
+import type { Product, ProductInventorySummary } from '@/types';
+import { tableDensity } from '@/utils/permission';
 import { ProductThumb } from '../products/ProductThumb';
 import { GoodsReceiptLink } from '@/components/GoodsReceiptLink';
 import { InventoryRecheckBadge } from '@/components/inventory/InventoryRecheckBadge';
@@ -35,11 +34,9 @@ import {
 import type { StockMovementSource } from './useStockMovement';
 
 const imagesEnabled = hasImagesForProducts();
-const locationsEnabled = isLocationsEnabled();
 
 type Props = {
   readonly summaries: ProductInventorySummary[];
-  readonly locations: Location[];
   readonly isLoading?: boolean;
   readonly onRowClick: (product: Product) => void;
 
@@ -281,7 +278,6 @@ function OutgoingDropdown({
 
 export function ProductInventoryDataTable({
   summaries,
-  locations,
   isLoading,
   onRowClick,
   inboundIndex,
@@ -299,12 +295,6 @@ export function ProductInventoryDataTable({
   const { t } = useTranslation();
   const resizableColumns = useColumnWidths('product-inventory');
   const unitLabels = useLookupV2Labels('product-unit');
-
-  const locationByCode = useMemo(() => {
-    const m = new Map<string, Location>();
-    for (const l of locations) m.set(l.code, l);
-    return m;
-  }, [locations]);
 
   const columns = useMemo(
     () =>
@@ -365,53 +355,6 @@ export function ProductInventoryDataTable({
             );
           },
         },
-        ...(locationsEnabled
-          ? [
-              {
-                key: 'location',
-                header: t('common.labels.location'),
-                render: (s: ProductInventorySummary) => {
-                  if (s.rows.length === 0) {
-                    return (
-                      <Text size="xs" c="dimmed">
-                        —
-                      </Text>
-                    );
-                  }
-                  if (s.rows.length === 1) {
-                    const r = s.rows[0];
-                    if (isDefaultLocation(r.locationCode)) {
-                      return (
-                        <Group gap={6} wrap="nowrap">
-                          <IconMapPin size={14} color="var(--mantine-color-dimmed)" />
-                          <Badge variant="default" size="sm" radius="sm" tt="lowercase">
-                            {t('productInventory.defaultLocationBadge')}
-                          </Badge>
-                        </Group>
-                      );
-                    }
-                    const l = locationByCode.get(r.locationCode);
-                    return (
-                      <Group gap={6} wrap="nowrap">
-                        <IconMapPin size={14} color="var(--mantine-color-dimmed)" />
-                        <Text size="sm" fw="bold">
-                          {l?.name ?? r.locationCode}
-                        </Text>
-                      </Group>
-                    );
-                  }
-                  return (
-                    <Group gap={6} wrap="nowrap">
-                      <IconMapPin size={14} color="var(--mantine-color-dimmed)" />
-                      <Badge variant="light" color="gray" size="sm" radius="sm" tt="lowercase">
-                        {t('common.columns.locationCount', { count: s.rows.length })}
-                      </Badge>
-                    </Group>
-                  );
-                },
-              },
-            ]
-          : []),
 
         {
           key: 'minStock',
@@ -752,7 +695,6 @@ export function ProductInventoryDataTable({
       ] as DataTableColumn<ProductInventorySummary>[],
     [
       t,
-      locationByCode,
       unitLabels,
       inboundIndex,
       resolveCustomerName,

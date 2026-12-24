@@ -24,9 +24,11 @@
   "delete": "Delete",
   "deleted": "Fill deleted.",
   "edit": "Edit",
-  "empty": "No fills in this month yet.",
+  "empty": "No fills in this date range.",
   "excel": {
     "monthLine": "MONTH {{month}}/{{year}}",
+    "rangeLine": "FROM {{from}} TO {{to}}",
+    "rangeSheet": "FUEL",
     "sheet": "FUEL (M{{month}})",
     "summarySheet": "DM + TH TRONG THANG",
     "summaryTitle": "Average fuel consumption"
@@ -79,11 +81,10 @@
   },
   "modal": {
     "addTitle": "Add a fuel fill",
-    "amountHint": "Leave Amount empty to use Litres × Unit price.",
+    "amountHint": "Leave Amount empty to use Litres × Unit price, rounded to the nearest thousand.",
     "editTitle": "Edit fuel fill",
     "saveAgain": "Save and add another"
   },
-  "month": "Month",
   "moveIssue": {
     "dateMissing": "Pick a date.",
     "litresNeeded": "Enter litres (a delivery above 0, an adjustment not 0).",
@@ -94,10 +95,10 @@
     "adjustment": "Adjustment",
     "delivery": "Delivery"
   },
-  "movedOut": "The fill dated {{month}} is outside the month shown.",
+  "movedOut": "The fill of {{day}} is outside the date range shown.",
   "movesTable": {
     "date": "Date",
-    "empty": "No deliveries or adjustments this month.",
+    "empty": "No deliveries or corrections in this date range.",
     "kind": "Kind",
     "litres": "Litres",
     "note": "Note",
@@ -134,6 +135,7 @@
   "place": {
     "outside": "Outside"
   },
+  "range": "Date range",
   "status": {
     "blank": "No figure",
     "notYet": "Not yet",

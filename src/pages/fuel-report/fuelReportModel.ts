@@ -25,7 +25,8 @@ export const isLiveFill = (row: FuelFill): boolean => !row.extra?.isDeleted;
 
 export const fillLitres = (row: FuelFill): number => finite(row.extra?.litres) ?? 0;
 export const fillUnitPrice = (row: FuelFill) => finite(row.extra?.unitPrice);
-export const fillAmount = (row: FuelFill) => finite(row.extra?.totalAmount);
+
+export const fillStoredAmount = (row: FuelFill) => finite(row.extra?.totalAmount);
 export const fillOdometerBefore = (row: FuelFill) => finite(row.extra?.odometerBefore);
 export const fillOdometer = (row: FuelFill) => finite(row.extra?.odometer);
 export const fillTruckId = (row: FuelFill): string => text(row.extra?.truckId);
@@ -36,6 +37,22 @@ export const fillSource = (row: FuelFill): FuelFillSource =>
   row.extra?.source === 'tank' ? 'tank' : 'outside';
 export const fillTankId = (row: FuelFill): string => text(row.extra?.tankId);
 export const fillTankName = (row: FuelFill): string => text(row.extra?.tankName);
+
+export const roundAmount = (amount: number): number => Math.round(amount / 1000) * 1000;
+
+export const isDerivedAmount = (
+  amount: number,
+  litres: number,
+  unitPrice: number | undefined,
+): boolean => unitPrice !== undefined && Math.abs(amount - litres * unitPrice) < 0.01;
+
+export function fillAmount(row: FuelFill): number | undefined {
+  const stored = fillStoredAmount(row);
+  if (stored === undefined) return undefined;
+  return isDerivedAmount(stored, fillLitres(row), fillUnitPrice(row))
+    ? roundAmount(stored)
+    : stored;
+}
 
 export function statusOf(delta: number): FuelStatus {
   if (delta <= FUEL_OK_MAX) return 'ok';
@@ -177,7 +194,7 @@ export function draftOfFill(row: FuelFill): FillDraft {
     driverName: fillDriver(row),
     litres: fillLitres(row) || undefined,
     unitPrice: fillUnitPrice(row),
-    totalAmount: fillAmount(row),
+    totalAmount: fillStoredAmount(row),
     place: outside ? OUTSIDE_PLACE : fillTankId(row),
     tankName: fillTankName(row),
     odometerBefore: fillOdometerBefore(row),
@@ -316,6 +333,31 @@ export function prefillOdometerBefore(
   return prev ? fillOdometer(prev) : undefined;
 }
 
+const filledAt = (row: FuelFill, place: string): boolean =>
+  place === OUTSIDE_PLACE
+    ? fillSource(row) === 'outside'
+    : fillSource(row) === 'tank' && fillTankId(row) === place;
+
+export function startUnitPrice(
+  rows: readonly FuelFill[],
+  place: string,
+  recordDate: string,
+  logged: (recordDate: string) => { price: number; effectiveDate: string } | undefined,
+  exceptId?: string,
+): number | undefined {
+  if (!place) return undefined;
+  let best: FuelFill | undefined;
+  for (const row of rows) {
+    if (!isLiveFill(row) || row.id === exceptId || !filledAt(row, place)) continue;
+    if (fillUnitPrice(row) === undefined) continue;
+    if (comparePosition(positionOf(row), { recordDate }) >= 0) continue;
+    if (!best || comparePosition(positionOf(best), positionOf(row)) < 0) best = row;
+  }
+  const entry = place === OUTSIDE_PLACE ? undefined : logged(recordDate);
+  if (best && !(entry && entry.effectiveDate >= text(best.recordDate))) return fillUnitPrice(best);
+  return entry?.price;
+}
+
 export type FillMark = 'kmBefore' | 'kmNotAbove' | 'amountOff' | 'priceOffLog';
 
 export const AMOUNT_TOLERANCE = 0.01;
@@ -335,7 +377,7 @@ export function fillMarks(
     if (after !== undefined && after <= before) marks.push('kmNotAbove');
   }
   const price = fillUnitPrice(row);
-  const amount = fillAmount(row);
+  const amount = fillStoredAmount(row);
   const litres = fillLitres(row);
   if (fillSource(row) === 'outside') {
     if (price !== undefined && amount !== undefined && litres > 0) {

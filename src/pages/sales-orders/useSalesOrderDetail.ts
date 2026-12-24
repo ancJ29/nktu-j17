@@ -10,7 +10,6 @@ import { useSalesOrderStore } from '@/stores/useSalesOrderStore';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { useDeliveryRequestStore } from '@/stores/useDeliveryRequestStore';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { buildExpiringUploadDirectory } from '@/utils/uploadPath';
@@ -243,8 +242,6 @@ export function useSalesOrderDetail(opts: UseSalesOrderDetailOptions = {}) {
   const inventoryInit = useProductInventoryStore((s) => s.initialized);
   const loadInventory = useProductInventoryStore((s) => s.loadAll);
   const inventoryRows = useProductInventoryStore((s) => s.items);
-  const locationsInit = useLocationStore((s) => s.initialized);
-  const loadLocations = useLocationStore((s) => s.loadAll);
   const drs = useDeliveryRequestStore((s) => s.items);
   const drsInit = useDeliveryRequestStore((s) => s.initialized);
   const loadDRs = useDeliveryRequestStore((s) => s.loadAll);
@@ -273,18 +270,15 @@ export function useSalesOrderDetail(opts: UseSalesOrderDetailOptions = {}) {
     if (!empInit) loadEmployees();
     if (!productsInit) loadProducts();
     if (!inventoryInit) loadInventory();
-    if (!locationsInit) loadLocations();
     if (!drsInit) loadDRs();
   }, [
     empInit,
     productsInit,
     inventoryInit,
-    locationsInit,
     drsInit,
     loadEmployees,
     loadProducts,
     loadInventory,
-    loadLocations,
     loadDRs,
   ]);
 

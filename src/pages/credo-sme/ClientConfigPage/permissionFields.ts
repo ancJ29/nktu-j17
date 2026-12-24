@@ -24,11 +24,6 @@ export const PERMISSION_MODULES = [
     ],
   },
   {
-    key: 'material',
-    label: 'Material',
-    actions: [{ key: 'canManageInventory', label: 'Manage stock' }],
-  },
-  {
     key: 'salesOrder',
     label: 'Sales Order',
     actions: [

@@ -20,7 +20,6 @@ export type PurchaseOrderSalesOrderSeed = {
     quantity: number;
     unit: string;
     unitPrice: number;
-    fromLocationCode?: string;
   }[];
 };
 
@@ -61,37 +60,29 @@ export function salesOrderOffered(args: {
 }
 
 /**
- * `offeredLocationCodes` is the warehouses the Sales Order form's picker offers (empty when it
- * offers none): the PO's warehouse crosses only when it is among them. The price is the product's
+ * The price is the product's
  * selling price, never the line's `unitPrice` (a purchase price); an unknown product gets 0.
  */
 export function salesOrderSeedFromPurchaseOrder(
   order: PurchaseOrder,
   products: readonly Product[],
-  offeredLocationCodes: ReadonlySet<string>,
 ): PurchaseOrderSalesOrderSeed {
   const customer = poCustomer(order);
   const byCode = new Map(products.map((p) => [p.code, p]));
-  const where = typeof order.locationCode === 'string' ? order.locationCode : '';
-  const fromLocationCode = where && offeredLocationCodes.has(where) ? where : undefined;
   return {
     purchaseOrderLink: { id: order.id, code: order.orderNumber },
     customerCode: customer?.code ?? '',
     customerName: customer?.name ?? '',
     ...(order.isIndividualCustomer === true ? { isIndividualCustomer: true } : {}),
-    // A material line has no selling product: only product lines cross.
-    items: poItems(order)
-      .filter((line) => line.itemType === 'product')
-      .map((line) => {
-        const product = byCode.get(line.itemCode);
-        return {
-          productCode: line.itemCode,
-          productName: line.itemName,
-          quantity: line.quantity,
-          unit: line.unit ?? '',
-          unitPrice: product ? getProductDefaultUnitPrice(product) : 0,
-          ...(fromLocationCode ? { fromLocationCode } : {}),
-        };
-      }),
+    items: poItems(order).map((line) => {
+      const product = byCode.get(line.itemCode);
+      return {
+        productCode: line.itemCode,
+        productName: line.itemName,
+        quantity: line.quantity,
+        unit: line.unit ?? '',
+        unitPrice: product ? getProductDefaultUnitPrice(product) : 0,
+      };
+    }),
   };
 }

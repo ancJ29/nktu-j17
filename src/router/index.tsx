@@ -32,19 +32,6 @@ import {
   ProductListPage,
   ProductDetailPage,
   ProductFormPage,
-  LocationListPage,
-  LocationDetailPage,
-  LocationFormPage,
-  MaterialListPage,
-  MaterialDetailPage,
-  MaterialFormPage,
-  MaterialInventoryListPage,
-  WarehouseReceiptListPage,
-  WarehouseReceiptDetailPage,
-  WarehouseReceiptFormPage,
-  WarehouseDeliveryNoteListPage,
-  WarehouseDeliveryNoteDetailPage,
-  WarehouseDeliveryNoteFormPage,
   QuotationListPage,
   QuotationDetailPage,
   QuotationFormPage,
@@ -68,7 +55,6 @@ import {
   ProductsV2Page,
   ProductV2DetailPage,
   ProductV2FormPage,
-  MaterialsV2Page,
   GoodsReceiptsV2Page,
   GoodsReceiptV2DetailPage,
   GoodsReceiptV2FormPage,
@@ -77,8 +63,6 @@ import {
   SalesOrdersV2Page,
   SalesOrderV2DetailPage,
   SalesOrderV2FormPage,
-  MaterialV2DetailPage,
-  MaterialV2FormPage,
   VendorV2DetailPage,
   VendorV2FormPage,
   SalesOrderListPage,
@@ -150,16 +134,11 @@ const purchaseOrderGate = gate('purchaseOrder');
 const transportOrderGate = gate('transportOrder');
 const transportRouteGate = gate('transportRoute');
 const costNormGate = gate('costNorm');
-const locationGate = gate('location');
-const materialGate = gate('material');
 const truckGate = gate('truck');
 const oilTankGate = gate('oilTank');
 const odometerLogGate = gate('odometerLog');
 const cashBookGate = gate('cashBook');
 const productInventoryGate = gate('productInventory');
-const materialInventoryGate = gate('materialInventory');
-const warehouseReceiptGate = gate('warehouseReceipt');
-const warehouseDeliveryNoteGate = gate('warehouseDeliveryNote');
 const lookupV2Gate = gate('lookupV2');
 
 const employeeDetailNav = {
@@ -184,38 +163,6 @@ const truckAssetDetailNav = {
       icon: IconName.Truck,
       label: t('assets.truck.title'),
       path: ROUTES.ASSETS.TRUCKS.LIST,
-    },
-  ],
-};
-
-const locationDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    { icon: IconName.BuildingWarehouse, label: t('locations.title'), path: ROUTES.LOCATIONS.LIST },
-  ],
-};
-
-const materialDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    { icon: IconName.Box, label: t('materials.title'), path: ROUTES.MATERIALS.LIST },
-  ],
-};
-
-const warehouseReceiptDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    {
-      icon: IconName.Package,
-      label: t('warehouseReceipt.title'),
-      path: ROUTES.WAREHOUSE_RECEIPTS.LIST,
-    },
-  ],
-};
-
-const warehouseDeliveryNoteDetailNav = {
-  detailNav: (t: (key: string) => string) => [
-    {
-      icon: IconName.Package,
-      label: t('warehouseDeliveryNote.title'),
-      path: ROUTES.WAREHOUSE_DELIVERY_NOTES.LIST,
     },
   ],
 };
@@ -305,16 +252,11 @@ const employeeOrgGate = {
     (hasPermissionDelegates || (getModulePermissions('permissionManagement').canView ?? false)),
 };
 const productsEnabled = featureFlags.products.enabled;
-const locationsEnabled = featureFlags.locations.enabled;
-const materialsEnabled = featureFlags.materials.enabled;
 const trucksEnabled = featureFlags.trucks.enabled;
 const oilTanksEnabled = featureFlags.oilTanks.enabled;
 const odometerLogEnabled = featureFlags.nktuOdometerLog.enabled;
 const cashBookEnabled = featureFlags.nktuCashBook.enabled;
 const productInventoryEnabled = featureFlags.productInventory.enabled;
-const materialInventoryEnabled = featureFlags.materialInventory.enabled;
-const warehouseReceiptsEnabled = featureFlags.warehouseReceipts.enabled;
-const warehouseDeliveryNotesEnabled = featureFlags.warehouseDeliveryNotes.enabled;
 const customersEnabled = featureFlags.customers.enabled;
 const vendorsEnabled = featureFlags.vendors.enabled;
 const salesOrdersEnabled = featureFlags.salesOrders.enabled;
@@ -326,7 +268,6 @@ const lookupV2Enabled = featureFlags.lookupV2.enabled;
 const vendorsV2Enabled = featureFlags.vendorsV2.enabled;
 const customersV2Enabled = featureFlags.customersV2.enabled;
 const productsV2Enabled = featureFlags.productsV2.enabled;
-const materialsV2Enabled = featureFlags.materialsV2.enabled;
 const goodsReceiptsV2Enabled = featureFlags.goodsReceiptsV2.enabled;
 const salesOrdersV2Enabled = featureFlags.salesOrdersV2.enabled;
 const deliveryNotesV2Enabled = featureFlags.deliveryNotesV2.enabled;
@@ -414,154 +355,6 @@ const productDetailRoutes: RouteObject[] = [
       ProductFormPage,
     ),
     handle: productDetailNav,
-  },
-];
-
-const locationRoutes: RouteObject[] = [
-  {
-    path: ROUTES.LOCATIONS.LIST,
-    element: gatedComponent(
-      { enabled: locationsEnabled, requires: locationGate.view },
-      LocationListPage,
-    ),
-  },
-];
-
-const locationDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.LOCATIONS.NEW,
-    element: gatedComponent(
-      { enabled: locationsEnabled, requires: locationGate.create },
-      LocationFormPage,
-    ),
-    handle: locationDetailNav,
-  },
-  {
-    path: ROUTES.LOCATIONS.DETAIL,
-    element: gatedComponent(
-      { enabled: locationsEnabled, requires: locationGate.view },
-      LocationDetailPage,
-    ),
-    handle: locationDetailNav,
-  },
-  {
-    path: ROUTES.LOCATIONS.EDIT,
-    element: gatedComponent(
-      { enabled: locationsEnabled, requires: locationGate.edit },
-      LocationFormPage,
-    ),
-    handle: locationDetailNav,
-  },
-];
-
-const materialRoutes: RouteObject[] = [
-  {
-    path: ROUTES.MATERIALS.LIST,
-    element: gatedComponent(
-      { enabled: materialsEnabled, requires: materialGate.view },
-      MaterialListPage,
-    ),
-  },
-];
-
-const materialDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.MATERIALS.NEW,
-    element: gatedComponent(
-      { enabled: materialsEnabled, requires: materialGate.create },
-      MaterialFormPage,
-    ),
-    handle: materialDetailNav,
-  },
-  {
-    path: ROUTES.MATERIALS.DETAIL,
-    element: gatedComponent(
-      { enabled: materialsEnabled, requires: materialGate.view },
-      MaterialDetailPage,
-    ),
-    handle: materialDetailNav,
-  },
-  {
-    path: ROUTES.MATERIALS.EDIT,
-    element: gatedComponent(
-      { enabled: materialsEnabled, requires: materialGate.edit },
-      MaterialFormPage,
-    ),
-    handle: materialDetailNav,
-  },
-];
-
-const warehouseReceiptRoutes: RouteObject[] = [
-  {
-    path: ROUTES.WAREHOUSE_RECEIPTS.LIST,
-    element: gatedComponent(
-      { enabled: warehouseReceiptsEnabled, requires: warehouseReceiptGate.view },
-      WarehouseReceiptListPage,
-    ),
-  },
-];
-
-const warehouseReceiptDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.WAREHOUSE_RECEIPTS.NEW,
-    element: gatedComponent(
-      { enabled: warehouseReceiptsEnabled, requires: warehouseReceiptGate.create },
-      WarehouseReceiptFormPage,
-    ),
-    handle: warehouseReceiptDetailNav,
-  },
-  {
-    path: ROUTES.WAREHOUSE_RECEIPTS.DETAIL,
-    element: gatedComponent(
-      { enabled: warehouseReceiptsEnabled, requires: warehouseReceiptGate.view },
-      WarehouseReceiptDetailPage,
-    ),
-    handle: warehouseReceiptDetailNav,
-  },
-  {
-    path: ROUTES.WAREHOUSE_RECEIPTS.EDIT,
-    element: gatedComponent(
-      { enabled: warehouseReceiptsEnabled, requires: warehouseReceiptGate.edit },
-      WarehouseReceiptFormPage,
-    ),
-    handle: warehouseReceiptDetailNav,
-  },
-];
-
-const warehouseDeliveryNoteRoutes: RouteObject[] = [
-  {
-    path: ROUTES.WAREHOUSE_DELIVERY_NOTES.LIST,
-    element: gatedComponent(
-      { enabled: warehouseDeliveryNotesEnabled, requires: warehouseDeliveryNoteGate.view },
-      WarehouseDeliveryNoteListPage,
-    ),
-  },
-];
-
-const warehouseDeliveryNoteDetailRoutes: RouteObject[] = [
-  {
-    path: ROUTES.WAREHOUSE_DELIVERY_NOTES.NEW,
-    element: gatedComponent(
-      { enabled: warehouseDeliveryNotesEnabled, requires: warehouseDeliveryNoteGate.create },
-      WarehouseDeliveryNoteFormPage,
-    ),
-    handle: warehouseDeliveryNoteDetailNav,
-  },
-  {
-    path: ROUTES.WAREHOUSE_DELIVERY_NOTES.DETAIL,
-    element: gatedComponent(
-      { enabled: warehouseDeliveryNotesEnabled, requires: warehouseDeliveryNoteGate.view },
-      WarehouseDeliveryNoteDetailPage,
-    ),
-    handle: warehouseDeliveryNoteDetailNav,
-  },
-  {
-    path: ROUTES.WAREHOUSE_DELIVERY_NOTES.EDIT,
-    element: gatedComponent(
-      { enabled: warehouseDeliveryNotesEnabled, requires: warehouseDeliveryNoteGate.edit },
-      WarehouseDeliveryNoteFormPage,
-    ),
-    handle: warehouseDeliveryNoteDetailNav,
   },
 ];
 
@@ -1105,34 +898,6 @@ const router = createBrowserRouter([
             ),
           },
           {
-            path: ROUTES.MATERIALS_V2.LIST,
-            element: gatedComponent(
-              { enabled: materialsV2Enabled, requires: materialGate.view },
-              MaterialsV2Page,
-            ),
-          },
-          {
-            path: ROUTES.MATERIALS_V2.NEW,
-            element: gatedComponent(
-              { enabled: materialsV2Enabled, requires: materialGate.create },
-              MaterialV2FormPage,
-            ),
-          },
-          {
-            path: ROUTES.MATERIALS_V2.EDIT,
-            element: gatedComponent(
-              { enabled: materialsV2Enabled, requires: materialGate.edit },
-              MaterialV2FormPage,
-            ),
-          },
-          {
-            path: ROUTES.MATERIALS_V2.DETAIL,
-            element: gatedComponent(
-              { enabled: materialsV2Enabled, requires: materialGate.view },
-              MaterialV2DetailPage,
-            ),
-          },
-          {
             path: ROUTES.GOODS_RECEIPTS_V2.LIST,
             element: gatedComponent(
               { enabled: goodsReceiptsV2Enabled, requires: goodsReceiptGate.view },
@@ -1204,10 +969,6 @@ const router = createBrowserRouter([
             ),
           },
           ...productRoutes,
-          ...locationRoutes,
-          ...materialRoutes,
-          ...warehouseReceiptRoutes,
-          ...warehouseDeliveryNoteRoutes,
           ...quotationRoutes,
           ...truckAssetRoutes,
           ...odometerLogRoutes,
@@ -1218,13 +979,6 @@ const router = createBrowserRouter([
             element: gatedComponent(
               { enabled: productInventoryEnabled, requires: productInventoryGate.view },
               ProductInventoryListPage,
-            ),
-          },
-          {
-            path: ROUTES.INVENTORY.MATERIALS,
-            element: gatedComponent(
-              { enabled: materialInventoryEnabled, requires: materialInventoryGate.view },
-              MaterialInventoryListPage,
             ),
           },
           ...customerRoutes,
@@ -1247,10 +1001,6 @@ const router = createBrowserRouter([
         children: [
           ...employeeDetailRoutes,
           ...productDetailRoutes,
-          ...locationDetailRoutes,
-          ...materialDetailRoutes,
-          ...warehouseReceiptDetailRoutes,
-          ...warehouseDeliveryNoteDetailRoutes,
           ...quotationDetailRoutes,
           ...truckAssetDetailRoutes,
           ...customerDetailRoutes,

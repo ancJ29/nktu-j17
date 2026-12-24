@@ -48,6 +48,8 @@ type Props = {
   readonly loaded: boolean;
 
   readonly toolbar?: (ordered: readonly BookEntry[]) => ReactNode;
+
+  readonly boundedBody?: boolean;
 };
 
 type Col = 'recordDate' | 'pick' | 'description' | 'inValue' | 'outValue' | 'note';
@@ -60,6 +62,28 @@ const cellStyle = { verticalAlign: 'top' } as const;
 const numStyle = { ...cellStyle, textAlign: 'right', ...TABULAR } as const;
 
 const OPEN_BG = 'var(--mantine-color-primary-0)';
+
+const PINNED = { position: 'sticky', zIndex: 2 } as const;
+const PINNED_HEAD = {
+  ...PINNED,
+  top: 0,
+  boxShadow: '0 1px 0 var(--mantine-color-default-border)',
+} as const;
+const PINNED_FOOT = {
+  ...PINNED,
+  bottom: 0,
+  boxShadow: '0 -1px 0 var(--mantine-color-default-border)',
+} as const;
+
+const BOUNDED_CARD = {
+  display: 'block',
+  flex: '0 1 auto',
+  minHeight: 0,
+  overflow: 'auto',
+  overscrollBehavior: 'contain',
+  scrollPaddingBlock: 44,
+} as const;
+
 const inputStyle = {
   width: '100%',
   boxSizing: 'border-box',
@@ -215,6 +239,7 @@ export function BookTable({
   actorName,
   loaded,
   toolbar,
+  boundedBody = false,
 }: Props) {
   const unitLabel = kind.unit;
   const pickColumn = kind.pickColumn;
@@ -273,6 +298,8 @@ export function BookTable({
     if (!open) return;
     const el = rowRef.current?.querySelector<HTMLInputElement>(`[data-col="${open.focus}"]`);
     el?.focus();
+
+    if (boundedBody) rowRef.current?.scrollIntoView?.({ block: 'nearest' });
     // Only when a different row opens: typing must not steal focus back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open?.id]);
@@ -489,11 +516,6 @@ export function BookTable({
               </Text>
             </Text>
           )}
-          {(canEdit || canCreate) && (
-            <Text size="sm" c="gray.7">
-              {tr('books.table.hint')}
-            </Text>
-          )}
         </Box>
         <Group gap="xs">
           {toolbar?.(ordered)}
@@ -509,9 +531,18 @@ export function BookTable({
         </Group>
       </Group>
 
-      <Card withBorder radius="md" padding={0} data-loaded={loaded ? 'true' : undefined}>
+      <Card
+        withBorder
+        radius="md"
+        padding={0}
+        data-loaded={loaded ? 'true' : undefined}
+        style={boundedBody ? BOUNDED_CARD : undefined}
+      >
         <Table verticalSpacing={6} horizontalSpacing="sm" fz="sm" highlightOnHover={canEdit}>
-          <Table.Thead bg="var(--mantine-color-gray-0)">
+          <Table.Thead
+            bg="var(--mantine-color-gray-0)"
+            style={boundedBody ? PINNED_HEAD : undefined}
+          >
             <Table.Tr>
               <Table.Th c="gray.7" fw={500}>
                 <SortHeader
@@ -574,7 +605,7 @@ export function BookTable({
             )}
             {open?.id === NEW && editRow}
           </Table.Tbody>
-          <Table.Tfoot>
+          <Table.Tfoot style={boundedBody ? PINNED_FOOT : undefined}>
             {groups.map((g) => (
               <Table.Tr key={g.key} bg="var(--mantine-color-gray-0)">
                 <Table.Th colSpan={labelSpan}>
@@ -596,18 +627,21 @@ export function BookTable({
         </Table>
       </Card>
 
-      <Group mt="xs" gap="sm">
-        {open?.issue && (
-          <Text size="sm" c="red" role="alert">
-            {tr(`books.table.issue.${open.issue}`)}
-          </Text>
-        )}
-        {saveError && (
-          <Text size="sm" c="red" role="alert">
-            {saveError}
-          </Text>
-        )}
-      </Group>
+      {/* Bounded: an empty line would hold the table short of the window's foot. */}
+      {(!boundedBody || open?.issue || saveError) && (
+        <Group mt="xs" gap="sm">
+          {open?.issue && (
+            <Text size="sm" c="red" role="alert">
+              {tr(`books.table.issue.${open.issue}`)}
+            </Text>
+          )}
+          {saveError && (
+            <Text size="sm" c="red" role="alert">
+              {saveError}
+            </Text>
+          )}
+        </Group>
+      )}
 
       <ConfirmModal
         opened={toDelete !== null}

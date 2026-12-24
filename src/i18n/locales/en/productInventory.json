@@ -29,8 +29,6 @@
     "customerLabel": "Customer (optional)",
     "customerPlaceholder": "Pick a customer",
     "description": "Assemble bundled sets from their components. Decreases each component's on-hand and increases the set's on-hand at the chosen location.",
-    "locationLabel": "Location",
-    "locationPlaceholder": "Pick a location",
     "noRowAtLocation": "No inventory row at this location — create one first.",
     "note": "Composed {{qty}} × {{code}}",
     "openButton": "Compose set",
@@ -54,7 +52,6 @@
     "validation": {
       "componentShort": "{{code}}: short {{short}} {{unit}}",
       "componentUnknown": "{{code}}: component product not found",
-      "pickLocation": "Pick a location",
       "pickSet": "Pick a set product",
       "positiveQty": "Enter a positive quantity"
     }
@@ -64,8 +61,6 @@
     "componentCol": "Component",
     "currentCol": "Current",
     "description": "Disassemble pre-built sets back into their components. Decreases the set's on-hand and increases each component's on-hand at the chosen location.",
-    "locationLabel": "Location",
-    "locationPlaceholder": "Pick a location",
     "note": "Decomposed {{qty}} × {{code}}",
     "openButton": "Decompose set",
     "parentMissing": "Parent set has no row here",
@@ -85,19 +80,16 @@
       "componentUnknown": "{{code}}: component product not found",
       "parentMissing": "Set product {{code}} has no inventory row at this location",
       "parentShort": "Set {{code}} has only {{short}} {{unit}} less than requested at this location",
-      "pickLocation": "Pick a location",
       "pickSet": "Pick a set product",
       "positiveQty": "Enter a positive quantity"
     }
   },
-  "defaultLocationBadge": "default",
   "emptyMessage": "Add an entry — pick a product and location, set the starting on-hand.",
   "emptyTitle": "No inventory rows yet",
   "exportChoice": {
     "current": "Current list",
     "withHidden": "Include products hidden from the stock list"
   },
-  "filterByLocation": "Filter by location",
   "filterStock": {
     "all": "All",
     "lowStock": "Below minimum",
@@ -113,7 +105,6 @@
     "currentOnHand": "Current on hand",
     "deltaLabel": "Delta",
     "deltaPlaceholder": "e.g. 5 or -3",
-    "locationPlaceholder": "Pick a location",
     "newOnHand": "New on hand",
     "newOnHandLabel": "New on hand",
     "noteLabel": "Note (optional)",

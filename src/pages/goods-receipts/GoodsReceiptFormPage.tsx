@@ -34,7 +34,6 @@ import { ROUTES } from '@/constants/routes';
 import { cMngtConnector } from '@credo/connectors/connector';
 import { useGoodsReceiptStore } from '@/stores/useGoodsReceiptStore';
 import { useVendorStore } from '@/stores/useVendorStore';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { device, logger } from '@credo/base-ui/utils';
@@ -43,7 +42,6 @@ import {
   allowsNoInventoryProductsForGoodsReceipts,
   getGoodsReceiptPicDepartments,
   isGoodsReceiptPrintEnabled,
-  isLocationsEnabled,
   isProductsEnabled,
   makeEmployeeDepartmentFilter,
 } from '@/utils/permission';
@@ -58,7 +56,7 @@ import {
   generateGoodsReceiptItemsTemplate,
   parseGoodsReceiptItemsExcelFile,
 } from '@/utils/excelParser';
-import { DEFAULT_LOCATION_CODE } from '@/types';
+import { DEFAULT_LOCATION_CODE, DEFAULT_LOCATION_NAME } from '@/types';
 import type {
   GoodsReceipt,
   GoodsReceiptCopyFrom,
@@ -79,12 +77,9 @@ import {
 } from '@/pages/purchase-orders/purchaseOrderReceipts';
 
 const isMobile = device.isMobile;
-const locationsEnabled = isLocationsEnabled();
 const productsEnabled = isProductsEnabled();
 const picEmployeeFilter = makeEmployeeDepartmentFilter(getGoodsReceiptPicDepartments());
 const goodsReceiptCodePrefix = appConfig.features.goodsReceipts.codePrefix;
-
-const itemTypeColumnVisible = productsEnabled;
 const defaultItemType: GoodsReceiptItemType = 'product';
 
 const allowNoInventoryProducts = allowsNoInventoryProductsForGoodsReceipts();
@@ -107,8 +102,6 @@ type FormValues = {
   receiptNumber: string;
   vendorCode: string;
   vendorName: string;
-  locationCode: string;
-  locationName: string;
 
   receivedDate: string | null;
   reference: string;
@@ -155,7 +148,6 @@ type ItemRowProps = ItemFormValues & {
 
 const ItemRow = memo(function ItemRow({
   idx,
-  itemType,
   itemCode,
   itemName,
   quantity,
@@ -182,50 +174,25 @@ const ItemRow = memo(function ItemRow({
           {idx + 1}
         </Text>
       </Table.Td>
-      {itemTypeColumnVisible && (
-        <Table.Td>
-          <Select
-            size="xs"
-            data={[
-              { value: 'product', label: t('common.labels.product') },
-              {
-                value: 'material',
-                label: t('goodsReceipts.itemTypes.material'),
-              },
-            ]}
-            value={itemType}
-            onChange={(v) => {
-              setFieldValue(
-                `items.${idx}.itemType`,
-                (v as GoodsReceiptItemType) ?? defaultItemType,
-              );
+      <Table.Td>
+        <ProductSelector
+          size="xs"
+          placeholder={t('common.labels.name')}
+          code={itemCode || null}
+          name={itemName || null}
+          filter={isReceivableProduct}
+          error={itemCodeError}
+          onChange={(opt) => {
+            if (!opt) {
               setFieldValue(`items.${idx}.itemCode`, '');
               setFieldValue(`items.${idx}.itemName`, '');
-            }}
-          />
-        </Table.Td>
-      )}
-      <Table.Td>
-        {itemType === 'product' ? (
-          <ProductSelector
-            size="xs"
-            placeholder={t('common.labels.name')}
-            code={itemCode || null}
-            name={itemName || null}
-            filter={isReceivableProduct}
-            error={itemCodeError}
-            onChange={(opt) => {
-              if (!opt) {
-                setFieldValue(`items.${idx}.itemCode`, '');
-                setFieldValue(`items.${idx}.itemName`, '');
-                return;
-              }
-              setFieldValue(`items.${idx}.itemCode`, opt.code);
-              setFieldValue(`items.${idx}.itemName`, opt.name);
-              setFieldValue(`items.${idx}.unit`, opt.units[0] ?? '');
-            }}
-          />
-        ) : null}
+              return;
+            }
+            setFieldValue(`items.${idx}.itemCode`, opt.code);
+            setFieldValue(`items.${idx}.itemName`, opt.name);
+            setFieldValue(`items.${idx}.unit`, opt.units[0] ?? '');
+          }}
+        />
       </Table.Td>
       <Table.Td>
         <NumberField
@@ -317,11 +284,6 @@ export function GoodsReceiptFormPage() {
   const unitLabels = useLookupV2Labels('product-unit');
 
   const {
-    items: locations,
-    initialized: locationsInitialized,
-    loadAll: loadLocations,
-  } = useLocationStore();
-  const {
     items: products,
     initialized: productsInitialized,
     loadAll: loadProducts,
@@ -332,29 +294,10 @@ export function GoodsReceiptFormPage() {
   useEffect(() => {
     if (isMobile) return;
     if (!vendorsInitialized) loadVendors();
-
-    if (!locationsInitialized) loadLocations();
     if (!productsInitialized) loadProducts();
-  }, [
-    vendorsInitialized,
-    locationsInitialized,
-    productsInitialized,
-    loadVendors,
-    loadLocations,
-    loadProducts,
-  ]);
+  }, [vendorsInitialized, productsInitialized, loadVendors, loadProducts]);
 
   const currentEmployeeId = useMyEmployee()?.id ?? '';
-
-  const locationSelectData = useMemo(
-    () => locations.map((l) => ({ value: l.code, label: `${l.code} — ${l.name}`, name: l.name })),
-    [locations],
-  );
-  const locationMap = useMemo(() => {
-    const m = new Map<string, (typeof locationSelectData)[number]>();
-    for (const l of locationSelectData) m.set(l.value, l);
-    return m;
-  }, [locationSelectData]);
 
   const productUnitsByCode = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -367,9 +310,6 @@ export function GoodsReceiptFormPage() {
   const validate = useMemo<FormValidateInput<FormValues>>(
     () => ({
       vendorCode: (v) => (!v ? t('goodsReceipts.validation.vendorRequired') : null),
-      ...(locationsEnabled && {
-        locationCode: (v: string) => (!v ? t('goodsReceipts.validation.locationRequired') : null),
-      }),
       receivedDate: (v) => (!v ? t('goodsReceipts.validation.receivedDateRequired') : null),
       items: {
         itemCode: (v, vals, path) => {
@@ -400,9 +340,6 @@ export function GoodsReceiptFormPage() {
       receiptNumber: '',
       vendorCode: '',
       vendorName: '',
-
-      locationCode: locationsEnabled ? '' : DEFAULT_LOCATION_CODE,
-      locationName: '',
       receivedDate: todayInVnDateString(),
       reference: '',
       notes: '',
@@ -429,8 +366,6 @@ export function GoodsReceiptFormPage() {
         receiptNumber: r.receiptNumber,
         vendorCode: r.vendorCode,
         vendorName: r.vendorName,
-        locationCode: r.locationCode,
-        locationName: r.locationName,
         receivedDate: isoToVnDateString(r.receivedDate),
         reference: r.reference || '',
         notes: r.notes || '',
@@ -470,8 +405,6 @@ export function GoodsReceiptFormPage() {
       receiptNumber: '',
       vendorCode: copyFrom.vendorCode,
       vendorName: copyFrom.vendorName,
-      locationCode: copyFrom.locationCode,
-      locationName: copyFrom.locationName,
       receivedDate: todayInVnDateString(),
       reference: copyFrom.reference,
       notes: copyFrom.notes,
@@ -500,8 +433,6 @@ export function GoodsReceiptFormPage() {
       receiptNumber: '',
       vendorCode: fromOrder.vendorCode,
       vendorName: fromOrder.vendorName,
-      locationCode: fromOrder.locationCode,
-      locationName: fromOrder.locationName,
       receivedDate: expected && expected >= today ? expected : today,
       reference: fromOrder.orderNumber,
       notes: '',
@@ -521,15 +452,6 @@ export function GoodsReceiptFormPage() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromOrder]);
-
-  const handleLocationSelect = useCallback(
-    (code: string | null) => {
-      form.setFieldValue('locationCode', code ?? '');
-      form.setFieldValue('locationName', code ? (locationMap.get(code)?.name ?? '') : '');
-    },
-
-    [locationMap],
-  );
 
   const handleDownloadTemplate = useCallback(() => {
     const sampleItems: Array<{ sku: string; unit: string; name: string }> = [];
@@ -674,22 +596,6 @@ export function GoodsReceiptFormPage() {
         });
         return;
       }
-
-      let locationCode = values.locationCode.trim();
-      let locationName = values.locationName.trim();
-      if (!locationsEnabled) {
-        const defaultRow = locations.find((l) => l.code === DEFAULT_LOCATION_CODE);
-        if (!defaultRow) {
-          notifications.show({
-            color: 'red',
-            message: t('goodsReceipts.notifications.defaultLocationMissing'),
-          });
-          return;
-        }
-        locationCode = DEFAULT_LOCATION_CODE;
-        locationName = defaultRow.name;
-      }
-
       setLoading(true);
       const items: GoodsReceiptItem[] = values.items.map((item) => {
         const packageCount = packageCountOf(item);
@@ -723,8 +629,8 @@ export function GoodsReceiptFormPage() {
             patch: {
               vendorCode: values.vendorCode.trim(),
               vendorName: values.vendorName.trim(),
-              locationCode,
-              locationName,
+              locationCode: DEFAULT_LOCATION_CODE,
+              locationName: DEFAULT_LOCATION_NAME,
               receivedDate: vnDateStringToIso(values.receivedDate),
               reference: values.reference.trim(),
               notes: values.notes.trim(),
@@ -806,8 +712,8 @@ export function GoodsReceiptFormPage() {
             receiptNumber,
             vendorCode: values.vendorCode.trim(),
             vendorName: values.vendorName.trim(),
-            locationCode,
-            locationName,
+            locationCode: DEFAULT_LOCATION_CODE,
+            locationName: DEFAULT_LOCATION_NAME,
             receivedDate: vnDateStringToIso(values.receivedDate),
             reference: values.reference.trim(),
             notes: values.notes.trim(),
@@ -874,7 +780,7 @@ export function GoodsReceiptFormPage() {
         setLoading(false);
       }
     },
-    [isEdit, id, locations, t, navigate, invalidateCache, copyFrom, fromOrder],
+    [isEdit, id, t, navigate, invalidateCache, copyFrom, fromOrder],
   );
 
   if (fetching) return null;
@@ -950,18 +856,6 @@ export function GoodsReceiptFormPage() {
                 }}
                 error={form.errors.vendorCode}
               />
-              {locationsEnabled && (
-                <Select
-                  label={t('goodsReceipts.form.locationLabel')}
-                  placeholder={t('goodsReceipts.form.locationPlaceholder')}
-                  data={locationSelectData}
-                  searchable
-                  withAsterisk
-                  value={form.getValues().locationCode || null}
-                  onChange={handleLocationSelect}
-                  error={form.errors.locationCode}
-                />
-              )}
               <TextInput
                 label={t('goodsReceipts.form.referenceLabel')}
                 placeholder={t('goodsReceipts.form.referencePlaceholder')}
@@ -1025,9 +919,6 @@ export function GoodsReceiptFormPage() {
                   <Table.Thead>
                     <Table.Tr>
                       <Table.Th w={40}>#</Table.Th>
-                      {itemTypeColumnVisible && (
-                        <Table.Th w={130}>{t('common.labels.type')}</Table.Th>
-                      )}
                       <Table.Th>{t('common.labels.name')}</Table.Th>
                       <Table.Th w={120}>{t('common.labels.quantity')}</Table.Th>
                       <Table.Th w={120}>{t('common.labels.unit')}</Table.Th>

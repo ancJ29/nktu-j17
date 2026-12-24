@@ -19,7 +19,6 @@ const HEADERS = [
   'ngày nhập',
   'số phiếu',
   'nhà cung cấp',
-  'kho',
   'Diễn giải',
   'mã hàng',
   'ĐVT',
@@ -30,9 +29,9 @@ const HEADERS = [
   'Trạng thái',
 ] as const;
 
-const COL_WIDTHS = [12, 16, 30, 20, 40, 16, 8, 14, 30, 16, 20, 16];
+const COL_WIDTHS = [12, 16, 30, 40, 16, 8, 14, 30, 16, 20, 16];
 
-const QTY_COL = 7;
+const QTY_COL = 6;
 const NUMERIC_COLS: ReadonlyArray<NumericColumnFormat> = [[QTY_COL, FMT_QTY_PRICE]];
 
 export const exportGoodsReceiptsToAccountingExcel = (
@@ -51,7 +50,6 @@ export const exportGoodsReceiptsToAccountingExcel = (
         receivedDate,
         r.receiptNumber,
         r.vendorName,
-        r.locationName,
         item.itemName,
         item.itemCode,
         item.unit,

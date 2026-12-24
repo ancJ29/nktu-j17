@@ -33,7 +33,6 @@ import {
   IconShoppingCart,
   IconTruckDelivery,
   IconPackage,
-  IconBox,
   IconBuilding,
   IconId,
   IconHistory,
@@ -100,8 +99,6 @@ import { applyCustomersV2, readCustomersV2, type CustomersV2Form } from './custo
 import { CustomersSection } from './CustomersSection';
 import { applyProductsV2, readProductsV2, type ProductsV2Form } from './productFields';
 import { ProductsSection } from './ProductsSection';
-import { applyMaterialsV2, readMaterialsV2, type MaterialsV2Form } from './materialFields';
-import { MaterialsSection } from './MaterialsSection';
 import {
   applyGoodsReceiptsV2,
   readGoodsReceiptsV2,
@@ -144,7 +141,6 @@ const SECTION_KEYS = [
   'vendors',
   'customers',
   'products',
-  'materials',
   'goodsReceipts',
   'salesOrders',
   'deliveryNotes',
@@ -182,7 +178,6 @@ export function ClientAppConfigPanel({
   const [vendorsV2, setVendorsV2] = useState<VendorsV2Form>(() => readVendorsV2(null));
   const [customersV2, setCustomersV2] = useState<CustomersV2Form>(() => readCustomersV2(null));
   const [productsV2, setProductsV2] = useState<ProductsV2Form>(() => readProductsV2(null));
-  const [materialsV2, setMaterialsV2] = useState<MaterialsV2Form>(() => readMaterialsV2(null));
   const [goodsReceiptsV2, setGoodsReceiptsV2] = useState<GoodsReceiptsV2Form>(() =>
     readGoodsReceiptsV2(null),
   );
@@ -233,7 +228,6 @@ export function ClientAppConfigPanel({
       setVendorsV2(readVendorsV2(config));
       setCustomersV2(readCustomersV2(config));
       setProductsV2(readProductsV2(config));
-      setMaterialsV2(readMaterialsV2(config));
       setGoodsReceiptsV2(readGoodsReceiptsV2(config));
       setSalesOrdersV2(readSalesOrdersV2(config));
       setDeliveryNotesV2(readDeliveryNotesV2(config));
@@ -277,15 +271,12 @@ export function ClientAppConfigPanel({
                       applyDeliveryNotesV2(
                         applySalesOrdersV2(
                           applyGoodsReceiptsV2(
-                            applyMaterialsV2(
-                              applyProductsV2(
-                                applyCustomersV2(
-                                  applyVendorsV2(stored?.features, vendorsV2),
-                                  customersV2,
-                                ),
-                                productsV2,
+                            applyProductsV2(
+                              applyCustomersV2(
+                                applyVendorsV2(stored?.features, vendorsV2),
+                                customersV2,
                               ),
-                              materialsV2,
+                              productsV2,
                             ),
                             goodsReceiptsV2,
                           ),
@@ -318,7 +309,6 @@ export function ClientAppConfigPanel({
       vendorsV2,
       customersV2,
       productsV2,
-      materialsV2,
       goodsReceiptsV2,
       salesOrdersV2,
       deliveryNotesV2,
@@ -374,7 +364,6 @@ export function ClientAppConfigPanel({
     setVendorsV2(readVendorsV2(next));
     setCustomersV2(readCustomersV2(next));
     setProductsV2(readProductsV2(next));
-    setMaterialsV2(readMaterialsV2(next));
     setGoodsReceiptsV2(readGoodsReceiptsV2(next));
     setSalesOrdersV2(readSalesOrdersV2(next));
     setDeliveryNotesV2(readDeliveryNotesV2(next));
@@ -735,16 +724,6 @@ export function ClientAppConfigPanel({
             onToggle={() => toggleSection('products')}
           >
             <ProductsSection value={productsV2} onChange={setProductsV2} />
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            icon={<IconBox size={18} />}
-            title="Materials (v2)"
-            description="Its own register and its own flag — the material pages this client runs today are untouched."
-            opened={openSections.has('materials')}
-            onToggle={() => toggleSection('materials')}
-          >
-            <MaterialsSection value={materialsV2} onChange={setMaterialsV2} />
           </CollapsibleSection>
 
           <CollapsibleSection

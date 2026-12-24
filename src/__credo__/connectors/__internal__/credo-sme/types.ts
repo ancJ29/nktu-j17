@@ -111,17 +111,6 @@ export type CredoAppConfig = {
             }
           | undefined;
 
-        materialsV2?:
-          | {
-              [key: string]: unknown;
-              enabled?: boolean | undefined;
-              simpleMode?: boolean | undefined;
-              codePrefix?: string | undefined;
-              codePadLength?: number | undefined;
-              unitCategory?: string | undefined;
-            }
-          | undefined;
-
         productsV2?:
           | {
               [key: string]: unknown;
@@ -489,17 +478,6 @@ export type UpdateProductResponse = UpdateMasterDataResponse;
 export type ArchiveProductRequest = ArchiveMasterDataRequest;
 export type ArchiveProductResponse = ArchiveMasterDataResponse;
 
-export type MaterialRecord = MasterDataRecord;
-export type GetAllMaterialsRequest = GetAllMasterDataRequest;
-export type GetAllMaterialsResponse = GetAllMasterDataResponse;
-export type GetMaterialByIdResponse = GetMasterDataByIdResponse;
-export type CreateMaterialRequest = CreateMasterDataRequest;
-export type CreateMaterialResponse = CreateMasterDataResponse;
-export type UpdateMaterialRequest = UpdateMasterDataRequest;
-export type UpdateMaterialResponse = UpdateMasterDataResponse;
-export type ArchiveMaterialRequest = ArchiveMasterDataRequest;
-export type ArchiveMaterialResponse = ArchiveMasterDataResponse;
-
 export type CustomerRecord = MasterDataRecord;
 export type GetAllCustomersRequest = GetAllMasterDataRequest;
 export type GetAllCustomersResponse = GetAllMasterDataResponse;
@@ -567,13 +545,7 @@ export type GetAllProductInventoryResponse = GetAllInventoryResponse;
 export type SetProductInventoryRequest = SetInventoryRequest;
 export type SetProductInventoryResponse = SetInventoryResponse;
 
-export type MaterialInventoryRecord = InventoryRecord;
-export type GetAllMaterialInventoryRequest = GetAllInventoryRequest;
-export type GetAllMaterialInventoryResponse = GetAllInventoryResponse;
-export type SetMaterialInventoryRequest = SetInventoryRequest;
-export type SetMaterialInventoryResponse = SetInventoryResponse;
-
-export type GoodsReceiptItemType = 'product' | 'material';
+export type GoodsReceiptItemType = 'product';
 
 export type GoodsReceiptLine = {
   itemType: GoodsReceiptItemType;
@@ -702,7 +674,7 @@ export type TransitionGoodsReceiptResponse = {
   listHash?: string;
 };
 
-export type SalesOrderItemType = 'product' | 'material';
+export type SalesOrderItemType = 'product';
 
 export type SalesOrderLine = {
   itemType: SalesOrderItemType;
@@ -904,7 +876,7 @@ export type SetSalesOrderPaymentResponse = {
   listHash?: string;
 };
 
-export type DeliveryNoteItemType = 'product' | 'material';
+export type DeliveryNoteItemType = 'product';
 
 export type DeliveryNoteType = 'internal' | 'external';
 

@@ -66,49 +66,6 @@ export const ProductInventoryListPage = byClient(
   ProductInventoryListPageDefault,
 );
 
-export const LocationListPage = lazy(() =>
-  import('../pages/locations').then((m) => ({ default: m.LocationListPage })),
-);
-export const LocationDetailPage = lazy(() =>
-  import('../pages/locations').then((m) => ({ default: m.LocationDetailPage })),
-);
-export const LocationFormPage = lazy(() =>
-  import('../pages/locations').then((m) => ({ default: m.LocationFormPage })),
-);
-
-export const MaterialListPage = lazy(() =>
-  import('../pages/materials').then((m) => ({ default: m.MaterialListPage })),
-);
-export const MaterialDetailPage = lazy(() =>
-  import('../pages/materials').then((m) => ({ default: m.MaterialDetailPage })),
-);
-export const MaterialFormPage = lazy(() =>
-  import('../pages/materials').then((m) => ({ default: m.MaterialFormPage })),
-);
-
-export const MaterialInventoryListPage = lazy(() =>
-  import('../pages/material-inventory').then((m) => ({ default: m.MaterialInventoryListPage })),
-);
-
-export const WarehouseReceiptListPage = lazy(() =>
-  import('../pages/warehouse-docs').then((m) => ({ default: m.WarehouseReceiptListPage })),
-);
-export const WarehouseReceiptDetailPage = lazy(() =>
-  import('../pages/warehouse-docs').then((m) => ({ default: m.WarehouseReceiptDetailPage })),
-);
-export const WarehouseReceiptFormPage = lazy(() =>
-  import('../pages/warehouse-docs').then((m) => ({ default: m.WarehouseReceiptFormPage })),
-);
-export const WarehouseDeliveryNoteListPage = lazy(() =>
-  import('../pages/warehouse-docs').then((m) => ({ default: m.WarehouseDeliveryNoteListPage })),
-);
-export const WarehouseDeliveryNoteDetailPage = lazy(() =>
-  import('../pages/warehouse-docs').then((m) => ({ default: m.WarehouseDeliveryNoteDetailPage })),
-);
-export const WarehouseDeliveryNoteFormPage = lazy(() =>
-  import('../pages/warehouse-docs').then((m) => ({ default: m.WarehouseDeliveryNoteFormPage })),
-);
-
 export const TruckAssetListPage = lazy(() =>
   import('../pages/assets/truck').then((m) => ({ default: m.TruckAssetListPage })),
 );
@@ -331,15 +288,6 @@ export const ProductV2DetailPage = lazy(() =>
 );
 export const ProductV2FormPage = lazy(() =>
   import('../pages/v2/products').then((m) => ({ default: m.ProductV2FormPage })),
-);
-export const MaterialsV2Page = lazy(() =>
-  import('../pages/v2/materials').then((m) => ({ default: m.MaterialsV2Page })),
-);
-export const MaterialV2DetailPage = lazy(() =>
-  import('../pages/v2/materials').then((m) => ({ default: m.MaterialV2DetailPage })),
-);
-export const MaterialV2FormPage = lazy(() =>
-  import('../pages/v2/materials').then((m) => ({ default: m.MaterialV2FormPage })),
 );
 
 export const GoodsReceiptsV2Page = lazy(() =>

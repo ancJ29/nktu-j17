@@ -2316,7 +2316,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
           <Tabs.Panel value="activityLog" pt="md">
             {/* Lazy-mount: the by-target panel fires `getByTarget` on mount,
                 so we only mount it when the tab is selected. Matches the
-                product / material detail pages. */}
+                product detail pages. */}
             {activeTab === 'activityLog' && (
               <ActivityByTargetPanel targetId={order.id} i18nNamespace="salesOrders.detail" />
             )}

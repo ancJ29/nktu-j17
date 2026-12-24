@@ -15,14 +15,12 @@ import type {
   CMngtTransportOrderFeatures,
   CMngtEmployeeFeatures,
   CMngtLayoutConfig,
-  CMngtLocationFeatures,
   CMngtLookupFeatures,
   CMngtModuleFeatures,
   CMngtPermissionManagementFeatures,
   CMngtPricingFeatures,
   CMngtSalesOrderFeatures,
   CMngtVendorFeatures,
-  CMngtWarehouseDocFeatures,
   ThemeConfig,
 } from '@credo/kits/types';
 
@@ -39,23 +37,11 @@ export const SCHEMA_DEFAULT_PRICING_FEATURES: CMngtPricingFeatures =
 export const SCHEMA_DEFAULT_PAYMENT_TERMS_FEATURES: PaymentTermsFeatures =
   defaultAppConfig.features.paymentTerms;
 export const SCHEMA_DEFAULT_MODULE_FEATURES: CMngtModuleFeatures = { enabled: false };
-
-export const SCHEMA_DEFAULT_MATERIAL_FEATURES = defaultAppConfig.features.materials;
-
-export const SCHEMA_DEFAULT_MATERIAL_INVENTORY_FEATURES =
-  defaultAppConfig.features.materialInventory;
-
-export const SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES: CMngtWarehouseDocFeatures =
-  defaultAppConfig.features.warehouseReceipts;
-export const SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES: CMngtWarehouseDocFeatures =
-  defaultAppConfig.features.warehouseDeliveryNotes;
 export const SCHEMA_DEFAULT_LOOKUP_FEATURES: CMngtLookupFeatures = {
   enabled: false,
   enabledCategories: [],
 };
 export const SCHEMA_DEFAULT_PRODUCT_FEATURES: ProductFeatures = defaultAppConfig.features.products;
-export const SCHEMA_DEFAULT_LOCATION_FEATURES: CMngtLocationFeatures =
-  defaultAppConfig.features.locations;
 export const SCHEMA_DEFAULT_CUSTOMER_FEATURES: CMngtCustomerFeatures =
   defaultAppConfig.features.customers;
 export const SCHEMA_DEFAULT_VENDOR_FEATURES: CMngtVendorFeatures =

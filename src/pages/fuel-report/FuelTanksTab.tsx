@@ -3,11 +3,11 @@ import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
 import { formatLitres } from '@/utils/number';
-import { StockCell, type TankMonthRow } from './FuelTankBlock';
+import { StockCell, type TankPeriodRow } from './FuelTankBlock';
 import { moveKind, moveLitres, moveNote, moveTankId } from './fuelTankModel';
 
 type Props = {
-  readonly rows: readonly TankMonthRow[];
+  readonly rows: readonly TankPeriodRow[];
 
   readonly moves: readonly FuelTankMove[];
   readonly canCreate: boolean;
@@ -90,7 +90,7 @@ export function FuelTanksTab({
                 </Table.Td>
               </Table.Tr>
             )}
-            {rows.map(({ tank, month }) => (
+            {rows.map(({ tank, period }) => (
               <Table.Tr key={tank.id} data-tank={tank.id}>
                 <Table.Td>{tank.name}</Table.Td>
                 <Table.Td ta="right">
@@ -98,22 +98,22 @@ export function FuelTanksTab({
                     ? `${formatLitres(tank.openingLevel)} · ${tank.openingDate.split('-').reverse().join('/')}`
                     : ''}
                 </Table.Td>
-                {month.state === 'open' ? (
+                {period.state === 'open' ? (
                   <>
                     <Table.Td ta="right">
-                      <StockCell value={month.carriedIn} />
+                      <StockCell value={period.carriedIn} />
                     </Table.Td>
-                    <Table.Td ta="right">{formatLitres(month.deliveries)}</Table.Td>
-                    <Table.Td ta="right">{formatLitres(month.out)}</Table.Td>
-                    <Table.Td ta="right">{formatLitres(month.adjustments)}</Table.Td>
+                    <Table.Td ta="right">{formatLitres(period.deliveries)}</Table.Td>
+                    <Table.Td ta="right">{formatLitres(period.out)}</Table.Td>
+                    <Table.Td ta="right">{formatLitres(period.adjustments)}</Table.Td>
                     <Table.Td ta="right">
-                      <StockCell value={month.closing} name="closing" />
+                      <StockCell value={period.closing} name="closing" />
                     </Table.Td>
                   </>
                 ) : (
                   <Table.Td colSpan={5} ta="right">
                     <Text span c="dimmed" size="sm">
-                      {tr(`fuelReport.tankState.${month.state}`)}
+                      {tr(`fuelReport.tankState.${period.state}`)}
                     </Text>
                   </Table.Td>
                 )}

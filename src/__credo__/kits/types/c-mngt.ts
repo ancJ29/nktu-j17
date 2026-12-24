@@ -107,48 +107,6 @@ export type CMngtProductFeatures = {
   images: boolean;
 };
 
-export type CMngtMaterialFeatures = {
-  enabled: boolean;
-
-  multiUnit: boolean;
-
-  unitCategory: 'unit' | 'material-unit';
-
-  description: boolean;
-  specification: boolean;
-  memo: boolean;
-  pricing: boolean;
-
-  tags: boolean;
-  attributes: boolean;
-
-  images: boolean;
-
-  minimumStock: boolean;
-
-  bulkImport: boolean;
-};
-
-export type CMngtMaterialInventoryFeatures = {
-  enabled: boolean;
-};
-
-export type CMngtWarehouseDocFeatures = {
-  enabled: boolean;
-  codePrefix: string;
-  codePadLength: number;
-
-  postInventory: boolean;
-};
-
-export type CMngtLocationFeatures = {
-  enabled: boolean;
-
-  codePrefix: string;
-
-  codePadLength: number;
-};
-
 export type CMngtCustomerFeatures = {
   enabled: boolean;
 
@@ -339,10 +297,6 @@ export type CMngtAppConfig = AppConfig & {
     products: CMngtProductFeatures;
     customers: CMngtCustomerFeatures;
     vendors: CMngtVendorFeatures;
-    materials: CMngtMaterialFeatures;
-    materialInventory: CMngtMaterialInventoryFeatures;
-    warehouseReceipts: CMngtWarehouseDocFeatures;
-    warehouseDeliveryNotes: CMngtWarehouseDocFeatures;
     salesOrders: CMngtSalesOrderFeatures;
 
     quotations?: CMngtQuotationFeatures;
@@ -353,7 +307,6 @@ export type CMngtAppConfig = AppConfig & {
     deliveryRequests: CMngtDeliveryRequestFeatures;
     goodsReceipts: CMngtGoodsReceiptFeatures;
     transportOrders: CMngtTransportOrderFeatures;
-    locations: CMngtLocationFeatures;
     productInventory: CMngtModuleFeatures;
 
     lookupV2: CMngtLookupFeatures;

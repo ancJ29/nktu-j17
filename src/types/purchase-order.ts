@@ -109,14 +109,7 @@ export type PurchaseOrder = PartitionedRecordRow & {
 
 export type PurchaseOrderCopyFrom = Pick<
   PurchaseOrder,
-  | 'vendorCode'
-  | 'vendorName'
-  | 'locationCode'
-  | 'locationName'
-  | 'currency'
-  | 'reference'
-  | 'notes'
-  | 'items'
+  'vendorCode' | 'vendorName' | 'currency' | 'reference' | 'notes' | 'items'
 > & {
   vendorNote?: string;
   assignedTo?: string;

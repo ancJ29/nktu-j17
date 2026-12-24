@@ -1,3 +1,4 @@
+import { inRange, type CashBookRange } from '@/pages/cash-book/cashBookRange';
 import type { FuelFill, FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
 import {
   fillLitres,
@@ -26,7 +27,7 @@ export const moveKind = (m: FuelTankMove): FuelTankMoveKind =>
   m.extra?.kind === 'adjustment' ? 'adjustment' : 'delivery';
 export const moveNote = (m: FuelTankMove): string => text(m.extra?.note);
 
-export type TankMonth =
+export type TankPeriod =
   | { state: 'noOpening' | 'notOpen' }
   | {
       state: 'open';
@@ -39,18 +40,16 @@ export type TankMonth =
 
 const r3 = (n: number) => Number(n.toFixed(LITRE_PLACES));
 
-export function tankMonth(
+export function tankPeriod(
   tank: TankInfo,
-  month: string,
+  { from, to }: CashBookRange,
   fills: readonly FuelFill[],
   moves: readonly FuelTankMove[],
-): TankMonth {
+): TankPeriod {
   const opening = finite(tank.openingLevel);
   const openedOn = tank.openingDate;
   if (opening === undefined || !openedOn) return { state: 'noOpening' };
-  const first = `${month}-01`;
-  const last = `${month}-32`;
-  if (openedOn >= last) return { state: 'notOpen' };
+  if (openedOn > to) return { state: 'notOpen' };
   let carriedIn = opening;
   let deliveries = 0;
   let out = 0;
@@ -58,16 +57,16 @@ export function tankMonth(
   for (const f of fills) {
     if (!isLiveFill(f) || fillSource(f) !== 'tank' || fillTankId(f) !== tank.id) continue;
     const day = text(f.recordDate);
-    if (day < openedOn || day >= last) continue;
-    if (day < first) carriedIn -= fillLitres(f);
+    if (day < openedOn || day > to) continue;
+    if (day < from) carriedIn -= fillLitres(f);
     else out += fillLitres(f);
   }
   for (const m of moves) {
     if (!isLiveMove(m) || moveTankId(m) !== tank.id) continue;
     const day = text(m.recordDate);
-    if (day < openedOn || day >= last) continue;
+    if (day < openedOn || day > to) continue;
     const litres = moveLitres(m);
-    if (day < first) carriedIn += litres;
+    if (day < from) carriedIn += litres;
     else if (moveKind(m) === 'delivery') deliveries += litres;
     else adjustments += litres;
   }
@@ -81,11 +80,11 @@ export function tankMonth(
   };
 }
 
-export function outsideLitres(fills: readonly FuelFill[], month: string): number {
+export function outsideLitres(fills: readonly FuelFill[], range: CashBookRange): number {
   let total = 0;
   for (const f of fills) {
     if (!isLiveFill(f) || fillSource(f) !== 'outside') continue;
-    if (text(f.recordDate).slice(0, 7) === month) total += fillLitres(f);
+    if (inRange(text(f.recordDate), range)) total += fillLitres(f);
   }
   return r3(total);
 }

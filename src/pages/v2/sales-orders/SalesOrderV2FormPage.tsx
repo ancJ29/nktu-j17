@@ -44,7 +44,6 @@ import {
 } from '@/stores/useSalesOrderV2Store';
 import { useProductV2Store } from '@/stores/useProductV2Store';
 import { useCustomerV2Store } from '@/stores/useCustomerV2Store';
-import { useMaterialV2Store } from '@/stores/useMaterialV2Store';
 import { featureFlags } from '@/config';
 import { perms } from '@/utils/permission';
 import { MasterDataQuickCreateModal } from '../master-data';
@@ -105,8 +104,6 @@ const toLineDraft = (line: SalesOrderV2CopyLine): LineDraft => ({
   note: line.note ?? '',
 });
 
-const materialsOffered = featureFlags.materialsV2.enabled;
-
 export function SalesOrderV2FormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -120,8 +117,6 @@ export function SalesOrderV2FormPage() {
 
   const products = useProductV2Store((s) => s.items);
   const loadProducts = useProductV2Store((s) => s.loadAll);
-  const materials = useMaterialV2Store((s) => s.items);
-  const loadMaterials = useMaterialV2Store((s) => s.loadAll);
   const customers = useCustomerV2Store((s) => s.items);
   const customersLoading = useCustomerV2Store((s) => s.loading);
   const loadCustomers = useCustomerV2Store((s) => s.loadAll);
@@ -183,8 +178,7 @@ export function SalesOrderV2FormPage() {
   useEffect(() => {
     void loadProducts();
     void loadCustomers();
-    if (materialsOffered) void loadMaterials();
-  }, [loadProducts, loadCustomers, loadMaterials]);
+  }, [loadProducts, loadCustomers]);
 
   useEffect(() => {
     if (!id) return;
@@ -231,28 +225,18 @@ export function SalesOrderV2FormPage() {
     };
   }, [id, navigate]);
 
-  const searchableItems = useMemo<SearchableItem[]>(() => {
-    const fromProducts = products.filter(isLiveRow).map((row) => ({
-      id: row.id,
-      code: row.code,
-      name: row.name,
-      unit: row.unit,
-      price: row.price,
-      itemType: 'product' as const,
-    }));
-    if (!materialsOffered) return fromProducts;
-    return [
-      ...fromProducts,
-      ...materials.filter(isLiveRow).map((row) => ({
+  const searchableItems = useMemo<SearchableItem[]>(
+    () =>
+      products.filter(isLiveRow).map((row) => ({
         id: row.id,
         code: row.code,
         name: row.name,
-        unit: row.extra?.units?.[0],
-        price: undefined,
-        itemType: 'material' as const,
+        unit: row.unit,
+        price: row.price,
+        itemType: 'product' as const,
       })),
-    ];
-  }, [products, materials]);
+    [products],
+  );
 
   const inOrder = useMemo(() => new Set(lines.map(lineKey)), [lines]);
 
@@ -305,7 +289,7 @@ export function SalesOrderV2FormPage() {
             itemName: item.name,
             unit: item.unit,
             quantity: 1,
-            unitPrice: catalogUnitPrice(item.itemType, item.id, products, canSeePrice),
+            unitPrice: catalogUnitPrice(item.id, products, canSeePrice),
             note: '',
           },
         ];

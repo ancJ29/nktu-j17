@@ -53,8 +53,6 @@
       "goodsReceipt": "Goods Receipt",
       "location": "Location",
       "lookupV2": "Lookup",
-      "material": "Material",
-      "materialInventory": "Material Inventory",
       "odometerLog": "Odometer Log",
       "cashBook": "Cash book",
       "productStockLog": "Product stock log",
@@ -69,9 +67,7 @@
       "transportOrder": "Transport Order",
       "transportRoute": "Transport Route",
       "truck": "Truck",
-      "vendor": "Vendor",
-      "warehouseDeliveryNote": "Warehouse Delivery Note",
-      "warehouseReceipt": "Warehouse Receipt"
+      "vendor": "Vendor"
     },
     "noExtra": "No additional permissions for this module",
     "queryGroup": "Query"

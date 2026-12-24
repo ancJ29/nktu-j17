@@ -24,7 +24,7 @@ export type GoodsReceipt = BaseGoodsReceipt<GoodsReceiptExtra>;
 
 export type GoodsReceiptCopyFrom = Pick<
   GoodsReceipt,
-  'vendorCode' | 'vendorName' | 'locationCode' | 'locationName' | 'reference' | 'notes'
+  'vendorCode' | 'vendorName' | 'reference' | 'notes'
 > & {
   assignedTo?: string;
 
@@ -35,10 +35,7 @@ export type GoodsReceiptCopyFrom = Pick<
   sourceReceiptNumber: string;
 };
 
-export type GoodsReceiptFromOrder = Pick<
-  GoodsReceipt,
-  'vendorCode' | 'vendorName' | 'locationCode' | 'locationName'
-> & {
+export type GoodsReceiptFromOrder = Pick<GoodsReceipt, 'vendorCode' | 'vendorName'> & {
   orderId: string;
 
   orderNumber: string;

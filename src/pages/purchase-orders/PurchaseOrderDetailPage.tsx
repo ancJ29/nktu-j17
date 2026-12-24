@@ -72,11 +72,7 @@ import {
   toPurchaseOrderPrintDataFromOrder,
 } from '@/pages/goods-receipts/purchaseOrderPrint';
 import { isoToVnDateString } from '@/utils/dateTimeField';
-import {
-  hasImagesForProducts,
-  isActivityLoggingEnabled,
-  isLocationsEnabled,
-} from '@/utils/permission';
+import { hasImagesForProducts, isActivityLoggingEnabled } from '@/utils/permission';
 import { businessDateString } from '@/utils/code';
 import { PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
 import { PurchaseOrderReceiptsInfo } from './PurchaseOrderReceiptsInfo';
@@ -143,7 +139,6 @@ const CONFIRM_TEXT = {
   ConfirmAction,
   { title: string; message: string; button: string; color: string }
 >;
-const locationsEnabled = isLocationsEnabled();
 const showProductPhoto = hasImagesForProducts();
 const showVendor = showPurchaseOrderVendor();
 
@@ -255,11 +250,6 @@ export function PurchaseOrderDetailPage() {
               </Text>
               <VendorLink code={order.vendorCode} name={order.vendorName} size="sm" />
             </>
-          )}
-          {locationsEnabled && order.locationName && (
-            <Text span size="sm" fw={600}>
-              · {order.locationName}
-            </Text>
           )}
         </Group>
       </Stack>
@@ -745,12 +735,6 @@ export function PurchaseOrderDetailPage() {
               <FieldLabel>{t('common.labels.vendor')}</FieldLabel>
               <Text size="md" fw={600} component="div">
                 <VendorLink code={order.vendorCode} name={order.vendorName} />
-                {locationsEnabled && order.locationName && (
-                  <Text span size="sm" fw={600}>
-                    {' '}
-                    · {order.locationName}
-                  </Text>
-                )}
               </Text>
             </Stack>
           )}

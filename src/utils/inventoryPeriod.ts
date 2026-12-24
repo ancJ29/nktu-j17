@@ -47,7 +47,7 @@ export const getBeginOfPeriodValue = (
 
 /**
  * Per-period guards. We track separately per store so a slow product-store
- * sweep doesn't gate the material-store one (or vice versa). The value is
+ * sweep doesn't gate another store's one (or vice versa). The value is
  * the period key the sweep was last run for — re-runs are skipped within
  * the same period, and a month rollover naturally re-triggers.
  */

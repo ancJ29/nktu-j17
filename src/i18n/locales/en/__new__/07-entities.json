@@ -83,12 +83,6 @@
     "title": "__keep__"
   },
   "inventory": {
-    "materials": {
-      "list": {
-        "searchPlaceholder": "Search by material or location..."
-      },
-      "title": "__keep__"
-    },
     "products": {
       "list": {
         "searchPlaceholder": "Search by product or location..."
@@ -96,39 +90,7 @@
       "title": "__keep__"
     }
   },
-  "locations": {
-    "dangerZone": {
-      "deleteConfirm": "Are you sure you want to delete this location? Inventory rows referencing it will be left orphaned.",
-      "deleteItem": "Delete location",
-      "deleteItemDesc": "Permanently remove this location from the system.",
-      "disableConfirm": "Are you sure you want to deactivate this location?",
-      "disableItem": "Deactivate location",
-      "enableConfirm": "Are you sure you want to activate this location?",
-      "enableItem": "Activate location"
-    },
-    "list": {
-      "searchPlaceholder": "Search by name, code, address..."
-    },
-    "title": "__keep__"
-  },
   "lookups": {
-    "title": "__keep__"
-  },
-  "materials": {
-    "dangerZone": {
-      "deleteItem": "Delete Material",
-      "deleteItemDesc": "Permanently remove this material from the system",
-      "disableButton": "Deactivate",
-      "disableConfirm": "Are you sure you want to deactivate this material?",
-      "disableItem": "Deactivate Material",
-      "disableItemDesc": "Hide the material from lists without deleting it",
-      "enableConfirm": "Are you sure you want to activate this material?",
-      "enableItem": "Activate Material",
-      "enableItemDesc": "Make this material available again"
-    },
-    "list": {
-      "searchPlaceholder": "Search by name, code, unit, SKU..."
-    },
     "title": "__keep__"
   },
   "productInventory": {

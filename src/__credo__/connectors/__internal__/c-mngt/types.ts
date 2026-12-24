@@ -324,72 +324,6 @@ export type GetAppConfigAdminResponse = {
   config: CMngtAppConfig | null;
 };
 
-export type Location<TExtra = Record<string, unknown>> = {
-  id: string;
-  name: string;
-  code: string;
-  description: string;
-  address: string;
-  isActive: boolean;
-  extra: TExtra;
-  createdAt: DateTimeInput;
-  updatedAt: DateTimeInput;
-  version: string;
-};
-
-export type GetAllLocationsRequest = {
-  hash?: string;
-};
-export type GetAllLocationsResponse<TExtra = Record<string, unknown>> =
-  | { success: true; changed: true; locations: Location<TExtra>[]; hash?: string | undefined }
-  | { success: true; changed: false; hash?: string | undefined };
-
-export type SearchLocationsRequest = BaseSearchRequest;
-export type SearchLocationsResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  locations: Location<TExtra>[];
-};
-
-export type GetLocationByIdRequest = {
-  id: string;
-};
-export type GetLocationByIdResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  location: Location<TExtra>;
-};
-
-export type CreateLocationRequest<TExtra = Record<string, unknown>> = BaseMutationRequest & {
-  name: string;
-  code: string;
-  description?: string;
-  address?: string;
-  extra?: TExtra;
-};
-export type CreateLocationResponse<TExtra = Record<string, unknown>> = BaseMutationResponse & {
-  location: Location<TExtra>;
-};
-
-export type ImportBatchLocationsRequest<TExtra = Record<string, unknown>> = BaseImportBatchRequest<
-  CreateLocationRequest<TExtra>
->;
-export type ImportBatchLocationsResponse<TExtra = Record<string, unknown>> =
-  BaseImportBatchResponse<Location<TExtra>>;
-
-export type UpdateLocationRequest<TExtra = Record<string, unknown>> = BaseItemMutationRequest & {
-  name?: string;
-  code?: string;
-  description?: string;
-  address?: string;
-  isActive?: boolean;
-  extra?: TExtra;
-};
-export type UpdateLocationResponse<TExtra = Record<string, unknown>> = BaseMutationResponse & {
-  location: Location<TExtra>;
-};
-
-export type DeleteLocationRequest = BaseItemMutationRequest;
-export type DeleteLocationResponse = BaseDeleteResponse;
-
 export type OperationLog<TExtra = Record<string, unknown>> = {
   id: string;
 
@@ -688,21 +622,18 @@ export type DeleteLookupResponse<TExtra = Record<string, unknown>> = BaseDeleteR
 export type MasterDataHashes = {
   employees?: string;
   products?: string;
-  locations?: string;
   lookups?: string;
 };
 
 export type MasterDataEntities = {
   employees?: Employee[];
   products?: Product[];
-  locations?: Location[];
   lookups?: LookupItem[];
 };
 
 export type GetAllMasterDataRequest = {
   employeesHash?: string;
   productsHash?: string;
-  locationsHash?: string;
   lookupsHash?: string;
 };
 

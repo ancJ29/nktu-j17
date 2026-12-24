@@ -8,7 +8,6 @@ import { getCurrentEmployeeId, getCurrentIsRoot } from '@/hooks/useCurrentEmploy
 import { setGoodsReceiptQueryRange, useGoodsReceiptStore } from '@/stores/useGoodsReceiptStore';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { useVendorStore } from '@/stores/useVendorStore';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { ListPagination } from '@/components/custom/ListPagination';
 import { device, logger } from '@credo/base-ui/utils';
@@ -38,7 +37,6 @@ import { type MoreFilterDef, type DateRangePreset, type DateRangeValue } from '@
 import { EMPTY_DATE_RANGE, formatDateRangeLabel } from '@/utils/listFilterDateRange';
 import {
   getGoodsReceiptPicDepartments,
-  isLocationsEnabled,
   makeEmployeeDepartmentFilter,
   perms,
 } from '@/utils/permission';
@@ -57,7 +55,6 @@ import type { GoodsReceiptListVariant } from './goodsReceiptListVariant';
 
 const isMobile = device.isMobile;
 const canCreate = perms.goodsReceipt.canCreate();
-const locationsEnabled = isLocationsEnabled();
 const picEmployeeFilter = makeEmployeeDepartmentFilter(getGoodsReceiptPicDepartments());
 
 function quickChipDateRange(preset: 'today' | 'thisWeek'): DateRangeValue {
@@ -98,11 +95,6 @@ export function GoodsReceiptList({ variant }: GoodsReceiptListProps) {
     loadAll: loadEmployees,
     initialized: employeesInit,
   } = useEmployeeStore();
-  const {
-    items: locations,
-    loadAll: loadLocations,
-    initialized: locationsInit,
-  } = useLocationStore();
 
   const products = useProductStore((s) => s.items);
 
@@ -125,18 +117,7 @@ export function GoodsReceiptList({ variant }: GoodsReceiptListProps) {
     if (!initialized && !error) loadAll();
     if (!vendorsInit) loadVendors();
     if (!employeesInit) loadEmployees();
-    if (locationsEnabled && !locationsInit) loadLocations();
-  }, [
-    initialized,
-    error,
-    loadAll,
-    vendorsInit,
-    loadVendors,
-    employeesInit,
-    loadEmployees,
-    locationsInit,
-    loadLocations,
-  ]);
+  }, [initialized, error, loadAll, vendorsInit, loadVendors, employeesInit, loadEmployees]);
 
   useEffect(() => {
     if (error) {
@@ -223,11 +204,6 @@ export function GoodsReceiptList({ variant }: GoodsReceiptListProps) {
     for (const e of employees) m.set(e.id, e.name);
     return m;
   }, [employees]);
-
-  const locationFilterData = useMemo(
-    () => locations.map((l) => ({ value: l.code, label: l.name })),
-    [locations],
-  );
 
   const employeeCodes = useMemo(() => {
     const m = new Map<string, string>();
@@ -366,19 +342,6 @@ export function GoodsReceiptList({ variant }: GoodsReceiptListProps) {
       value: filters.receivedDateRange,
       onChange: filters.setReceivedDateRange,
     },
-    ...(locationsEnabled
-      ? ([
-          {
-            type: 'select',
-            key: 'location',
-            title: t('goodsReceipts.filterLocation'),
-            placeholder: t('goodsReceipts.filterLocation'),
-            value: filters.locationFilter,
-            options: locationFilterData,
-            onChange: filters.setLocationFilter,
-          },
-        ] as MoreFilterDef[])
-      : []),
   ];
 
   const draftActive = filters.statusFilter.length === 1 && filters.statusFilter[0] === 'draft';
@@ -533,12 +496,6 @@ export function GoodsReceiptList({ variant }: GoodsReceiptListProps) {
               {staffFilterData.find((e) => e.value === filters.staffFilter)?.label ??
                 employeeNames.get(filters.staffFilter) ??
                 filters.staffFilter}
-            </FilterPill>
-          )}
-          {locationsEnabled && filters.locationFilter && (
-            <FilterPill onClose={() => filters.setLocationFilter(null)}>
-              {locationFilterData.find((l) => l.value === filters.locationFilter)?.label ??
-                filters.locationFilter}
             </FilterPill>
           )}
           {filters.receivedDateRange.preset && (

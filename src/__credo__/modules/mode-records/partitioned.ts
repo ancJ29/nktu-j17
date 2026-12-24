@@ -59,7 +59,7 @@ export function createPartitionedModeRecordsModule(config: PartitionedModeRecord
 
   // Own key namespace, distinct from the legacy `{prefix}.{scope}.{period}`
   // scheme: `<client-code>:partitioned:<entity>:<partitionKey>`, e.g.
-  // `argi-dev:partitioned:warehouse-delivery-notes:2026-07-04`.
+  // `argi-dev:partitioned:sales-orders:2026-07-04`.
   const key = (scope: string, partitionKey: string): string =>
     `${scope}:partitioned:${entityName}:${partitionKey}`;
 

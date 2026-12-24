@@ -8,8 +8,6 @@ import { CREDO_SME_ROUTES } from './routes';
 import type {
   ArchiveCustomerRequest,
   ArchiveCustomerResponse,
-  ArchiveMaterialRequest,
-  ArchiveMaterialResponse,
   ArchiveProductRequest,
   ArchiveProductResponse,
   ArchiveVendorRequest,
@@ -17,8 +15,6 @@ import type {
   AuthMintResponse,
   CreateCustomerRequest,
   CreateCustomerResponse,
-  CreateMaterialRequest,
-  CreateMaterialResponse,
   CreateProductRequest,
   CreateProductResponse,
   CreateLookupRequest,
@@ -29,10 +25,6 @@ import type {
   DeleteLookupResponse,
   GetAllCustomersRequest,
   GetAllCustomersResponse,
-  GetAllMaterialInventoryRequest,
-  GetAllMaterialInventoryResponse,
-  GetAllMaterialsRequest,
-  GetAllMaterialsResponse,
   GetAllProductInventoryRequest,
   GetAllProductInventoryResponse,
   GetAllProductsRequest,
@@ -74,8 +66,6 @@ import type {
   ReportPermissionMismatchResponse,
   SetAppConfigRequest,
   SetAppConfigResponse,
-  SetMaterialInventoryRequest,
-  SetMaterialInventoryResponse,
   SetProductInventoryRequest,
   SetProductInventoryResponse,
   CreateGoodsReceiptRequest,
@@ -113,8 +103,6 @@ import type {
   UpdateSalesOrderResponse,
   UpdateCustomerRequest,
   UpdateCustomerResponse,
-  UpdateMaterialRequest,
-  UpdateMaterialResponse,
   UpdateProductRequest,
   UpdateProductResponse,
   UpdateLookupRequest,
@@ -147,12 +135,10 @@ const LOOKUP_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.LOOKUP;
 const VENDOR_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.VENDOR;
 const CUSTOMER_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.CUSTOMER;
 const PRODUCT_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.PRODUCT;
-const MATERIAL_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.MATERIAL;
 const GOODS_RECEIPT_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.GOODS_RECEIPT;
 const SALES_ORDER_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.SALES_ORDER;
 const DELIVERY_NOTE_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.DELIVERY_NOTE;
 const PRODUCT_INVENTORY_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.PRODUCT_INVENTORY;
-const MATERIAL_INVENTORY_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.MATERIAL_INVENTORY;
 
 const getBaseUrl = () => storages.baseUrl;
 
@@ -217,21 +203,9 @@ const productApi = createApiGroup({
   getBaseUrl,
 });
 
-const materialApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.MATERIAL,
-  getBaseUrl,
-});
-
 const productInventoryApi = createApiGroup({
   storages,
   prefix: CREDO_SME_ROUTES.PREFIXES.PRODUCT_INVENTORY,
-  getBaseUrl,
-});
-
-const materialInventoryApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.MATERIAL_INVENTORY,
   getBaseUrl,
 });
 
@@ -519,32 +493,6 @@ export const credoSmeConnector = {
       extraHeaders: sessionHeaders(),
     }),
 
-  getAllMaterials: (params?: GetAllMaterialsRequest) =>
-    materialApi<GetAllMaterialsResponse>(MATERIAL_ROUTES.GET_ALL, {
-      ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createMaterial: (request: CreateMaterialRequest) =>
-    materialApi<CreateMaterialResponse>(MATERIAL_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateMaterial: ({ id, ...body }: { id: string } & UpdateMaterialRequest) =>
-    materialApi<UpdateMaterialResponse>(MATERIAL_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  archiveMaterial: ({ id, ...body }: { id: string } & ArchiveMaterialRequest) =>
-    materialApi<ArchiveMaterialResponse>(MATERIAL_ROUTES.ARCHIVE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
   getAllProductInventory: (params?: GetAllProductInventoryRequest) =>
     productInventoryApi<GetAllProductInventoryResponse>(PRODUCT_INVENTORY_ROUTES.GET_ALL, {
       ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
@@ -553,19 +501,6 @@ export const credoSmeConnector = {
 
   setProductInventory: ({ itemId, ...body }: { itemId: string } & SetProductInventoryRequest) =>
     productInventoryApi<SetProductInventoryResponse>(PRODUCT_INVENTORY_ROUTES.SET, {
-      params: { itemId },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getAllMaterialInventory: (params?: GetAllMaterialInventoryRequest) =>
-    materialInventoryApi<GetAllMaterialInventoryResponse>(MATERIAL_INVENTORY_ROUTES.GET_ALL, {
-      ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
-      extraHeaders: sessionHeaders(),
-    }),
-
-  setMaterialInventory: ({ itemId, ...body }: { itemId: string } & SetMaterialInventoryRequest) =>
-    materialInventoryApi<SetMaterialInventoryResponse>(MATERIAL_INVENTORY_ROUTES.SET, {
       params: { itemId },
       body,
       extraHeaders: sessionHeaders(),

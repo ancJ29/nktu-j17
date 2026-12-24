@@ -163,12 +163,6 @@ const ModuleFeaturesSchema = z
   })
   .default({ enabled: false });
 
-const MaterialInventoryFeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-  })
-  .default({ enabled: false });
-
 const VendorFeaturesSchema = z
   .object({
     enabled: z.boolean().default(false),
@@ -250,30 +244,6 @@ const ProductsV2FeaturesSchema = z
     incomingColumn: false,
     incomingReceipts: false,
     outgoingOrders: false,
-    listColumns: [],
-    hiddenColumns: [],
-  });
-
-const MaterialsV2FeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    simpleMode: z.boolean().default(true),
-    codePrefix: z.string().default('MAT-'),
-    codePadLength: z.number().int().min(0).max(12).default(4),
-    unitCategory: z.string().default('material-unit'),
-
-    inventory: z.boolean().default(false),
-
-    listColumns: z.array(z.string()).default([]),
-    hiddenColumns: z.array(z.string()).default([]),
-  })
-  .default({
-    enabled: false,
-    simpleMode: true,
-    codePrefix: 'MAT-',
-    codePadLength: 4,
-    unitCategory: 'material-unit',
-    inventory: false,
     listColumns: [],
     hiddenColumns: [],
   });
@@ -393,53 +363,6 @@ const ProductFeaturesSchema = z
   });
 
 export type ProductFeatures = z.infer<typeof ProductFeaturesSchema>;
-
-const MaterialFeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-
-    multiUnit: z.boolean().default(false),
-
-    unitCategory: z.enum(['unit', 'material-unit']).default('material-unit'),
-
-    description: z.boolean().default(false),
-    specification: z.boolean().default(false),
-    memo: z.boolean().default(false),
-    pricing: z.boolean().default(false),
-    tags: z.boolean().default(false),
-    attributes: z.boolean().default(false),
-    images: z.boolean().default(false),
-
-    minimumStock: z.boolean().default(false),
-
-    bulkImport: z.boolean().default(false),
-  })
-  .default({
-    enabled: false,
-    multiUnit: false,
-    unitCategory: 'material-unit',
-    description: false,
-    specification: false,
-    memo: false,
-    pricing: false,
-    tags: false,
-    attributes: false,
-    images: false,
-    minimumStock: false,
-    bulkImport: false,
-  });
-
-const LocationFeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    codePrefix: z.string().default('LOC-'),
-    codePadLength: z.number().int().min(0).max(12).default(4),
-  })
-  .default({
-    enabled: false,
-    codePrefix: 'LOC-',
-    codePadLength: 4,
-  });
 
 const CustomerFeaturesSchema = z
   .object({
@@ -652,19 +575,6 @@ const PurchaseOrderFeaturesSchema = z
 
 export type PurchaseOrderFeatures = z.infer<typeof PurchaseOrderFeaturesSchema>;
 
-const warehouseDocFeatures = (codePrefix: string) =>
-  z
-    .object({
-      enabled: z.boolean().default(false),
-      codePrefix: z.string().default(codePrefix),
-      codePadLength: z.number().int().min(0).max(12).default(3),
-      postInventory: z.boolean().default(false),
-    })
-    .default({ enabled: false, codePrefix, codePadLength: 3, postInventory: false });
-
-const WarehouseReceiptFeaturesSchema = warehouseDocFeatures('WR-');
-const WarehouseDeliveryNoteFeaturesSchema = warehouseDocFeatures('DN-');
-
 const TransportOrderStatusOptionSchema = OptionSchema.extend({
   color: z.string().default('gray'),
   actionLabel: TranslatableSchema.optional(),
@@ -776,13 +686,11 @@ const FeaturesSchema = z
     pricing: PricingFeaturesSchema,
     paymentTerms: PaymentTermsFeaturesSchema,
     products: ProductFeaturesSchema,
-    materials: MaterialFeaturesSchema,
     customers: CustomerFeaturesSchema,
     vendors: VendorFeaturesSchema,
     vendorsV2: VendorsV2FeaturesSchema,
     customersV2: CustomersV2FeaturesSchema,
     productsV2: ProductsV2FeaturesSchema,
-    materialsV2: MaterialsV2FeaturesSchema,
     goodsReceiptsV2: GoodsReceiptsV2FeaturesSchema,
     salesOrdersV2: SalesOrdersV2FeaturesSchema,
     deliveryNotesV2: DeliveryNotesV2FeaturesSchema,
@@ -791,12 +699,8 @@ const FeaturesSchema = z
     deliveryRequests: DeliveryRequestFeaturesSchema,
     goodsReceipts: GoodsReceiptFeaturesSchema,
     purchaseOrders: PurchaseOrderFeaturesSchema,
-    warehouseReceipts: WarehouseReceiptFeaturesSchema,
-    warehouseDeliveryNotes: WarehouseDeliveryNoteFeaturesSchema,
     transportOrders: TransportOrderFeaturesSchema,
-    locations: LocationFeaturesSchema,
     productInventory: ModuleFeaturesSchema,
-    materialInventory: MaterialInventoryFeaturesSchema,
     lookupV2: LookupFeaturesSchema,
 
     trucks: ModuleFeaturesSchema,
@@ -815,10 +719,7 @@ const FeaturesSchema = z
     pricing: PricingFeaturesSchema.parse({}),
     paymentTerms: PaymentTermsFeaturesSchema.parse({}),
     products: ProductFeaturesSchema.parse({}),
-    materials: MaterialFeaturesSchema.parse({}),
-    locations: LocationFeaturesSchema.parse({}),
     productInventory: ModuleFeaturesSchema.parse({}),
-    materialInventory: MaterialInventoryFeaturesSchema.parse({}),
     lookupV2: LookupFeaturesSchema.parse({}),
     trucks: ModuleFeaturesSchema.parse({}),
     oilTanks: ModuleFeaturesSchema.parse({}),
@@ -827,7 +728,6 @@ const FeaturesSchema = z
     vendorsV2: VendorsV2FeaturesSchema.parse({}),
     customersV2: CustomersV2FeaturesSchema.parse({}),
     productsV2: ProductsV2FeaturesSchema.parse({}),
-    materialsV2: MaterialsV2FeaturesSchema.parse({}),
     goodsReceiptsV2: GoodsReceiptsV2FeaturesSchema.parse({}),
     salesOrdersV2: SalesOrdersV2FeaturesSchema.parse({}),
     deliveryNotesV2: DeliveryNotesV2FeaturesSchema.parse({}),
@@ -836,8 +736,6 @@ const FeaturesSchema = z
     deliveryRequests: DeliveryRequestFeaturesSchema.parse({}),
     goodsReceipts: GoodsReceiptFeaturesSchema.parse({}),
     purchaseOrders: PurchaseOrderFeaturesSchema.parse({}),
-    warehouseReceipts: WarehouseReceiptFeaturesSchema.parse({}),
-    warehouseDeliveryNotes: WarehouseDeliveryNoteFeaturesSchema.parse({}),
     transportOrders: TransportOrderFeaturesSchema.parse({}),
     nktuOdometerLog: ModuleFeaturesSchema.parse({}),
     nktuCashBook: ModuleFeaturesSchema.parse({}),

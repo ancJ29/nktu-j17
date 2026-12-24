@@ -6,13 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ResponsiveModal } from '@/components/ResponsiveModal';
 import { CustomerSelector, type CustomerSelectorChange } from '@/components/selectors';
 import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types';
-import type {
-  Customer,
-  Location,
-  Product,
-  ProductInventoryExtra,
-  ProductInventoryRow,
-} from '@/types';
+import type { Customer, Product, ProductInventoryExtra, ProductInventoryRow } from '@/types';
 import { SO_FETCH_DAYS } from './productInventoryListVariant';
 import { getCurrentActorId, lookupLabelOf, useLookupV2Labels } from '@/hooks';
 import { EntityConflictError } from '@/stores/createEntityStore';
@@ -24,20 +18,17 @@ import { markStockEdited } from '@/utils/inventoryDrift';
 import { indexProductsByCode } from '@/utils/productByCode';
 import { logActivity } from '@/utils/activityLogger';
 import { defaultLastNDaysRange } from '@/utils/listFilterDateRange';
-import { isLocationsEnabled } from '@/utils/permission';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { isBundleSet } from '@/utils/productSet';
 import { rebalanceForSetStockChange } from '@/utils/setRebalance';
 import { PRODUCT_SET_COLOR } from '@/config/misc';
 import { NumberField } from '@/components/NumberField';
-const locationsEnabled = isLocationsEnabled();
 
 type Props = {
   readonly opened: boolean;
   readonly onClose: () => void;
   readonly products: readonly Product[];
   readonly rows: readonly ProductInventoryRow[];
-  readonly locations: readonly Location[];
 };
 
 type ComponentPlan = {
@@ -49,21 +40,11 @@ type ComponentPlan = {
   readonly shortage: number;
 };
 
-export function ProductInventoryComposeSetModal({
-  opened,
-  onClose,
-  products,
-  rows,
-  locations,
-}: Props) {
+export function ProductInventoryComposeSetModal({ opened, onClose, products, rows }: Props) {
   const { t } = useTranslation();
   const unitLabels = useLookupV2Labels('product-unit');
 
   const [setCode, setSetCode] = useState<string | null>(null);
-
-  const [locationCode, setLocationCode] = useState<string | null>(
-    locationsEnabled ? null : DEFAULT_LOCATION_CODE,
-  );
   const [quantity, setQuantity] = useState<number | undefined>(1);
   const [submitting, setSubmitting] = useState(false);
 
@@ -111,16 +92,6 @@ export function ProductInventoryComposeSetModal({
       })),
     [setProducts],
   );
-  const locationOptions = useMemo(
-    () => [
-      { value: DEFAULT_LOCATION_CODE, label: t('common.labels.defaultLocation') },
-      ...locations
-        .filter((l) => l.isActive && !isDefaultLocation(l.code))
-        .map((l) => ({ value: l.code, label: `${l.name} (${l.code})` })),
-    ],
-    [locations, t],
-  );
-
   const setProduct = useMemo(
     () => (setCode ? (setProducts.find((p) => p.code === setCode) ?? null) : null),
     [setCode, setProducts],
@@ -222,7 +193,7 @@ export function ProductInventoryComposeSetModal({
     );
   }
 
-  const target = locationCode || DEFAULT_LOCATION_CODE;
+  const target = DEFAULT_LOCATION_CODE;
   const qtyNum = typeof quantity === 'number' && quantity > 0 ? quantity : 0;
 
   const componentPlans: ComponentPlan[] = useMemo(() => {
@@ -280,7 +251,6 @@ export function ProductInventoryComposeSetModal({
   const blockingReasons = useMemo(() => {
     const reasons: string[] = [];
     if (!setProduct) reasons.push(t('productInventory.composeSet.validation.pickSet'));
-    if (!locationCode) reasons.push(t('productInventory.composeSet.validation.pickLocation'));
     if (qtyNum <= 0) reasons.push(t('productInventory.composeSet.validation.positiveQty'));
     if (setProduct && qtyNum > 0) {
       for (const c of componentPlans) {
@@ -304,14 +274,13 @@ export function ProductInventoryComposeSetModal({
       }
     }
     return reasons;
-  }, [setProduct, locationCode, qtyNum, componentPlans, unitLabels, t]);
+  }, [setProduct, qtyNum, componentPlans, unitLabels, t]);
 
   const canCompose = blockingReasons.length === 0 && !submitting;
 
   const handleClose = useCallback(() => {
     if (submitting) return;
     setSetCode(null);
-    setLocationCode(locationsEnabled ? null : DEFAULT_LOCATION_CODE);
     setQuantity(1);
     setCustomer(null);
     setSalesOrderId(null);
@@ -519,17 +488,6 @@ export function ProductInventoryComposeSetModal({
             searchable
             disabled={submitting}
           />
-          {locationsEnabled && (
-            <Select
-              label={t('productInventory.composeSet.locationLabel')}
-              placeholder={t('productInventory.composeSet.locationPlaceholder')}
-              data={locationOptions}
-              value={locationCode}
-              onChange={setLocationCode}
-              searchable
-              disabled={submitting}
-            />
-          )}
           <NumberField
             label={t('productInventory.composeSet.quantityLabel')}
             placeholder="1"

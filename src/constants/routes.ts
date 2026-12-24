@@ -72,7 +72,6 @@ export const ROUTES = {
   },
   INVENTORY: {
     PRODUCTS: '/inventory/products',
-    MATERIALS: '/inventory/materials',
   },
 
   QUOTATIONS: {
@@ -80,24 +79,6 @@ export const ROUTES = {
     NEW: '/quotations/new',
     DETAIL: '/quotations/:id',
     EDIT: '/quotations/:id/edit',
-  },
-  WAREHOUSE_RECEIPTS: {
-    LIST: '/warehouse-receipts',
-    NEW: '/warehouse-receipts/new',
-    DETAIL: '/warehouse-receipts/:id',
-    EDIT: '/warehouse-receipts/:id/edit',
-  },
-  WAREHOUSE_DELIVERY_NOTES: {
-    LIST: '/warehouse-delivery-notes',
-    NEW: '/warehouse-delivery-notes/new',
-    DETAIL: '/warehouse-delivery-notes/:id',
-    EDIT: '/warehouse-delivery-notes/:id/edit',
-  },
-  LOCATIONS: {
-    LIST: '/locations',
-    NEW: '/locations/new',
-    DETAIL: '/locations/:id',
-    EDIT: '/locations/:id/edit',
   },
   ASSETS: {
     TRUCKS: {
@@ -121,12 +102,6 @@ export const ROUTES = {
     NEW: '/products/new',
     DETAIL: '/products/:id',
     EDIT: '/products/:id/edit',
-  },
-  MATERIALS: {
-    LIST: '/materials',
-    NEW: '/materials/new',
-    DETAIL: '/materials/:id',
-    EDIT: '/materials/:id/edit',
   },
   CUSTOMERS: {
     LIST: '/customers',
@@ -157,12 +132,6 @@ export const ROUTES = {
     NEW: '/products-v2/new',
     DETAIL: '/products-v2/:id',
     EDIT: '/products-v2/:id/edit',
-  },
-  MATERIALS_V2: {
-    LIST: '/materials-v2',
-    NEW: '/materials-v2/new',
-    DETAIL: '/materials-v2/:id',
-    EDIT: '/materials-v2/:id/edit',
   },
   GOODS_RECEIPTS_V2: {
     LIST: '/goods-receipts-v2',

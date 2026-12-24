@@ -2,7 +2,7 @@ import type { RecordMeta, StorageAdapter } from '../core/types.js';
 import { buildKey } from '../core/record-helpers.js';
 import type { MasterDataHashes } from './types.js';
 
-const TRACKED_PREFIXES = new Set(['employees', 'products', 'locations', 'lookups']);
+const TRACKED_PREFIXES = new Set(['employees', 'products', 'lookups']);
 
 export function createTrackedStorageAdapter(
   storage: StorageAdapter,

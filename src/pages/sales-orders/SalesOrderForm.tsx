@@ -59,7 +59,6 @@ import { useProductStore } from '@/stores/useProductStore';
 import { buildSalesOrderWarehouseMemo } from '@/utils/salesOrderWarehouseMemo';
 import { seedAddressFromCustomer } from '@/pages/delivery-requests/deliveryRequestFormShared';
 import { refreshPartyRegisters } from '@/stores/refreshPartyRegisters';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { device, logger } from '@credo/base-ui/utils';
 import {
@@ -78,7 +77,6 @@ import {
   hasImagesForProducts,
   isDeliveryRequestsEnabled,
   isInternalDeliveryAllowed,
-  isLocationsEnabled,
   isPricingManagementEnabled,
   isWarehouseStaffAllowed,
   makeEmployeeDepartmentFilter,
@@ -187,7 +185,6 @@ import { Form } from '@/components/Form';
 import { VatRateSelect } from '@/pages/purchase-orders/VatRateSelect';
 import { GroupedNumberInput } from '@/components/GroupedNumberInput';
 
-const locationsEnabled = isLocationsEnabled();
 const deliveryRequestsEnabled = isDeliveryRequestsEnabled();
 const internalDeliveryAllowed = isInternalDeliveryAllowed();
 const pricingEnabled = isPricingManagementEnabled();
@@ -260,7 +257,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
   const customers = useCustomerStore((s) => s.items);
   const products = useProductStore((s) => s.items);
 
-  const locations = useLocationStore((s) => s.items);
   const allInventoryRows = useProductInventoryStore((s) => s.items);
   const inventoryInitialized = useProductInventoryStore((s) => s.initialized);
   const loadInventory = useProductInventoryStore((s) => s.loadAll);
@@ -275,13 +271,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
     [allInventoryRows],
   );
   const productByCode = useMemo(() => indexProductsByCode(products), [products]);
-  const locationByCode = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const l of locations) {
-      if (l.isActive) m.set(l.code, l.name || l.code);
-    }
-    return m;
-  }, [locations]);
 
   const [ownReservedSnapshot, setOwnReservedSnapshot] = useState<
     readonly InventoryLinkageSnapshotEntry[] | undefined
@@ -344,18 +333,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
     },
     [breakdownParentIndex, productByCode, inventoryByProduct, ownReservedSnapshot, stockSettled],
   );
-
-  const locationSelectData = useMemo(() => {
-    if (!locationsEnabled) return [];
-    const out = locations
-      .filter((l) => l.isActive)
-      .map((l) => ({ value: l.code, label: l.name || l.code }));
-
-    if (!out.some((o) => isDefaultLocation(o.value))) {
-      out.unshift({ value: DEFAULT_LOCATION_CODE, label: t('common.labels.defaultLocation') });
-    }
-    return out;
-  }, [locations, t]);
 
   const hasCustomerRegistry = useMemo(
     () => customers.some((c) => c.isActive && !c.extra?.isDeleted),
@@ -554,8 +531,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
           isEmptyRowAt(vals.items, path) || v >= 0
             ? null
             : t('salesOrders.validation.unitPriceRequired'),
-        // fromLocationCode — never required; defaults to DEFAULT_LOCATION_CODE
-        // for clients without locations. Operators can override per line.
       },
     },
   });
@@ -936,28 +911,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
     },
 
     [buildSetExpansion, productMap],
-  );
-
-  const handleParentLocationChange = useCallback(
-    (parentIdx: number, nextLocation: string) => {
-      const current = form.getValues().items;
-      const parent = current[parentIdx];
-      const location = nextLocation || DEFAULT_LOCATION_CODE;
-      if (!parent || parent.role !== 'set' || !parent.groupId) {
-        form.setFieldValue(`items.${parentIdx}.fromLocationCode`, location);
-        return;
-      }
-      const next = current.map((l, i) => {
-        if (i === parentIdx) return { ...l, fromLocationCode: location };
-        if (l.groupId === parent.groupId && l.role === 'set-component') {
-          return { ...l, fromLocationCode: location };
-        }
-        return l;
-      });
-      form.setFieldValue('items', next);
-    },
-
-    [],
   );
 
   const handleRemoveItem = useCallback(
@@ -2219,7 +2172,7 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
                     {lineShortages.map((s) => {
                       const locationLabel = isDefaultLocation(s.locationCode)
                         ? t('common.labels.defaultLocation')
-                        : (locationByCode.get(s.locationCode) ?? s.locationCode);
+                        : s.locationCode;
                       return (
                         <Text key={`${s.idx}-${s.productCode}`} size="sm">
                           {t('salesOrders.form.shortageAlertLine', {
@@ -2242,15 +2195,12 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
                 productSelectData={productSelectData}
                 onProductSelect={handleProductSelect}
                 onParentQuantityChange={handleParentQuantityChange}
-                onParentLocationChange={handleParentLocationChange}
                 onRemove={handleRemoveItem}
                 onExplodeSet={handleExplodeSet}
                 t={t}
-                locationSelectData={locationSelectData}
                 lineAvailability={lineAvailability}
                 breakdownCoverage={breakdownCoverage}
                 unitAvailability={unitAvailability}
-                locationByCode={locationByCode}
                 unitLabels={unitLabels}
                 productByCode={productByCode}
                 locked={lockedByReservation}
@@ -2420,13 +2370,10 @@ type ItemEditorProps = {
 
   onParentQuantityChange: (idx: number, nextQty: number) => void;
 
-  onParentLocationChange: (idx: number, nextLocation: string) => void;
-
   onRemove: (idx: number) => void;
 
   onExplodeSet: (groupId: string) => void;
   t: TFunction;
-  locationSelectData: { value: string; label: string }[];
   lineAvailability: (productCode: string, locationCode: string) => LocationAvailability | null;
 
   breakdownCoverage: (
@@ -2437,7 +2384,6 @@ type ItemEditorProps = {
   ) => BreakdownCoverage | null;
 
   unitAvailability: (productCode: string, locationCode: string, unit: string) => number | null;
-  locationByCode: Map<string, string>;
 
   unitLabels: Map<string, string>;
 
@@ -2457,7 +2403,6 @@ function AvailabilityHint({
   unit,
   lineAvailability,
   breakdownCoverage,
-  locationByCode,
   unitLabels,
   productByCode,
   t,
@@ -2468,7 +2413,6 @@ function AvailabilityHint({
   unit: string;
   lineAvailability: ItemEditorProps['lineAvailability'];
   breakdownCoverage: ItemEditorProps['breakdownCoverage'];
-  locationByCode: Map<string, string>;
   unitLabels: Map<string, string>;
   productByCode: Map<string, Product>;
   t: TFunction;
@@ -2484,7 +2428,7 @@ function AvailabilityHint({
   }
   const locLabel = isDefaultLocation(avail.locationCode)
     ? t('common.labels.defaultLocation')
-    : (locationByCode.get(avail.locationCode) ?? avail.locationCode);
+    : avail.locationCode;
   const unitLabel = unit ? lookupLabelOf(unitLabels, unit) : '';
 
   const coverage = breakdownCoverage(productCode, locationCode, quantity, unit);
@@ -2659,15 +2603,12 @@ function DesktopItemTable({
   productSelectData,
   onProductSelect,
   onParentQuantityChange,
-  onParentLocationChange,
   onRemove,
   onExplodeSet,
   t,
-  locationSelectData,
   lineAvailability,
   breakdownCoverage,
   unitAvailability,
-  locationByCode,
   unitLabels,
   productByCode,
   locked,
@@ -2675,7 +2616,6 @@ function DesktopItemTable({
   onShowPhotos,
 }: ItemEditorProps) {
   const extraQtyEnabled = isExtraDeliveryQuantityAllowed();
-  const showLocationCol = locationsEnabled && locationSelectData.length > 0;
   const items = form.getValues().items;
 
   const groupContext = useMemo(() => {
@@ -2697,9 +2637,6 @@ function DesktopItemTable({
           <Table.Th style={{ width: 80 }}>{t('common.labels.quantity')}</Table.Th>
           <Table.Th style={{ width: 90 }}>{t('common.labels.unit')}</Table.Th>
           <Table.Th style={{ width: 150 }}>{t('common.labels.inventory')}</Table.Th>
-          {showLocationCol && (
-            <Table.Th style={{ width: 250 }}>{t('salesOrders.form.fromLocationLabel')}</Table.Th>
-          )}
           {pricingEnabled && (
             <>
               <Table.Th style={{ width: 130 }}>{t('common.labels.unitPrice')}</Table.Th>
@@ -2912,32 +2849,12 @@ function DesktopItemTable({
                     unit={item.unit}
                     lineAvailability={lineAvailability}
                     breakdownCoverage={breakdownCoverage}
-                    locationByCode={locationByCode}
                     unitLabels={unitLabels}
                     productByCode={productByCode}
                     t={t}
                   />
                 )}
               </Table.Td>
-              {showLocationCol && (
-                <Table.Td>
-                  {isSetChild ? (
-                    <Text size="xs" c="dimmed">
-                      —
-                    </Text>
-                  ) : (
-                    <Select
-                      size="xs"
-                      data={locationSelectData}
-                      searchable
-                      disabled={rowLocked}
-                      placeholder={t('salesOrders.form.fromLocationPlaceholder')}
-                      value={item.fromLocationCode || DEFAULT_LOCATION_CODE}
-                      onChange={(v) => onParentLocationChange(idx, v || DEFAULT_LOCATION_CODE)}
-                    />
-                  )}
-                </Table.Td>
-              )}
               {pricingEnabled && (
                 <>
                   <Table.Td>

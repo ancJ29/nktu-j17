@@ -16,7 +16,6 @@ import {
   DEFAULT_LANGUAGE_SWITCHER,
   DEFAULT_LANGUAGES,
   DEFAULT_LAYOUT,
-  DEFAULT_LOCATION_FEATURES,
   DEFAULT_NOTIFY_NEW_VERSION,
   DEFAULT_PRODUCT_FEATURES,
   DEFAULT_SALES_ORDER_FEATURES,
@@ -66,16 +65,12 @@ import type {
   CMngtEmployeeFeatures,
   CMngtTransportOrderFeatures,
   CMngtLayoutConfig,
-  CMngtLocationFeatures,
   CMngtLookupFeatures,
   CMngtModuleFeatures,
   CMngtPermissionManagementFeatures,
   CMngtPricingFeatures,
-  CMngtMaterialFeatures,
-  CMngtMaterialInventoryFeatures,
   CMngtSalesOrderFeatures,
   CMngtVendorFeatures,
-  CMngtWarehouseDocFeatures,
   Language,
   NavigationConfig,
   ThemeConfig,
@@ -94,7 +89,6 @@ import {
   NumberInput,
   Paper,
   ScrollArea,
-  Select,
   Stack,
   TagsInput,
   Text,
@@ -106,7 +100,6 @@ import {
   IconAppWindow,
   IconArrowsMaximize,
   IconArrowsMinimize,
-  IconBox,
   IconBucketDroplet,
   IconBrush,
   IconBuilding,
@@ -118,7 +111,6 @@ import {
   IconHistory,
   IconLanguage,
   IconLayoutSidebar,
-  IconMapPin,
   IconNavigation,
   IconPackage,
   IconPackageImport,
@@ -164,10 +156,7 @@ import {
   SCHEMA_DEFAULT_GOODS_RECEIPT_FEATURES,
   SCHEMA_DEFAULT_TRANSPORT_ORDER_FEATURES,
   SCHEMA_DEFAULT_LAYOUT,
-  SCHEMA_DEFAULT_LOCATION_FEATURES,
   SCHEMA_DEFAULT_LOOKUP_FEATURES,
-  SCHEMA_DEFAULT_MATERIAL_FEATURES,
-  SCHEMA_DEFAULT_MATERIAL_INVENTORY_FEATURES,
   SCHEMA_DEFAULT_MODULE_FEATURES,
   SCHEMA_DEFAULT_PERM_MNGT_FEATURES,
   SCHEMA_DEFAULT_PAYMENT_TERMS_FEATURES,
@@ -178,8 +167,6 @@ import {
   SCHEMA_DEFAULT_SALES_ORDER_FEATURES,
   SCHEMA_DEFAULT_THEME,
   SCHEMA_DEFAULT_VENDOR_FEATURES,
-  SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES,
-  SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES,
   StatusAllowedDepartmentsMatrixEditor,
   StatusTransitionMatrixEditor,
   ThemeConfigSection,
@@ -198,16 +185,6 @@ const MODULE_LABELS: Record<string, string> = {
   productInventoryEnabled: 'Enable Product Inventory',
   productInventoryEnabledDesc:
     'When enabled, the product-inventory section is available in navigation.',
-  materialInventoryModule: 'Material Inventory',
-  materialInventoryModuleDesc: 'On-hand stock per material per location.',
-  materialInventoryEnabled: 'Enable Material Inventory',
-  materialInventoryEnabledDesc:
-    'When enabled, the material-inventory section is available in navigation.',
-  materialsModule: 'Materials',
-  materialsModuleDesc: 'Enable the materials module for this client',
-  materialsEnabled: 'Enable Materials',
-  materialsEnabledDesc:
-    'When enabled, the materials section is available in navigation and accessible to users with material permissions',
   trucksModule: 'Trucks',
   trucksModuleDesc: 'Truck fleet register (single-mode-records stack).',
   trucksEnabled: 'Enable Trucks',
@@ -236,8 +213,6 @@ const MODULE_LABELS: Record<string, string> = {
 const LOOKUP_CATEGORY_LABELS: Record<string, string> = {
   'lookups.categories.productCategory': 'Product Category',
   'lookups.categories.unit': 'Unit of Measure',
-  'lookups.categories.materialCategory': 'Material Category',
-  'lookups.categories.materialUnit': 'Material Unit',
   'lookups.categories.productUnit': 'Product Unit',
   'lookups.categories.truckType': 'Truck Type',
   'lookups.categories.truckingSize': 'Container Size',
@@ -317,24 +292,12 @@ export function ConfigEditor({
   const [productsFeatures, setProductsFeatures] = useState<ProductFeatures>(
     SCHEMA_DEFAULT_PRODUCT_FEATURES,
   );
-  const [locationsFeatures, setLocationsFeatures] = useState<CMngtLocationFeatures>(
-    SCHEMA_DEFAULT_LOCATION_FEATURES,
-  );
   const [productInventoryFeatures, setProductInventoryFeatures] = useState<CMngtModuleFeatures>(
     SCHEMA_DEFAULT_MODULE_FEATURES,
   );
   const [lookupV2Features, setLookupV2Features] = useState<CMngtLookupFeatures>(
     SCHEMA_DEFAULT_LOOKUP_FEATURES,
   );
-  const [materialInventoryFeatures, setMaterialInventoryFeatures] =
-    useState<CMngtMaterialInventoryFeatures>(SCHEMA_DEFAULT_MATERIAL_INVENTORY_FEATURES);
-  const [materialsFeatures, setMaterialsFeatures] = useState<CMngtMaterialFeatures>(
-    SCHEMA_DEFAULT_MATERIAL_FEATURES,
-  );
-  const [warehouseReceiptsFeatures, setWarehouseReceiptsFeatures] =
-    useState<CMngtWarehouseDocFeatures>(SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES);
-  const [warehouseDeliveryNotesFeatures, setWarehouseDeliveryNotesFeatures] =
-    useState<CMngtWarehouseDocFeatures>(SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES);
   const [oilTanksFeatures, setOilTanksFeatures] = useState<CMngtModuleFeatures>(
     SCHEMA_DEFAULT_MODULE_FEATURES,
   );
@@ -466,17 +429,12 @@ export function ConfigEditor({
           products: productsFeatures,
           customers: customersFeatures,
           vendors: vendorsFeatures,
-          materials: materialsFeatures,
-          materialInventory: materialInventoryFeatures,
-          warehouseReceipts: warehouseReceiptsFeatures,
-          warehouseDeliveryNotes: warehouseDeliveryNotesFeatures,
           salesOrders: salesOrdersFeatures,
           quotations: quotationsFeatures,
           deliveryRequests: deliveryRequestsFeatures,
           goodsReceipts: goodsReceiptsFeatures,
           purchaseOrders: purchaseOrdersFeatures,
           transportOrders: transportOrdersFeatures,
-          locations: locationsFeatures,
           productInventory: productInventoryFeatures,
           lookupV2: lookupV2Features,
           trucks: trucksFeatures,
@@ -510,10 +468,6 @@ export function ConfigEditor({
       pricingFeatures,
       paymentTermsFeatures,
       productsFeatures,
-      materialsFeatures,
-      materialInventoryFeatures,
-      warehouseReceiptsFeatures,
-      warehouseDeliveryNotesFeatures,
       customersFeatures,
       vendorsFeatures,
       salesOrdersFeatures,
@@ -522,7 +476,6 @@ export function ConfigEditor({
       goodsReceiptsFeatures,
       purchaseOrdersFeatures,
       transportOrdersFeatures,
-      locationsFeatures,
       productInventoryFeatures,
       lookupV2Features,
       trucksFeatures,
@@ -573,7 +526,6 @@ export function ConfigEditor({
       ...cfg.features?.paymentTerms,
     });
     setProductsFeatures({ ...SCHEMA_DEFAULT_PRODUCT_FEATURES, ...cfg.features?.products });
-    setLocationsFeatures({ ...SCHEMA_DEFAULT_LOCATION_FEATURES, ...cfg.features?.locations });
     setProductInventoryFeatures({
       ...SCHEMA_DEFAULT_MODULE_FEATURES,
       ...cfg.features?.productInventory,
@@ -591,19 +543,6 @@ export function ConfigEditor({
     });
     setCustomersFeatures({ ...SCHEMA_DEFAULT_CUSTOMER_FEATURES, ...cfg.features?.customers });
     setVendorsFeatures({ ...SCHEMA_DEFAULT_VENDOR_FEATURES, ...cfg.features?.vendors });
-    setMaterialsFeatures({ ...SCHEMA_DEFAULT_MATERIAL_FEATURES, ...cfg.features?.materials });
-    setMaterialInventoryFeatures({
-      ...SCHEMA_DEFAULT_MATERIAL_INVENTORY_FEATURES,
-      ...cfg.features?.materialInventory,
-    });
-    setWarehouseReceiptsFeatures({
-      ...SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES,
-      ...cfg.features?.warehouseReceipts,
-    });
-    setWarehouseDeliveryNotesFeatures({
-      ...SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES,
-      ...cfg.features?.warehouseDeliveryNotes,
-    });
     setSalesOrdersFeatures({
       ...SCHEMA_DEFAULT_SALES_ORDER_FEATURES,
       ...cfg.features?.salesOrders,
@@ -828,13 +767,8 @@ export function ConfigEditor({
     setEmployeeFeatures(DEFAULT_EMPLOYEE_FEATURES);
     setPermMngtFeatures(SCHEMA_DEFAULT_PERM_MNGT_FEATURES);
     setProductsFeatures(SCHEMA_DEFAULT_PRODUCT_FEATURES);
-    setLocationsFeatures(SCHEMA_DEFAULT_LOCATION_FEATURES);
     setProductInventoryFeatures(SCHEMA_DEFAULT_MODULE_FEATURES);
     setLookupV2Features(SCHEMA_DEFAULT_LOOKUP_FEATURES);
-    setMaterialInventoryFeatures(SCHEMA_DEFAULT_MATERIAL_INVENTORY_FEATURES);
-    setMaterialsFeatures(SCHEMA_DEFAULT_MATERIAL_FEATURES);
-    setWarehouseReceiptsFeatures(SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES);
-    setWarehouseDeliveryNotesFeatures(SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES);
     setTrucksFeatures(SCHEMA_DEFAULT_MODULE_FEATURES);
     setCustomersFeatures(DEFAULT_CUSTOMER_FEATURES);
     setVendorsFeatures(DEFAULT_VENDOR_FEATURES);
@@ -879,28 +813,11 @@ export function ConfigEditor({
     [],
   );
   const resetProducts = useCallback(() => setProductsFeatures(DEFAULT_PRODUCT_FEATURES), []);
-  const resetLocations = useCallback(() => setLocationsFeatures(DEFAULT_LOCATION_FEATURES), []);
   const resetProductInventory = useCallback(
     () => setProductInventoryFeatures(SCHEMA_DEFAULT_MODULE_FEATURES),
     [],
   );
   const resetLookupV2 = useCallback(() => setLookupV2Features(SCHEMA_DEFAULT_LOOKUP_FEATURES), []);
-  const resetMaterialInventory = useCallback(
-    () => setMaterialInventoryFeatures(SCHEMA_DEFAULT_MATERIAL_INVENTORY_FEATURES),
-    [],
-  );
-  const resetMaterials = useCallback(
-    () => setMaterialsFeatures(SCHEMA_DEFAULT_MATERIAL_FEATURES),
-    [],
-  );
-  const resetWarehouseReceipts = useCallback(
-    () => setWarehouseReceiptsFeatures(SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES),
-    [],
-  );
-  const resetWarehouseDeliveryNotes = useCallback(
-    () => setWarehouseDeliveryNotesFeatures(SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES),
-    [],
-  );
   const resetTrucks = useCallback(() => setTrucksFeatures(SCHEMA_DEFAULT_MODULE_FEATURES), []);
   const resetOilTanks = useCallback(() => setOilTanksFeatures(SCHEMA_DEFAULT_MODULE_FEATURES), []);
   const resetNktuOdometerLog = useCallback(
@@ -989,26 +906,12 @@ export function ConfigEditor({
     pricing: eqDefault(pricingFeatures, SCHEMA_DEFAULT_PRICING_FEATURES),
     paymentTerms: eqDefault(paymentTermsFeatures, SCHEMA_DEFAULT_PAYMENT_TERMS_FEATURES),
     products: eqDefault(productsFeatures, DEFAULT_PRODUCT_FEATURES),
-    locations: eqDefault(locationsFeatures, DEFAULT_LOCATION_FEATURES),
     vendors: eqDefault(vendorsFeatures, DEFAULT_VENDOR_FEATURES),
     productInventory: eqDefault(productInventoryFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     trucks: eqDefault(trucksFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     oilTanks: eqDefault(oilTanksFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     nktuOdometerLog: eqDefault(nktuOdometerLogFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
     nktuCashBook: eqDefault(nktuCashBookFeatures, SCHEMA_DEFAULT_MODULE_FEATURES),
-    materials: eqDefault(materialsFeatures, SCHEMA_DEFAULT_MATERIAL_FEATURES),
-    materialInventory: eqDefault(
-      materialInventoryFeatures,
-      SCHEMA_DEFAULT_MATERIAL_INVENTORY_FEATURES,
-    ),
-    warehouseReceipts: eqDefault(
-      warehouseReceiptsFeatures,
-      SCHEMA_DEFAULT_WAREHOUSE_RECEIPT_FEATURES,
-    ),
-    warehouseDeliveryNotes: eqDefault(
-      warehouseDeliveryNotesFeatures,
-      SCHEMA_DEFAULT_WAREHOUSE_DELIVERY_NOTE_FEATURES,
-    ),
     lookupV2: eqDefault(lookupV2Features, SCHEMA_DEFAULT_LOOKUP_FEATURES),
     customers: eqDefault(customersFeatures, DEFAULT_CUSTOMER_FEATURES),
     salesOrders: eqDefault(salesOrdersFeatures, DEFAULT_SALES_ORDER_FEATURES),
@@ -1461,41 +1364,6 @@ export function ConfigEditor({
               />
             </Stack>
           </CollapsibleSection>
-          {/* Locations — dedicated section (warehouse master data with code-format fields) */}
-          <CollapsibleSection
-            icon={IconMapPin}
-            title="Locations"
-            description="Warehouses, shelves, and pickup points referenced by inventory rows."
-            sectionKey="locations"
-            isDefault={sectionIsDefault.locations}
-            opened={openSections.has('locations')}
-            onToggle={toggleSection}
-            onReset={resetLocations}
-          >
-            <Stack gap="sm">
-              <FeatureToggleRow
-                label="Enable Locations"
-                description="When enabled, the locations module is available in navigation and as a selector for inventory."
-                checked={locationsFeatures.enabled}
-                onChange={(checked) =>
-                  setLocationsFeatures({ ...locationsFeatures, enabled: checked })
-                }
-              />
-              <CodeFormatFields
-                title="Location Code Format"
-                noun="locations"
-                placeholder="LOC-"
-                codePrefix={locationsFeatures.codePrefix}
-                codePadLength={locationsFeatures.codePadLength}
-                onPrefixChange={(v) =>
-                  setLocationsFeatures({ ...locationsFeatures, codePrefix: v })
-                }
-                onPadLengthChange={(v) =>
-                  setLocationsFeatures({ ...locationsFeatures, codePadLength: v })
-                }
-              />
-            </Stack>
-          </CollapsibleSection>
           {/* Vendors — dedicated section (master data with code-format fields) */}
           <CollapsibleSection
             icon={IconTruck}
@@ -1585,247 +1453,6 @@ export function ConfigEditor({
               />
             </CollapsibleSection>
           ))}
-          {/* Materials — dedicated section (enabled + optional-field toggles) */}
-          <CollapsibleSection
-            icon={IconBox}
-            title={MODULE_LABELS.materialsModule ?? 'Materials'}
-            description={MODULE_LABELS.materialsModuleDesc ?? ''}
-            sectionKey="materials"
-            isDefault={sectionIsDefault.materials}
-            opened={openSections.has('materials')}
-            onToggle={toggleSection}
-            onReset={resetMaterials}
-          >
-            <Stack gap="sm">
-              <FeatureToggleRow
-                label={MODULE_LABELS.materialsEnabled ?? 'Enable Materials'}
-                description={MODULE_LABELS.materialsEnabledDesc ?? ''}
-                checked={materialsFeatures.enabled}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, enabled: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Multiple units per material"
-                description="When enabled, a material can carry several units (multi-select, first is primary). When off, a single unit picker."
-                checked={materialsFeatures.multiUnit}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, multiUnit: checked })
-                }
-              />
-              <Select
-                label="Unit source (lookup category)"
-                description="Which Meta-data (v2) category the material unit picker draws from. Seed values under that category on the Meta-data (v2) page."
-                value={materialsFeatures.unitCategory}
-                onChange={(v) =>
-                  v &&
-                  setMaterialsFeatures({
-                    ...materialsFeatures,
-                    unitCategory: v as CMngtMaterialFeatures['unitCategory'],
-                  })
-                }
-                data={[
-                  { value: 'material-unit', label: 'Material Unit (dedicated)' },
-                  { value: 'unit', label: 'Unit (shared with products)' },
-                ]}
-                allowDeselect={false}
-                maw={360}
-              />
-              <FeatureToggleRow
-                label="Description field"
-                description="Show a free-text description on the material form + detail."
-                checked={materialsFeatures.description}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, description: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Specification field"
-                description="Show a packaging/specification free-text field (e.g. 25kg/bag)."
-                checked={materialsFeatures.specification}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, specification: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Internal memo field"
-                description="Show an internal note field (operator remarks, not customer-facing)."
-                checked={materialsFeatures.memo}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, memo: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Cost price field"
-                description="Show a reference cost price per base unit on the form + detail."
-                checked={materialsFeatures.pricing}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, pricing: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Tags field"
-                description="Show a free-text tags input for classifying materials."
-                checked={materialsFeatures.tags}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, tags: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Custom attributes field"
-                description="Show an operator-defined key/value attributes editor."
-                checked={materialsFeatures.attributes}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, attributes: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Images tab"
-                description="Show an Images tab (upload + gallery) on the material detail page."
-                checked={materialsFeatures.images}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, images: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Minimum stock field"
-                description="Show a minimum-stock threshold (base-unit qty) on the form + detail. With inventory folded in, adds a low-stock list filter + amber highlight."
-                checked={materialsFeatures.minimumStock}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, minimumStock: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Bulk import (Excel)"
-                description="Add a Bulk import tab to the create form: download a template built from this client's own catalogue, then upload rows. Insert-only — an existing material code is skipped, never overwritten."
-                checked={materialsFeatures.bulkImport}
-                onChange={(checked) =>
-                  setMaterialsFeatures({ ...materialsFeatures, bulkImport: checked })
-                }
-              />
-            </Stack>
-          </CollapsibleSection>
-          {/* Material Inventory — dedicated section (enabled + view-density toggle) */}
-          <CollapsibleSection
-            icon={IconBox}
-            title={MODULE_LABELS.materialInventoryModule ?? 'Material Inventory'}
-            description={MODULE_LABELS.materialInventoryModuleDesc ?? ''}
-            sectionKey="materialInventory"
-            isDefault={sectionIsDefault.materialInventory}
-            opened={openSections.has('materialInventory')}
-            onToggle={toggleSection}
-            onReset={resetMaterialInventory}
-          >
-            <FeatureToggleRow
-              label={MODULE_LABELS.materialInventoryEnabled ?? 'Enable Material Inventory'}
-              description={MODULE_LABELS.materialInventoryEnabledDesc ?? ''}
-              checked={materialInventoryFeatures.enabled}
-              onChange={(checked) =>
-                setMaterialInventoryFeatures({ ...materialInventoryFeatures, enabled: checked })
-              }
-            />
-          </CollapsibleSection>
-          {/* Warehouse Receipt (IN) — dedicated section (partitioned doc with code-format fields) */}
-          <CollapsibleSection
-            icon={IconPackageImport}
-            title="Warehouse Receipt (IN)"
-            description="Simple goods-in documents. Enable per client."
-            sectionKey="warehouseReceipts"
-            isDefault={sectionIsDefault.warehouseReceipts}
-            opened={openSections.has('warehouseReceipts')}
-            onToggle={toggleSection}
-            onReset={resetWarehouseReceipts}
-          >
-            <Stack gap="sm">
-              <FeatureToggleRow
-                label="Enable Warehouse Receipts"
-                description="When enabled, the Warehouse Receipt (IN) section is available in navigation and accessible to users with the matching permission."
-                checked={warehouseReceiptsFeatures.enabled}
-                onChange={(checked) =>
-                  setWarehouseReceiptsFeatures({ ...warehouseReceiptsFeatures, enabled: checked })
-                }
-              />
-              <CodeFormatFields
-                title="Receipt Code Format"
-                noun="receipts"
-                placeholder="WR-"
-                codePrefix={warehouseReceiptsFeatures.codePrefix}
-                codePadLength={warehouseReceiptsFeatures.codePadLength}
-                onPrefixChange={(v) =>
-                  setWarehouseReceiptsFeatures({ ...warehouseReceiptsFeatures, codePrefix: v })
-                }
-                onPadLengthChange={(v) =>
-                  setWarehouseReceiptsFeatures({ ...warehouseReceiptsFeatures, codePadLength: v })
-                }
-              />
-              <FeatureToggleRow
-                label="Status & inventory posting"
-                description="Adds a draft → confirmed status. Confirming a receipt posts its lines to material inventory (increments on-hand). Confirm is final — a confirmed doc is locked."
-                checked={warehouseReceiptsFeatures.postInventory}
-                onChange={(checked) =>
-                  setWarehouseReceiptsFeatures({
-                    ...warehouseReceiptsFeatures,
-                    postInventory: checked,
-                  })
-                }
-              />
-            </Stack>
-          </CollapsibleSection>
-          {/* Warehouse Delivery Note (OUT) — dedicated section (partitioned doc with code-format fields) */}
-          <CollapsibleSection
-            icon={IconTransfer}
-            title="Warehouse Delivery Note (OUT)"
-            description="Simple goods-out documents. Enable per client."
-            sectionKey="warehouseDeliveryNotes"
-            isDefault={sectionIsDefault.warehouseDeliveryNotes}
-            opened={openSections.has('warehouseDeliveryNotes')}
-            onToggle={toggleSection}
-            onReset={resetWarehouseDeliveryNotes}
-          >
-            <Stack gap="sm">
-              <FeatureToggleRow
-                label="Enable Warehouse Delivery Notes"
-                description="When enabled, the Warehouse Delivery Note (OUT) section is available in navigation and accessible to users with the matching permission."
-                checked={warehouseDeliveryNotesFeatures.enabled}
-                onChange={(checked) =>
-                  setWarehouseDeliveryNotesFeatures({
-                    ...warehouseDeliveryNotesFeatures,
-                    enabled: checked,
-                  })
-                }
-              />
-              <CodeFormatFields
-                title="Delivery Note Code Format"
-                noun="delivery notes"
-                placeholder="DN-"
-                codePrefix={warehouseDeliveryNotesFeatures.codePrefix}
-                codePadLength={warehouseDeliveryNotesFeatures.codePadLength}
-                onPrefixChange={(v) =>
-                  setWarehouseDeliveryNotesFeatures({
-                    ...warehouseDeliveryNotesFeatures,
-                    codePrefix: v,
-                  })
-                }
-                onPadLengthChange={(v) =>
-                  setWarehouseDeliveryNotesFeatures({
-                    ...warehouseDeliveryNotesFeatures,
-                    codePadLength: v,
-                  })
-                }
-              />
-              <FeatureToggleRow
-                label="Status & inventory posting"
-                description="Adds a draft → confirmed status. Confirming a delivery note posts its lines to material inventory (decrements on-hand; may go negative / back-ordered). Confirm is final — a confirmed doc is locked."
-                checked={warehouseDeliveryNotesFeatures.postInventory}
-                onChange={(checked) =>
-                  setWarehouseDeliveryNotesFeatures({
-                    ...warehouseDeliveryNotesFeatures,
-                    postInventory: checked,
-                  })
-                }
-              />
-            </Stack>
-          </CollapsibleSection>
           {/* Lookups v2 — meta-data register on the single-mode-records stack */}
           <CollapsibleSection
             icon={IconCategory2}
@@ -2334,7 +1961,7 @@ export function ConfigEditor({
                   {deliveryRequestsFeatures.returnShipment?.enabled && (
                     <FeatureToggleRow
                       label="Auto-restock returns on completion"
-                      description="Default for a return's Update-inventory toggle: when a return completes, its lines are added back to on-hand at the picked receiving location. Operators can still turn this off per return."
+                      description="Default for a return's Update-inventory toggle: when a return completes, its lines are added back to on-hand. Operators can still turn this off per return."
                       checked={
                         deliveryRequestsFeatures.returnShipment?.autoRestockOnComplete ?? false
                       }
@@ -2357,7 +1984,7 @@ export function ConfigEditor({
           <CollapsibleSection
             icon={IconPackageImport}
             title="Goods Receipts"
-            description="Vendor receipts that flow into product/material inventory."
+            description="Vendor receipts that flow into product inventory."
             sectionKey="goodsReceipts"
             isDefault={sectionIsDefault.goodsReceipts}
             opened={openSections.has('goodsReceipts')}

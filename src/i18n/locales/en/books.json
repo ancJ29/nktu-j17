@@ -45,7 +45,6 @@
     "deleted": "Row deleted.",
     "edit": "Edit",
     "exportFailed": "Could not export the book to Excel.",
-    "hint": "Click a row to edit it; leaving the row saves it.",
     "issue": {
       "bothValues": "Fill only one of In / Out.",
       "dateMissing": "Pick a date.",

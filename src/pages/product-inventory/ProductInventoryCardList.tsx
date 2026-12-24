@@ -1,22 +1,16 @@
-import { useMemo } from 'react';
 import { Badge, Card, Group, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
-import { IconBuildingWarehouse, IconMapPin } from '@tabler/icons-react';
+import { IconBuildingWarehouse } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { lookupLabelOf, useLookupV2Labels, type InboundEntry } from '@/hooks';
-import type { Location, Product, ProductInventorySummary } from '@/types';
-import { isDefaultLocation } from '@/types';
-import { isLocationsEnabled } from '@/utils/permission';
+import type { Product, ProductInventorySummary } from '@/types';
 import { InventoryRecheckBadge } from '@/components/inventory/InventoryRecheckBadge';
 
 import { StockMovementBadge } from './StockMovementBadge';
 import type { StockMovementSource } from './useStockMovement';
 
-const locationsEnabled = isLocationsEnabled();
-
 type Props = {
   readonly summaries: ProductInventorySummary[];
-  readonly locations: Location[];
   readonly isLoading?: boolean;
   readonly onRowClick: (product: Product) => void;
   readonly inboundIndex?: ReadonlyMap<string, InboundEntry>;
@@ -38,7 +32,6 @@ function CardSkeleton() {
 
 export function ProductInventoryCardList({
   summaries,
-  locations,
   isLoading,
   onRowClick,
   inboundIndex,
@@ -46,12 +39,6 @@ export function ProductInventoryCardList({
 }: Props) {
   const { t } = useTranslation();
   const unitLabels = useLookupV2Labels('product-unit');
-
-  const locationByCode = useMemo(() => {
-    const m = new Map<string, Location>();
-    for (const l of locations) m.set(l.code, l);
-    return m;
-  }, [locations]);
 
   if (isLoading) {
     return (
@@ -92,34 +79,6 @@ export function ProductInventoryCardList({
         const baseUnit = getItemBaseUnit(s.product);
         const sku = s.product.extra?.sku;
 
-        let locationNode: React.ReactNode = null;
-        if (locationsEnabled) {
-          if (s.rows.length === 0) {
-            locationNode = (
-              <Text size="xs" c="dimmed">
-                —
-              </Text>
-            );
-          } else if (s.rows.length === 1) {
-            const r = s.rows[0];
-            locationNode = isDefaultLocation(r.locationCode) ? (
-              <Badge variant="default" size="xs" radius="sm" tt="lowercase">
-                {t('productInventory.defaultLocationBadge')}
-              </Badge>
-            ) : (
-              <Text size="xs" c="dimmed" lineClamp={1}>
-                {locationByCode.get(r.locationCode)?.name ?? r.locationCode}
-              </Text>
-            );
-          } else {
-            locationNode = (
-              <Badge variant="light" color="gray" size="xs" radius="sm" tt="lowercase">
-                {t('common.columns.locationCount', { count: s.rows.length })}
-              </Badge>
-            );
-          }
-        }
-
         return (
           <Card
             key={s.product.id}
@@ -140,12 +99,6 @@ export function ProductInventoryCardList({
                       <Text size="xs" c="dimmed" ff="monospace">
                         {sku}
                       </Text>
-                    )}
-                    {locationNode && (
-                      <>
-                        <IconMapPin size={12} color="var(--mantine-color-dimmed)" />
-                        {locationNode}
-                      </>
                     )}
                   </Group>
                 </Stack>

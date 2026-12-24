@@ -8,7 +8,7 @@ export type SearchableItem = {
   readonly name: string;
   readonly unit?: string | undefined;
   readonly price?: number | undefined;
-  readonly itemType: 'product' | 'material';
+  readonly itemType: 'product';
 };
 
 const optionValue = (item: SearchableItem) => `${item.itemType}:${item.id}`;

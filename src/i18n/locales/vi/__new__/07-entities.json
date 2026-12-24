@@ -83,12 +83,6 @@
     "title": "__keep__"
   },
   "inventory": {
-    "materials": {
-      "list": {
-        "searchPlaceholder": "Tìm theo nguyên liệu hoặc vị trí..."
-      },
-      "title": "__keep__"
-    },
     "products": {
       "list": {
         "searchPlaceholder": "Tìm theo sản phẩm hoặc vị trí..."
@@ -96,39 +90,7 @@
       "title": "__keep__"
     }
   },
-  "locations": {
-    "dangerZone": {
-      "deleteConfirm": "Bạn có chắc chắn muốn xóa vị trí này? Các dòng tồn kho tham chiếu sẽ bị mồ côi.",
-      "deleteItem": "Xóa vị trí",
-      "deleteItemDesc": "Xóa vĩnh viễn vị trí khỏi hệ thống.",
-      "disableConfirm": "Bạn có chắc chắn muốn ngừng vị trí này?",
-      "disableItem": "Ngừng vị trí",
-      "enableConfirm": "Bạn có chắc chắn muốn kích hoạt vị trí này?",
-      "enableItem": "Kích hoạt vị trí"
-    },
-    "list": {
-      "searchPlaceholder": "Tìm theo tên, mã, địa chỉ..."
-    },
-    "title": "__keep__"
-  },
   "lookups": {
-    "title": "__keep__"
-  },
-  "materials": {
-    "dangerZone": {
-      "deleteItem": "Xóa vật tư",
-      "deleteItemDesc": "Xóa vĩnh viễn vật tư khỏi hệ thống",
-      "disableButton": "Ngừng nhập",
-      "disableConfirm": "Bạn có chắc muốn ngừng nhập vật tư này?",
-      "disableItem": "Ngừng nhập vật tư",
-      "disableItemDesc": "Ẩn vật tư khỏi danh sách nhưng không xóa",
-      "enableConfirm": "Bạn có chắc muốn kích hoạt vật tư này?",
-      "enableItem": "Kích hoạt vật tư",
-      "enableItemDesc": "Cho phép nhập lại vật tư này"
-    },
-    "list": {
-      "searchPlaceholder": "Tìm theo tên, mã..."
-    },
     "title": "__keep__"
   },
   "productInventory": {

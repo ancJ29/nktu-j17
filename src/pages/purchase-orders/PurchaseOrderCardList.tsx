@@ -8,7 +8,7 @@ import type { PurchaseOrder } from '@/types';
 import { formatDate } from '@/utils/dateFormat';
 import { businessDateString } from '@/utils/code';
 import { PAYMENT_STATE_COLOR } from '@/utils/paymentStateColor';
-import { isLocationsEnabled, isPricingManagementEnabled, perms } from '@/utils/permission';
+import { isPricingManagementEnabled, perms } from '@/utils/permission';
 import { findPurchaseOrderStatus } from './purchaseOrderStatuses';
 import { ArrivalText } from './ArrivalText';
 import { RecordRefLine } from '@/components/RecordRefLine';
@@ -33,7 +33,6 @@ import { useProductStore } from '@/stores/useProductStore';
 import { PurchaseOrderProducts } from './PurchaseOrderProducts';
 import { purchaseOrderProductsSummary } from './purchaseOrderProductsSummary';
 
-const locationsEnabled = isLocationsEnabled();
 const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
 const showVendor = showPurchaseOrderVendor();
 
@@ -201,11 +200,6 @@ export function PurchaseOrderCardList({
                 </Text>
               )}
               {summary.names.length > 0 && <PurchaseOrderProducts summary={summary} size="xs" />}
-              {locationsEnabled && o.locationName && (
-                <Text size="xs" c="dimmed" lh={1.3}>
-                  {o.locationName}
-                </Text>
-              )}
               <Group gap={8} wrap="wrap">
                 <Badge variant="light" color={PAYMENT_STATE_COLOR[reading.tone]}>
                   {t(reading.labelKey)}

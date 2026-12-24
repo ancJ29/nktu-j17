@@ -1,4 +1,4 @@
-import { isDefaultLocation } from '@/types/location';
+import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types/location';
 import type { ProductInventoryExtra, ProductInventoryRow } from '@/types/product-inventory';
 import { accrueInventoryDrift, markInventoryVerified, markStockEdited } from './inventoryDrift';
 import { computeBeginOfPeriodChange } from './inventoryBeginOfPeriod';
@@ -84,21 +84,18 @@ export type InventoryImportPlan = {
 
 const EPS = 1e-9;
 const same = (a: number, b: number) => Math.abs(a - b) < EPS;
-const sameBucket = (a: string, b: string) =>
-  isDefaultLocation(a) ? isDefaultLocation(b) : a === b;
 
 export function planInventoryImport(args: {
   file: ParsedInventoryFile;
   items: ReadonlyArray<PlanItem>;
   rows: ReadonlyArray<PlanRow>;
   unitLabels?: ReadonlyMap<string, string>;
-  locationsEnabled: boolean;
   periodKey: string;
   now: number;
   actorId: string | null;
 }): InventoryImportPlan {
-  const { file, items, rows, unitLabels, locationsEnabled, periodKey, now, actorId } = args;
-  const rec = reconcileInventoryRows(file.rows, items, unitLabels, locationsEnabled);
+  const { file, items, rows, unitLabels, periodKey, now, actorId } = args;
+  const rec = reconcileInventoryRows(file.rows, items, unitLabels);
   const beginUsable = !file.beginMonth || file.beginMonth === periodKey;
 
   const writes: PlannedWrite[] = [];
@@ -117,10 +114,9 @@ export function planInventoryImport(args: {
       skipped.push({ rowNumber: m.row.rowNumber, label, reason });
     const base = getItemBaseUnit(item);
     const own = rowsByCode.get(m.itemCode) ?? [];
-    const target = own.find((r) => sameBucket(r.locationCode, m.locationCode));
+    const target = own.find((r) => isDefaultLocation(r.locationCode));
     const others = own.some((r) => r !== target);
-    const pairMode = m.locationFromFile;
-    const today = pairMode ? (target?.onHand ?? 0) : own.reduce((n, r) => n + r.onHand, 0);
+    const today = own.reduce((n, r) => n + r.onHand, 0);
     const exported = m.row.onHandAtExport;
 
     if (m.onHand < 0) {
@@ -135,22 +131,18 @@ export function planInventoryImport(args: {
     const figure = snapshot.onHand;
     const stockChanged = !same(figure, exported);
     const moved = !same(today, exported);
-    const locationCode = target?.locationCode ?? m.locationCode;
+    const locationCode = target?.locationCode ?? DEFAULT_LOCATION_CODE;
     const prevOnHand = target?.onHand ?? 0;
 
     const begin = beginUsable ? m.row.beginOfPeriod : undefined;
     const storedBegins = own
       .map((r) => r.extra?.beginOfPeriod?.[periodKey])
       .filter((v): v is number => typeof v === 'number');
-    const storedBegin = pairMode
-      ? target?.extra?.beginOfPeriod?.[periodKey]
-      : storedBegins.length
-        ? storedBegins.reduce((a, b) => a + b, 0)
-        : undefined;
+    const storedBegin = storedBegins.length ? storedBegins.reduce((a, b) => a + b, 0) : undefined;
     const oldBegin = storedBegin ?? today;
     const beginChanged = begin !== undefined && !same(begin, oldBegin);
 
-    if ((stockChanged || beginChanged) && others && !pairMode) {
+    if ((stockChanged || beginChanged) && others) {
       skip('severalRows');
       continue;
     }

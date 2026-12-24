@@ -1,1 +1,0 @@
-export { MaterialInventoryListPage } from './MaterialInventoryListPage';

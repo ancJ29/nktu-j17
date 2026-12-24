@@ -45,7 +45,6 @@
     "deleted": "Đã xóa dòng.",
     "edit": "Sửa",
     "exportFailed": "Không xuất được sổ ra Excel.",
-    "hint": "Bấm vào dòng để sửa; rời khỏi dòng là lưu.",
     "issue": {
       "bothValues": "Chỉ nhập một trong hai cột Thu / Chi.",
       "dateMissing": "Chọn ngày.",

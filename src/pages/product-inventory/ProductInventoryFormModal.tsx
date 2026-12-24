@@ -5,21 +5,17 @@ import { notifications } from '@mantine/notifications';
 import { IconSwitchHorizontal } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { EntityConflictError } from '@/stores/createEntityStore';
-import type { Location, Product, ProductInventoryExtra, ProductInventoryRow } from '@/types';
+import type { Product, ProductInventoryExtra, ProductInventoryRow } from '@/types';
 import { DEFAULT_LOCATION_CODE } from '@/types';
 import { convertUnit, getItemBaseUnit, getItemUnits } from '@/utils/unitConversion';
 import { getCurrentActorId, lookupLabelOf, useLookupV2Labels } from '@/hooks';
-import { isLocationsEnabled } from '@/utils/permission';
 import { logActivity } from '@/utils/activityLogger';
 import { markInventoryVerified, markStockEdited } from '@/utils/inventoryDrift';
 import { Form } from '@/components/Form';
 import { GroupedNumberInput } from '@/components/GroupedNumberInput';
-
-const locationsEnabled = isLocationsEnabled();
 
 type Props = {
   readonly opened: boolean;
@@ -32,7 +28,6 @@ type Props = {
 
 type Values = {
   productId: string;
-  locationId: string;
   onHand: number | '';
   unit: string;
   note: string;
@@ -47,13 +42,11 @@ export function ProductInventoryFormModal({
   const { t } = useTranslation();
   const productPickerHidden = !!fixedProduct;
   const products = useProductStore((s) => s.items);
-  const locations = useLocationStore((s) => s.items);
   const [submitting, setSubmitting] = useState(false);
 
   const form = useForm<Values>({
     initialValues: {
       productId: fixedProduct?.id ?? '',
-      locationId: '',
       onHand: 0,
       unit: '',
       note: '',
@@ -61,7 +54,6 @@ export function ProductInventoryFormModal({
     validate: {
       productId: (v) =>
         productPickerHidden || v ? null : t('productInventory.validation.productRequired'),
-
       onHand: (v) => (v === '' ? t('productInventory.validation.onHandRequired') : null),
     },
   });
@@ -76,9 +68,6 @@ export function ProductInventoryFormModal({
 
   const selectedProduct =
     fixedProduct ?? (products.find((p) => p.id === form.values.productId) as Product | undefined);
-  const selectedLocation = locations.find((l) => l.id === form.values.locationId) as
-    Location | undefined;
-
   const baseUnit = selectedProduct ? getItemBaseUnit(selectedProduct) : '';
   const units = useMemo(
     () => (selectedProduct ? getItemUnits(selectedProduct) : []),
@@ -120,19 +109,11 @@ export function ProductInventoryFormModal({
         .map((p) => ({ value: p.id, label: `${p.name} (${p.code})` })),
     [products],
   );
-  const locationOptions = useMemo(
-    () =>
-      locations
-        .filter((l) => l.isActive)
-        .map((l) => ({ value: l.id, label: `${l.name} (${l.code})` })),
-    [locations],
-  );
-
   const handleSubmit = useCallback(
     async (values: Values) => {
       if (!selectedProduct || typeof values.onHand !== 'number') return;
 
-      const locationCode = selectedLocation?.code ?? DEFAULT_LOCATION_CODE;
+      const locationCode = DEFAULT_LOCATION_CODE;
 
       const dupe = existingRows.some(
         (r) =>
@@ -220,7 +201,7 @@ export function ProductInventoryFormModal({
         setSubmitting(false);
       }
     },
-    [selectedProduct, selectedLocation, existingRows, baseUnit, conversions, t, onClose],
+    [selectedProduct, existingRows, baseUnit, conversions, t, onClose],
   );
 
   return (
@@ -241,18 +222,6 @@ export function ProductInventoryFormModal({
               {...form.getInputProps('productId')}
             />
           )}
-          {locationsEnabled && (
-            <Select
-              label={t('common.labels.location')}
-              placeholder={t('productInventory.form.locationPlaceholder')}
-              description={t('common.labels.defaultLocation')}
-              data={locationOptions}
-              searchable
-              clearable
-              {...form.getInputProps('locationId')}
-            />
-          )}
-
           {/* On-hand + unit selector */}
           <Group gap="sm" grow wrap="nowrap">
             <GroupedNumberInput

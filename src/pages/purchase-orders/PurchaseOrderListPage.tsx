@@ -9,7 +9,6 @@ import { setPurchaseOrderQueryRange, usePurchaseOrderStore } from '@/stores/useP
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { useVendorStore } from '@/stores/useVendorStore';
 import { useCustomerStore } from '@/stores/useCustomerStore';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { ListPagination } from '@/components/custom/ListPagination';
 import { device } from '@credo/base-ui/utils';
@@ -38,7 +37,6 @@ import { type MoreFilterDef, type DateRangePreset } from '@/types/date-range';
 import { EMPTY_DATE_RANGE, formatDateRangeLabel } from '@/utils/listFilterDateRange';
 import {
   getSalesOrderPicDepartments,
-  isLocationsEnabled,
   isPricingManagementEnabled,
   makeEmployeeDepartmentFilter,
   makePurchaseOrderPicFilter,
@@ -64,7 +62,6 @@ import { useMyEmployee } from '@/hooks/useMyEmployee';
 
 const isMobile = device.isMobile;
 const canCreate = perms.purchaseOrder.canCreate();
-const locationsEnabled = isLocationsEnabled();
 const showVendor = showPurchaseOrderVendor();
 const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
 const viewScope = purchaseOrderViewScope();
@@ -100,7 +97,6 @@ export function PurchaseOrderListPage() {
     loadAll: loadEmployees,
     initialized: employeesInit,
   } = useEmployeeStore();
-  const { loadAll: loadLocations, initialized: locationsInit } = useLocationStore();
   const products = useProductStore((s) => s.items);
   const [itemsOrder, setItemsOrder] = useState<PurchaseOrder | null>(null);
 
@@ -139,7 +135,6 @@ export function PurchaseOrderListPage() {
     if (showVendor && !vendorsInit) loadVendors();
     if (!customersInit) loadCustomers();
     if (!employeesInit) loadEmployees();
-    if (locationsEnabled && !locationsInit) loadLocations();
   }, [
     initialized,
     error,
@@ -150,8 +145,6 @@ export function PurchaseOrderListPage() {
     loadCustomers,
     employeesInit,
     loadEmployees,
-    locationsInit,
-    loadLocations,
   ]);
 
   useEffect(() => {

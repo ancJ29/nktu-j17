@@ -29,8 +29,6 @@
     "customerLabel": "Khách hàng (tùy chọn)",
     "customerPlaceholder": "Chọn khách hàng",
     "description": "Lắp ráp bộ sản phẩm từ các thành phần. Giảm tồn kho từng thành phần và tăng tồn kho bộ tại vị trí được chọn.",
-    "locationLabel": "Vị trí",
-    "locationPlaceholder": "Chọn vị trí",
     "noRowAtLocation": "Chưa có dòng tồn kho tại vị trí này — vui lòng tạo trước.",
     "note": "Đã lắp {{qty}} × {{code}}",
     "openButton": "Lắp ráp bộ",
@@ -54,7 +52,6 @@
     "validation": {
       "componentShort": "{{code}}: thiếu {{short}} {{unit}}",
       "componentUnknown": "{{code}}: không tìm thấy sản phẩm thành phần",
-      "pickLocation": "Chọn vị trí",
       "pickSet": "Chọn bộ sản phẩm",
       "positiveQty": "Nhập số lượng dương"
     }
@@ -64,8 +61,6 @@
     "componentCol": "Thành phần",
     "currentCol": "Hiện có",
     "description": "Tháo các bộ sản phẩm đã lắp về dạng thành phần. Giảm tồn kho bộ và tăng tồn kho từng thành phần tại vị trí được chọn.",
-    "locationLabel": "Vị trí",
-    "locationPlaceholder": "Chọn vị trí",
     "note": "Đã tháo {{qty}} × {{code}}",
     "openButton": "Tháo bộ",
     "parentMissing": "Bộ chưa có dòng tồn kho tại đây",
@@ -85,19 +80,16 @@
       "componentUnknown": "{{code}}: không tìm thấy sản phẩm thành phần",
       "parentMissing": "Bộ {{code}} chưa có dòng tồn kho tại vị trí này",
       "parentShort": "Bộ {{code}} chỉ còn {{short}} {{unit}} ít hơn số lượng yêu cầu tại vị trí này",
-      "pickLocation": "Chọn vị trí",
       "pickSet": "Chọn bộ sản phẩm",
       "positiveQty": "Nhập số lượng dương"
     }
   },
-  "defaultLocationBadge": "mặc định",
   "emptyMessage": "Thêm dòng — chọn sản phẩm và vị trí, nhập số tồn kho ban đầu.",
   "emptyTitle": "Chưa có dòng tồn kho",
   "exportChoice": {
     "current": "Danh sách đang xem",
     "withHidden": "Kèm sản phẩm ẩn khỏi danh sách tồn kho"
   },
-  "filterByLocation": "Lọc theo vị trí",
   "filterStock": {
     "all": "Tất cả",
     "lowStock": "Dưới mức tối thiểu",
@@ -113,7 +105,6 @@
     "currentOnHand": "Tồn kho hiện tại",
     "deltaLabel": "Chênh lệch",
     "deltaPlaceholder": "vd: 5 hoặc -3",
-    "locationPlaceholder": "Chọn vị trí",
     "newOnHand": "Tồn kho mới",
     "newOnHandLabel": "Tồn kho mới",
     "noteLabel": "Ghi chú (tùy chọn)",

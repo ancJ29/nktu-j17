@@ -12,9 +12,6 @@ export const featureFlags = {
   products: {
     enabled: features?.products?.enabled ?? false,
   },
-  materials: {
-    enabled: features?.materials?.enabled ?? false,
-  },
   customers: {
     enabled: features?.customers?.enabled ?? false,
   },
@@ -40,12 +37,6 @@ export const featureFlags = {
     incomingColumn: features?.productsV2?.incomingColumn ?? false,
     incomingReceipts: features?.productsV2?.incomingReceipts ?? false,
     outgoingOrders: features?.productsV2?.outgoingOrders ?? false,
-  },
-  materialsV2: {
-    enabled: features?.materialsV2?.enabled ?? false,
-    simpleMode: features?.materialsV2?.simpleMode ?? true,
-    unitCategory: features?.materialsV2?.unitCategory ?? 'material-unit',
-    inventory: features?.materialsV2?.inventory ?? false,
   },
   goodsReceiptsV2: {
     enabled: features?.goodsReceiptsV2?.enabled ?? false,
@@ -77,23 +68,11 @@ export const featureFlags = {
     enabled: features?.paymentTerms?.enabled ?? false,
     defaultDays: features?.paymentTerms?.defaultDays ?? 30,
   },
-  warehouseReceipts: {
-    enabled: features?.warehouseReceipts?.enabled ?? false,
-  },
-  warehouseDeliveryNotes: {
-    enabled: features?.warehouseDeliveryNotes?.enabled ?? false,
-  },
   transportOrders: {
     enabled: features?.transportOrders?.enabled ?? false,
   },
-  locations: {
-    enabled: features?.locations?.enabled ?? false,
-  },
   productInventory: {
     enabled: features?.productInventory?.enabled ?? false,
-  },
-  materialInventory: {
-    enabled: features?.materialInventory?.enabled ?? false,
   },
   lookupV2: {
     enabled: features?.lookupV2?.enabled ?? false,

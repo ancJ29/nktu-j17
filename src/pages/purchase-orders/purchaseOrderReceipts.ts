@@ -40,8 +40,6 @@ export function toReceiptSeed(po: PurchaseOrder): GoodsReceiptFromOrder {
     orderNumber: po.orderNumber,
     vendorCode: po.vendorCode,
     vendorName: po.vendorName,
-    locationCode: po.locationCode,
-    locationName: po.locationName,
     ...(expectedDate ? { expectedDate } : {}),
     ...(assignedTo ? { assignedTo } : {}),
     items,

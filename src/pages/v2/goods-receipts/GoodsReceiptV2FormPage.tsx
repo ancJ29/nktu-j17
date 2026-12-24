@@ -43,8 +43,6 @@ import {
 } from '@/stores/useGoodsReceiptV2Store';
 import { useProductV2Store } from '@/stores/useProductV2Store';
 import { useVendorV2Store } from '@/stores/useVendorV2Store';
-import { useMaterialV2Store } from '@/stores/useMaterialV2Store';
-import { featureFlags } from '@/config';
 import { goodsReceiptStageOf } from './statusFlow';
 import { GoodsReceiptConfigAlerts } from './chrome';
 import {
@@ -91,8 +89,6 @@ const toLineDraft = (line: GoodsReceiptV2CopyLine): LineDraft => ({
   note: line.note ?? '',
 });
 
-const materialsOffered = featureFlags.materialsV2.enabled;
-
 export function GoodsReceiptV2FormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -106,8 +102,6 @@ export function GoodsReceiptV2FormPage() {
 
   const products = useProductV2Store((s) => s.items);
   const loadProducts = useProductV2Store((s) => s.loadAll);
-  const materials = useMaterialV2Store((s) => s.items);
-  const loadMaterials = useMaterialV2Store((s) => s.loadAll);
   const vendors = useVendorV2Store((s) => s.items);
   const loadVendors = useVendorV2Store((s) => s.loadAll);
 
@@ -145,8 +139,7 @@ export function GoodsReceiptV2FormPage() {
   useEffect(() => {
     void loadProducts();
     void loadVendors();
-    if (materialsOffered) void loadMaterials();
-  }, [loadProducts, loadVendors, loadMaterials]);
+  }, [loadProducts, loadVendors]);
 
   useEffect(() => {
     if (!id) return;
@@ -177,28 +170,18 @@ export function GoodsReceiptV2FormPage() {
     };
   }, [id, navigate]);
 
-  const searchableItems = useMemo<SearchableItem[]>(() => {
-    const fromProducts = products.filter(isLiveRow).map((row) => ({
-      id: row.id,
-      code: row.code,
-      name: row.name,
-      unit: row.unit,
-      price: undefined,
-      itemType: 'product' as const,
-    }));
-    if (!materialsOffered) return fromProducts;
-    return [
-      ...fromProducts,
-      ...materials.filter(isLiveRow).map((row) => ({
+  const searchableItems = useMemo<SearchableItem[]>(
+    () =>
+      products.filter(isLiveRow).map((row) => ({
         id: row.id,
         code: row.code,
         name: row.name,
-        unit: row.extra?.units?.[0],
+        unit: row.unit,
         price: undefined,
-        itemType: 'material' as const,
+        itemType: 'product' as const,
       })),
-    ];
-  }, [products, materials]);
+    [products],
+  );
 
   const onReceipt = useMemo(() => new Set(lines.map(lineKey)), [lines]);
 

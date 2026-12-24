@@ -24,9 +24,11 @@
   "delete": "Xóa",
   "deleted": "Đã xóa lần đổ.",
   "edit": "Sửa",
-  "empty": "Tháng này chưa có lần đổ nào.",
+  "empty": "Khoảng ngày này chưa có lần đổ nào.",
   "excel": {
     "monthLine": "THÁNG {{month}}/{{year}}",
+    "rangeLine": "TỪ {{from}} ĐẾN {{to}}",
+    "rangeSheet": "ĐỔ DẦU",
     "sheet": "ĐỔ DẦU (T{{month}})",
     "summarySheet": "DM + TH TRONG THANG",
     "summaryTitle": "Mức tiêu hao nhiên liệu bình quân"
@@ -79,11 +81,10 @@
   },
   "modal": {
     "addTitle": "Thêm lần đổ dầu",
-    "amountHint": "Để trống Thành tiền thì tính bằng Số lít × Đơn giá.",
+    "amountHint": "Để trống Thành tiền thì tính bằng Số lít × Đơn giá, làm tròn đến nghìn đồng.",
     "editTitle": "Sửa lần đổ dầu",
     "saveAgain": "Lưu và thêm tiếp"
   },
-  "month": "Tháng",
   "moveIssue": {
     "dateMissing": "Chọn ngày.",
     "litresNeeded": "Nhập số lít (nhập dầu phải lớn hơn 0, điều chỉnh khác 0).",
@@ -94,10 +95,10 @@
     "adjustment": "Điều chỉnh",
     "delivery": "Nhập dầu"
   },
-  "movedOut": "Lần đổ ngày {{month}} nằm ngoài tháng đang xem.",
+  "movedOut": "Lần đổ ngày {{day}} nằm ngoài khoảng ngày đang xem.",
   "movesTable": {
     "date": "Ngày",
-    "empty": "Tháng này chưa có lần nhập dầu hay điều chỉnh nào.",
+    "empty": "Khoảng ngày này chưa có lần nhập dầu hay điều chỉnh nào.",
     "kind": "Loại",
     "litres": "Số lít",
     "note": "Ghi chú",
@@ -134,6 +135,7 @@
   "place": {
     "outside": "Cây ngoài"
   },
+  "range": "Khoảng ngày",
   "status": {
     "blank": "Chưa có số liệu",
     "notYet": "Chưa đạt",

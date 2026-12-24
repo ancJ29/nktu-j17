@@ -965,7 +965,7 @@ export function DeliveryRequestDetail({ variant }: DeliveryRequestDetailProps) {
           <Tabs.Panel value="activityLog" pt="md">
             {/* Lazy-mount — the by-target panel fires `getByTarget` on mount,
                 so only mount it once the tab is selected. Matches the SO /
-                product / material detail pages. */}
+                product detail pages. */}
             {activeTab === 'activityLog' && (
               <ActivityByTargetPanel
                 targetId={request.id}

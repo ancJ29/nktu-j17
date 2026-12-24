@@ -143,7 +143,7 @@ async function ensureLoaded<T>(
 }
 
 async function applyForKind(
-  kind: 'product' | 'material',
+  kind: 'product',
   items: GoodsReceiptItem[],
   sign: 1 | -1,
   receipt: GoodsReceipt,
@@ -153,23 +153,16 @@ async function applyForKind(
 
   const totals = aggregateByCode(items, sign);
 
-  let entityPool: readonly Product[];
-  if (kind === 'product') {
-    const s = useProductStore.getState();
-    await ensureLoaded(s.initialized, s.loadAll);
-    entityPool = useProductStore.getState().items;
-  } else {
-    entityPool = [];
-  }
+  const s = useProductStore.getState();
+  await ensureLoaded(s.initialized, s.loadAll);
+  const entityPool: readonly Product[] = useProductStore.getState().items;
+
   const findEntity = (code: string): Product | undefined => findProductByCode(entityPool, code);
 
-  let rows: ProductInventoryRow[];
-  if (kind === 'product') {
-    const snap = await cMngtConnector.getAllProductInventory<ProductInventoryExtra>();
-    rows = snap.changed ? snap.productInventory : useProductInventoryStore.getState().items;
-  } else {
-    rows = [];
-  }
+  const snap = await cMngtConnector.getAllProductInventory<ProductInventoryExtra>();
+  const rows: ProductInventoryRow[] = snap.changed
+    ? snap.productInventory
+    : useProductInventoryStore.getState().items;
 
   const lastUpdatedBy =
     getCurrentEmployeeId() ?? useAuthStore.getState().user?.email ?? 'goods-receipt';
@@ -198,7 +191,7 @@ async function applyForKind(
       continue;
     }
 
-    if (kind === 'product' && isNoInventoryProduct(entity as Product)) {
+    if (isNoInventoryProduct(entity as Product)) {
       result.attempted -= 1;
       result.skipped += 1;
 
@@ -274,27 +267,19 @@ async function applyForKind(
           lastUpdatedBy,
         };
 
-        if (kind === 'product') {
-          await useProductInventoryStore.getState().updateSafely({
-            id: existing.id,
-            version: existing.version,
-            patch: { onHand: applied.onHand, extra: updatedExtra as ProductInventoryExtra },
-          });
-        } else {
-          // skip material inventory
-        }
+        await useProductInventoryStore.getState().updateSafely({
+          id: existing.id,
+          version: existing.version,
+          patch: { onHand: applied.onHand, extra: updatedExtra as ProductInventoryExtra },
+        });
 
-        logActivity(
-          kind === 'product' ? 'productInventory.adjust' : 'materialInventory.adjust',
-          entity.id,
-          {
-            locationCode,
-            prevOnHand: existing.onHand,
-            nextOnHand: applied.onHand,
-            delta: applied.onHand - existing.onHand,
-            source: activitySource,
-          },
-        );
+        logActivity('productInventory.adjust', entity.id, {
+          locationCode,
+          prevOnHand: existing.onHand,
+          nextOnHand: applied.onHand,
+          delta: applied.onHand - existing.onHand,
+          source: activitySource,
+        });
       } else {
         if (sign < 0) {
           result.failed += 1;
@@ -331,23 +316,19 @@ async function applyForKind(
           lastUpdatedBy,
         };
 
-        if (kind === 'product') {
-          await useProductInventoryStore.getState().createSafely({
-            patch: {
-              itemCode,
-              locationCode,
-              onHand: applied.onHand,
-              extra: newExtra as ProductInventoryExtra,
-            },
-          });
-          logActivity('productInventory.create', entity.id, {
+        await useProductInventoryStore.getState().createSafely({
+          patch: {
+            itemCode,
             locationCode,
             onHand: applied.onHand,
-            source: activitySource,
-          });
-        } else {
-          // skip material inventory
-        }
+            extra: newExtra as ProductInventoryExtra,
+          },
+        });
+        logActivity('productInventory.create', entity.id, {
+          locationCode,
+          onHand: applied.onHand,
+          source: activitySource,
+        });
       }
       result.succeeded += 1;
     } catch (err) {
@@ -358,11 +339,7 @@ async function applyForKind(
     }
   }
 
-  if (kind === 'product') {
-    await useProductInventoryStore.getState().forceRefresh();
-  } else {
-    // skip material inventory
-  }
+  await useProductInventoryStore.getState().forceRefresh();
 }
 
 export async function applyGoodsReceiptInventoryEffect(
@@ -437,7 +414,7 @@ export async function getGoodsReceiptPostingStatus(
   return { byItemCode, missingCount };
 }
 
-type GoodsReceiptKind = 'product' | 'material';
+type GoodsReceiptKind = 'product';
 
 type RowContribution = {
   kind: GoodsReceiptKind;
@@ -511,20 +488,16 @@ export async function syncDraftIncomingToInventory(
   for (const k of allKeys) touchedKinds.add(k.split('|')[0] as GoodsReceiptKind);
 
   let productRows: ProductInventoryRow[] = [];
-  if (touchedKinds.has('product')) {
-    const snap = await cMngtConnector.getAllProductInventory<ProductInventoryExtra>();
-    productRows = snap.changed ? snap.productInventory : useProductInventoryStore.getState().items;
-  }
-  if (touchedKinds.has('material')) {
-    // skip material inventory
-  }
+
+  const snap = await cMngtConnector.getAllProductInventory<ProductInventoryExtra>();
+  productRows = snap.changed ? snap.productInventory : useProductInventoryStore.getState().items;
 
   for (const key of allKeys) {
     const target = (currMap.get(key) ?? prevMap.get(key)) as RowContribution;
     const currC = currMap.get(key);
     result.attempted += 1;
 
-    const rows = target.kind === 'product' ? productRows : [];
+    const rows = productRows;
     const row = rows.find(
       (r) => r.itemCode === target.itemCode && sameLocation(r.locationCode, target.locationCode),
     );
@@ -540,18 +513,16 @@ export async function syncDraftIncomingToInventory(
             [receiptId]: { receiptNumber, byUnit: { ...currC.byUnit } },
           },
         };
-        if (target.kind === 'product') {
-          await useProductInventoryStore.getState().createSafely({
-            patch: {
-              itemCode: target.itemCode,
-              locationCode: target.locationCode,
-              onHand: 0,
-              extra: newExtra as ProductInventoryExtra,
-            },
-          });
-        } else {
-          // skip material inventory
-        }
+
+        await useProductInventoryStore.getState().createSafely({
+          patch: {
+            itemCode: target.itemCode,
+            locationCode: target.locationCode,
+            onHand: 0,
+            extra: newExtra as ProductInventoryExtra,
+          },
+        });
+
         result.succeeded += 1;
         continue;
       }
@@ -571,15 +542,13 @@ export async function syncDraftIncomingToInventory(
       const cleaned = Object.keys(next).length > 0 ? next : undefined;
 
       const updatedExtra = { ...row.extra, expectedFromGoodsReceipt: cleaned };
-      if (target.kind === 'product') {
-        await useProductInventoryStore.getState().updateSafely({
-          id: row.id,
-          version: row.version,
-          patch: { extra: updatedExtra as ProductInventoryExtra },
-        });
-      } else {
-        // skip material inventory
-      }
+
+      await useProductInventoryStore.getState().updateSafely({
+        id: row.id,
+        version: row.version,
+        patch: { extra: updatedExtra as ProductInventoryExtra },
+      });
+
       result.succeeded += 1;
     } catch (err) {
       result.failed += 1;
@@ -589,12 +558,7 @@ export async function syncDraftIncomingToInventory(
     }
   }
 
-  if (touchedKinds.has('product')) {
-    await useProductInventoryStore.getState().forceRefresh();
-  }
-  if (touchedKinds.has('material')) {
-    // skip material inventory
-  }
+  await useProductInventoryStore.getState().forceRefresh();
 
   return result;
 }

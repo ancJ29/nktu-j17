@@ -8,7 +8,6 @@ export const V2_NAV_IDS: NavId[] = [
   'vendors-v2',
   'customers-v2',
   'products-v2',
-  'materials-v2',
   'goods-receipts-v2',
   'sales-orders-v2',
   'delivery-notes-v2',

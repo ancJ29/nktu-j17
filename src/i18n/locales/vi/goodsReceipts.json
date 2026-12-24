@@ -8,7 +8,6 @@
     "items": "Vật tư",
     "itemsCount_one": "{{count}} vật tư",
     "itemsCount_other": "{{count}} vật tư",
-    "locationName": "Kho",
     "packageCount": "Số kiện",
     "receiptNumber": "Mã phiếu",
     "receivedDate": "Ngày nhận",
@@ -103,7 +102,6 @@
   },
   "detailTitle": "Chi tiết phiếu nhập",
   "editItem": "Sửa phiếu nhập",
-  "filterLocation": "Kho",
   "form": {
     "assignedToPlaceholder": "Chọn người phụ trách",
     "copyingFrom": "Sao chép từ phiếu {{receiptNumber}}",
@@ -112,8 +110,6 @@
     "fromOrder": "Tạo phiếu nhập từ đơn đặt hàng {{orderNumber}}. Đơn giá nằm trên đơn đặt hàng.",
     "importItemsButton": "Nhập từ Excel",
     "itemsTitle": "Danh sách hàng nhập",
-    "locationLabel": "Kho",
-    "locationPlaceholder": "Chọn kho",
     "notesPlaceholder": "Ghi chú nội bộ (tùy chọn)",
     "receiptNumberAutoPlaceholder": "Tự động tạo khi lưu",
     "receiptNumberLabel": "Mã phiếu",
@@ -123,9 +119,6 @@
     "updateButton": "Cập nhật",
     "vendorPlaceholder": "Chọn nhà cung cấp"
   },
-  "itemTypes": {
-    "material": "Vật tư"
-  },
   "noItems": "Chưa có phiếu nhập nào.",
   "notifications": {
     "cancelError": "Hủy phiếu thất bại.",
@@ -134,7 +127,6 @@
     "confirmSuccess": "Đã xác nhận phiếu.",
     "createError": "Tạo phiếu thất bại.",
     "createSuccess": "Đã tạo phiếu.",
-    "defaultLocationMissing": "Chưa tải xong vị trí mặc định — vui lòng thử lại sau giây lát.",
     "fetchError": "Tải danh sách phiếu nhập thất bại.",
     "importEmpty": "Không tìm thấy dòng hàng nào trong file.",
     "importError": "Đọc file thất bại.",
@@ -176,7 +168,6 @@
   "validation": {
     "itemCodeUnitDuplicate": "Vật tư này đã có ở dòng khác với cùng đơn vị",
     "itemsRequired": "Phải có ít nhất một dòng hàng",
-    "locationRequired": "Vui lòng chọn kho",
     "receivedDateRequired": "Vui lòng chọn ngày nhận",
     "vendorRequired": "Vui lòng chọn nhà cung cấp"
   }

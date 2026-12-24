@@ -55,24 +55,19 @@ import { CustomerLink } from '@/components/CustomerLink';
 import { DeliveryRequestLink } from '@/components/DeliveryRequestLink';
 import { EmployeeLink } from '@/components/EmployeeLink';
 import { WarehouseStaffLinks } from '@/components/sales-orders/WarehouseStaffLinks';
-import { MaterialLink } from '@/components/MaterialLink';
 import { ProductLink } from '@/components/ProductLink';
 import { GoodsReceiptLink } from '@/components/GoodsReceiptLink';
 import { PurchaseOrderLink } from '@/components/PurchaseOrderLink';
 import { SalesOrderLink } from '@/components/SalesOrderLink';
 import { TransportOrderLink } from '@/components/TransportOrderLink';
 import { TruckLink } from '@/components/TruckLink';
-import { WarehouseLink } from '@/components/WarehouseLink';
 import { VendorLink } from '@/components/VendorLink';
 import { useCustomerStore } from '@/stores/useCustomerStore';
 import { useDeliveryRequestStore } from '@/stores/useDeliveryRequestStore';
-import { useLocationStore } from '@/stores/useLocationStore';
-import { useMaterialStore } from '@/stores/useMaterialStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { useGoodsReceiptStore } from '@/stores/useGoodsReceiptStore';
 import { useSalesOrderStore } from '@/stores/useSalesOrderStore';
 import { useVendorStore } from '@/stores/useVendorStore';
-import { isDefaultLocation } from '@/types';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import { salesOrderFieldOptions } from '@/pages/sales-orders/useSalesOrderFieldOptions';
 import { deliveryRequestStatusOptions } from '@/pages/delivery-requests/useDeliveryRequestStatusOptions';
@@ -99,11 +94,9 @@ import type {
 } from '@/pages/goods-receipts/activityMemo';
 import { findStatus as findGoodsReceiptStatus } from '@/pages/goods-receipts/goodsReceiptStatuses';
 import type { GoodsReceiptStatus } from '@/types';
-import { isLocationsEnabled } from '@/utils/permission';
 import { readTruckingSize, truckingSizeFallbackLabel } from '@/pages/transport-orders/truckingSize';
 import { showPurchaseOrderVendor } from '@/pages/purchase-orders/purchaseOrderVendorAccess';
 
-const locationsEnabled = isLocationsEnabled();
 const isMobile = device.isMobile;
 
 /**
@@ -230,8 +223,6 @@ type ProductVerbKey =
   | 'toggleInventoryVisibility';
 type ProductInventoryVerbKey =
   'create' | 'adjust' | 'stockTake' | 'repack' | 'import' | 'beginOfPeriod' | 'verify';
-type MaterialInventoryVerbKey = 'create' | 'adjust' | 'stockTake' | 'repack';
-type MaterialVerbKey = SimpleVerbKey | 'updateImages';
 type SalesOrderVerbKey =
   | 'create'
   | 'update'
@@ -263,7 +254,6 @@ type TransportOrderVerbKey =
 type EntityTargetType =
   | 'employee'
   | 'product'
-  | 'material'
   | 'customer'
   | 'vendor'
   | 'truck'
@@ -277,8 +267,6 @@ type EntityVerbI18nKey =
   | `employees.detail.activityVerbs.${EmployeeVerbKey}`
   | `products.detail.activityVerbs.${ProductVerbKey}`
   | `products.detail.activityVerbs.inventory.${ProductInventoryVerbKey}`
-  | `materials.detail.activityVerbs.${MaterialVerbKey}`
-  | `materials.detail.activityVerbs.inventory.${MaterialInventoryVerbKey}`
   | `customers.detail.activityVerbs.${CustomerVerbKey}`
   | `vendors.detail.activityVerbs.${VendorVerbKey}`
   | `assets.truck.detail.activityVerbs.${SimpleVerbKey}`
@@ -296,7 +284,7 @@ type EntityVerbConfig = {
   readonly targetType: EntityTargetType;
   /** Render the diff list under the header (deepDiff() memos). */
   readonly showDiff?: boolean;
-  /** Render the inventory memo line under the header (location + delta). */
+  /** Render the inventory memo line under the header (on-hand delta). */
   readonly showInventoryMemo?: boolean;
   /** Render the SO-specific memo line under the header (status arrow, reservation diff, etc). */
   readonly showSalesOrderMemo?: boolean;
@@ -496,74 +484,6 @@ const ENTITY_VERB_CONFIG: Record<string, EntityVerbConfig> = {
     color: 'teal',
     i18nKey: 'products.detail.activityVerbs.inventory.import',
     targetType: 'product',
-    showInventoryMemo: true,
-  },
-  // materialInventory — mirrors productInventory: every verb targets the
-  // material so the material's Activity tab surfaces inventory writes
-  // alongside future material edits.
-  'material.create': {
-    icon: <IconPackage size={16} />,
-    color: 'green',
-    i18nKey: 'materials.detail.activityVerbs.create',
-    targetType: 'material',
-  },
-  'material.update': {
-    icon: <IconEdit size={16} />,
-    color: 'blue',
-    i18nKey: 'materials.detail.activityVerbs.update',
-    targetType: 'material',
-    showDiff: true,
-  },
-  'material.delete': {
-    icon: <IconTrash size={16} />,
-    color: 'red',
-    i18nKey: 'materials.detail.activityVerbs.delete',
-    targetType: 'material',
-  },
-  'material.enable': {
-    icon: <IconLockOpen size={16} />,
-    color: 'teal',
-    i18nKey: 'materials.detail.activityVerbs.enable',
-    targetType: 'material',
-  },
-  'material.disable': {
-    icon: <IconLock size={16} />,
-    color: 'orange',
-    i18nKey: 'materials.detail.activityVerbs.disable',
-    targetType: 'material',
-  },
-  'material.updateImages': {
-    icon: <IconPhoto size={16} />,
-    color: 'blue',
-    i18nKey: 'materials.detail.activityVerbs.updateImages',
-    targetType: 'material',
-  },
-  'materialInventory.create': {
-    icon: <IconBuildingWarehouse size={16} />,
-    color: 'teal',
-    i18nKey: 'materials.detail.activityVerbs.inventory.create',
-    targetType: 'material',
-    showInventoryMemo: true,
-  },
-  'materialInventory.adjust': {
-    icon: <IconAdjustments size={16} />,
-    color: 'teal',
-    i18nKey: 'materials.detail.activityVerbs.inventory.adjust',
-    targetType: 'material',
-    showInventoryMemo: true,
-  },
-  'materialInventory.stockTake': {
-    icon: <IconStack3 size={16} />,
-    color: 'teal',
-    i18nKey: 'materials.detail.activityVerbs.inventory.stockTake',
-    targetType: 'material',
-    showInventoryMemo: true,
-  },
-  'materialInventory.repack': {
-    icon: <IconSwitchHorizontal size={16} />,
-    color: 'teal',
-    i18nKey: 'materials.detail.activityVerbs.inventory.repack',
-    targetType: 'material',
     showInventoryMemo: true,
   },
   // customer
@@ -1043,8 +963,6 @@ function moduleI18nNamespace(type: EntityTargetType): string {
       return 'employees.detail';
     case 'product':
       return 'products.detail';
-    case 'material':
-      return 'materials.detail';
     case 'customer':
       return 'customers.detail';
     case 'vendor':
@@ -1158,8 +1076,6 @@ function EntityTargetLink({
       return <EmployeeLink id={id} size="sm" />;
     case 'product':
       return <ProductTargetLink id={id} />;
-    case 'material':
-      return <MaterialTargetLink id={id} />;
     case 'customer':
       return <CustomerTargetLink id={id} />;
     case 'vendor':
@@ -1221,12 +1137,6 @@ function ProductTargetLink({ id }: { readonly id: string }) {
   const product = useProductStore((s) => s.getById(id));
   if (!product) return <Text size="sm">-</Text>;
   return <ProductLink code={product.code} size="sm" />;
-}
-
-function MaterialTargetLink({ id }: { readonly id: string }) {
-  const material = useMaterialStore((s) => s.getById(id));
-  if (!material) return <Text size="sm">-</Text>;
-  return <MaterialLink code={material.code} size="sm" />;
 }
 
 function CustomerTargetLink({ id }: { readonly id: string }) {
@@ -1374,13 +1284,6 @@ type InventoryMemo = {
    */
   note?: string;
   /**
-   * Movement reason key for a manual material-inventory change (`adjust` /
-   * `stockTake`) — one of `receive` | `issue` | `correction` | `damage` |
-   * `other`, resolved to a label via `materialInventory.reason.*`. Absent on
-   * product-inventory / cross-emit entries.
-   */
-  reason?: string;
-  /**
    * Cross-module source pointer — set by SO / GR inventory writes. Carries
    * the source record's `id` so the renderer can build a `SalesOrderLink`
    * / `GoodsReceiptLink` directly without a store lookup; `label` is the
@@ -1390,8 +1293,7 @@ type InventoryMemo = {
    * `(manual release)` / `(edit)`).
    */
   source?: {
-    /** `WR` / `WDN` = warehouse receipt / delivery note (A1 inventory posting). */
-    kind: 'SO' | 'GR' | 'WR' | 'WDN';
+    kind: 'SO' | 'GR';
     id: string;
     label: string;
     suffix?: string;
@@ -1418,40 +1320,19 @@ function InventoryDeltaChip({ delta }: { readonly delta: number }) {
 }
 
 /**
- * Renders the location + on-hand change for a `productInventory.*` entry.
+ * Renders the on-hand change for a `productInventory.*` entry.
  * `create` carries `onHand` (the seed quantity); `adjust` / `stockTake` /
- * `repack` carry `prevOnHand → nextOnHand` plus `delta`. The location name
- * is resolved via `useLocationStore`; the default-location sentinel renders
- * as a localized label instead of the literal code. `via` (compose-set /
+ * `repack` carry `prevOnHand → nextOnHand` plus `delta`. `via` (compose-set /
  * decompose-set) + `setCode` and the operator note are surfaced as small
  * captions when present so the audit trail keeps the origin context.
  */
 function InventoryMemoLine({ memo }: { readonly memo: InventoryMemo }) {
   const { t } = useTranslation();
-  const locations = useLocationStore((s) => s.items);
-
-  const locName =
-    locationsEnabled && memo.locationCode
-      ? isDefaultLocation(memo.locationCode)
-        ? t('common.labels.defaultLocation')
-        : (locations.find((l) => l.code === memo.locationCode)?.name ?? memo.locationCode)
-      : null;
-
   const hasPrevNext = typeof memo.prevOnHand === 'number' && typeof memo.nextOnHand === 'number';
   const delta = typeof memo.delta === 'number' ? memo.delta : undefined;
 
   return (
     <Stack gap={2} pl={36}>
-      {locName && (
-        <Group gap={6} wrap="nowrap" align="baseline">
-          <Text size="xs" c="dimmed">
-            {t('common.labels.location')}:
-          </Text>
-          <Text size="xs" fw={500}>
-            {locName}
-          </Text>
-        </Group>
-      )}
       {hasPrevNext && (
         <Group gap={6} wrap="nowrap" align="baseline">
           <Text size="xs" c="dimmed">
@@ -1516,16 +1397,6 @@ function InventoryMemoLine({ memo }: { readonly memo: InventoryMemo }) {
           <SalesOrderLink id={memo.salesOrderId} fallbackLabel={memo.salesOrderNumber} size="xs" />
         </Group>
       )}
-      {memo.reason && (
-        <Group gap={6} wrap="nowrap" align="baseline">
-          <Text size="xs" c="dimmed">
-            {t('materialInventory.form.reasonLabel')}:
-          </Text>
-          <Text size="xs" fw={500}>
-            {t(`materialInventory.reason.${memo.reason}`, { defaultValue: memo.reason })}
-          </Text>
-        </Group>
-      )}
       {/* Set-operation entries (`setCode` present) render the set as a link
           above; their `[compose-set] …` note is redundant, so it's suppressed.
           Cross-emit `source` links and free-text operator notes still show. */}
@@ -1563,15 +1434,8 @@ function InventorySourceContent({
     <Group gap={4} wrap="nowrap" align="baseline">
       {source.kind === 'SO' ? (
         <SalesOrderLink id={source.id} fallbackLabel={source.label} size="xs" />
-      ) : source.kind === 'GR' ? (
-        <GoodsReceiptLink id={source.id} fallbackLabel={source.label} size="xs" />
       ) : (
-        <WarehouseLink
-          id={source.id}
-          kind={source.kind === 'WR' ? 'receipt' : 'delivery-note'}
-          fallbackLabel={source.label}
-          size="xs"
-        />
+        <GoodsReceiptLink id={source.id} fallbackLabel={source.label} size="xs" />
       )}
       {source.suffix && (
         <Text size="xs" fs="italic" c="dimmed">
@@ -1847,7 +1711,6 @@ function SalesOrderManualReleaseBody({ memo }: { readonly memo: SalesOrderMemo }
               ·
             </Text>
             <ProductLink code={row.productCode} size="xs" />
-            <LocationTag code={row.locationCode} />
             <ByUnitChip byUnit={row.byUnit} />
           </Group>
         ))}
@@ -2285,7 +2148,7 @@ function SalesOrderInlineUpdateBody({ memo }: { readonly memo: SalesOrderMemo })
   );
 }
 
-// ── Shared item / location / by-unit primitives ──────────────────────────
+// ── Shared item / by-unit primitives ──────────────────────────
 
 function ItemSnapshotList({ items }: { readonly items: readonly SalesOrderMemoItem[] }) {
   return (
@@ -2322,7 +2185,6 @@ function ItemRow({
           @ {item.unitPrice.toLocaleString()}
         </Text>
       )}
-      {item.fromLocationCode && <LocationTag code={item.fromLocationCode} />}
       {item.role === 'set-component' && item.sourceSetCode && (
         <Text size="xs" c="dimmed" fs="italic">
           ({item.sourceSetCode})
@@ -2424,22 +2286,6 @@ function CustomerChip({
     );
   }
   return <CustomerLink code={code} name={isIndividual ? name : undefined} size="xs" />;
-}
-
-function LocationTag({ code }: { readonly code: string | undefined }) {
-  const locations = useLocationStore((s) => s.items);
-  if (!code) return null;
-  const label = locationsEnabled
-    ? isDefaultLocation(code)
-      ? null
-      : (locations.find((l) => l.code === code)?.name ?? code)
-    : null;
-  if (!label) return null;
-  return (
-    <Text size="xs" c="dimmed">
-      @ {label}
-    </Text>
-  );
 }
 
 function ByUnitChip({ byUnit }: { readonly byUnit: Record<string, number> }) {
@@ -2667,7 +2513,6 @@ function DeliveryRequestItemRow({
           @ {item.unitPrice.toLocaleString()}
         </Text>
       )}
-      {item.fromLocationCode && <LocationTag code={item.fromLocationCode} />}
     </Group>
   );
 }
@@ -2958,8 +2803,6 @@ function PurchaseOrderMemoLine({
 // names per the transactional convention). Status is a bounded enum
 // (`draft` / `received` / `cancelled`) so we resolve via
 // `findGoodsReceiptStatus()` rather than a config field-options helper.
-// Item lines may carry both products and materials; the per-row item link
-// switches via `itemType`.
 
 type GoodsReceiptMemo = {
   // common
@@ -3299,16 +3142,14 @@ function GoodsReceiptItemChangeRow({
 }
 
 /**
- * Item-link dispatcher — `itemType` switches between `ProductLink` and
- * `MaterialLink`. Both resolve `code → master-data record` via their stores
- * and render a clickable chip; works the same way the GR detail-page items
- * table does so the audit card matches the detail-page UX.
+ * The per-line item link of an audit card. A line is a product; an older
+ * entry whose `itemType` names anything else renders no link.
  */
 function GoodsReceiptItemRefLink({
   itemType,
   itemCode,
 }: {
-  readonly itemType: 'product' | 'material';
+  readonly itemType: string;
   readonly itemCode: string;
 }) {
   return itemType === 'product' ? <ProductLink code={itemCode} size="xs" /> : null;

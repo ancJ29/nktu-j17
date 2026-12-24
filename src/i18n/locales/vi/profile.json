@@ -53,8 +53,6 @@
       "goodsReceipt": "Phiếu nhập kho",
       "location": "Vị trí",
       "lookupV2": "Danh mục",
-      "material": "Vật tư",
-      "materialInventory": "Tồn kho vật tư",
       "odometerLog": "Nhật ký xe",
       "cashBook": "Chi phí",
       "productStockLog": "Sổ nhập xuất (kế toán)",
@@ -69,9 +67,7 @@
       "transportOrder": "Đơn vận chuyển",
       "transportRoute": "Tuyến vận chuyển",
       "truck": "Xe tải",
-      "vendor": "Nhà cung cấp",
-      "warehouseDeliveryNote": "Phiếu xuất kho",
-      "warehouseReceipt": "Phiếu nhập kho"
+      "vendor": "Nhà cung cấp"
     },
     "noExtra": "Không có quyền bổ sung cho module này",
     "queryGroup": "Truy vấn"

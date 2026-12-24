@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ResponsiveModal } from '@/components/ResponsiveModal';
 import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types';
-import type { Location, Product, ProductInventoryExtra, ProductInventoryRow } from '@/types';
+import type { Product, ProductInventoryExtra, ProductInventoryRow } from '@/types';
 import { getCurrentActorId, lookupLabelOf, useLookupV2Labels } from '@/hooks';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
@@ -13,20 +13,16 @@ import { applyDelta, readRowBreakdown } from '@/utils/inventoryMath';
 import { markStockEdited } from '@/utils/inventoryDrift';
 import { indexProductsByCode } from '@/utils/productByCode';
 import { logActivity } from '@/utils/activityLogger';
-import { isLocationsEnabled } from '@/utils/permission';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { isProductSet } from '@/utils/productSet';
 import { rebalanceForSetStockChange } from '@/utils/setRebalance';
 import { NumberField } from '@/components/NumberField';
-
-const locationsEnabled = isLocationsEnabled();
 
 type Props = {
   readonly opened: boolean;
   readonly onClose: () => void;
   readonly products: readonly Product[];
   readonly rows: readonly ProductInventoryRow[];
-  readonly locations: readonly Location[];
 };
 
 type ComponentPlan = {
@@ -37,21 +33,11 @@ type ComponentPlan = {
   readonly currentQtyInUnit: number;
 };
 
-export function ProductInventoryDecomposeSetModal({
-  opened,
-  onClose,
-  products,
-  rows,
-  locations,
-}: Props) {
+export function ProductInventoryDecomposeSetModal({ opened, onClose, products, rows }: Props) {
   const { t } = useTranslation();
   const unitLabels = useLookupV2Labels('product-unit');
 
   const [setCode, setSetCode] = useState<string | null>(null);
-
-  const [locationCode, setLocationCode] = useState<string | null>(
-    locationsEnabled ? null : DEFAULT_LOCATION_CODE,
-  );
   const [quantity, setQuantity] = useState<number | undefined>(1);
   const [submitting, setSubmitting] = useState(false);
 
@@ -67,16 +53,6 @@ export function ProductInventoryDecomposeSetModal({
       })),
     [setProducts],
   );
-  const locationOptions = useMemo(
-    () => [
-      { value: DEFAULT_LOCATION_CODE, label: t('common.labels.defaultLocation') },
-      ...locations
-        .filter((l) => l.isActive && !isDefaultLocation(l.code))
-        .map((l) => ({ value: l.code, label: `${l.name} (${l.code})` })),
-    ],
-    [locations, t],
-  );
-
   const setProduct = useMemo(
     () => (setCode ? (setProducts.find((p) => p.code === setCode) ?? null) : null),
     [setCode, setProducts],
@@ -95,7 +71,7 @@ export function ProductInventoryDecomposeSetModal({
     );
   }
 
-  const target = locationCode || DEFAULT_LOCATION_CODE;
+  const target = DEFAULT_LOCATION_CODE;
   const qtyNum = typeof quantity === 'number' && quantity > 0 ? quantity : 0;
 
   const parentRow = useMemo(() => {
@@ -158,7 +134,6 @@ export function ProductInventoryDecomposeSetModal({
   const blockingReasons = useMemo(() => {
     const reasons: string[] = [];
     if (!setProduct) reasons.push(t('productInventory.decomposeSet.validation.pickSet'));
-    if (!locationCode) reasons.push(t('productInventory.decomposeSet.validation.pickLocation'));
     if (qtyNum <= 0) reasons.push(t('productInventory.decomposeSet.validation.positiveQty'));
     if (setProduct && qtyNum > 0) {
       if (!parentRow) {
@@ -197,7 +172,6 @@ export function ProductInventoryDecomposeSetModal({
     return reasons;
   }, [
     setProduct,
-    locationCode,
     qtyNum,
     parentRow,
     parentShortage,
@@ -212,7 +186,6 @@ export function ProductInventoryDecomposeSetModal({
   const handleClose = useCallback(() => {
     if (submitting) return;
     setSetCode(null);
-    setLocationCode(locationsEnabled ? null : DEFAULT_LOCATION_CODE);
     setQuantity(1);
     onClose();
   }, [submitting, onClose]);
@@ -373,17 +346,6 @@ export function ProductInventoryDecomposeSetModal({
             searchable
             disabled={submitting}
           />
-          {locationsEnabled && (
-            <Select
-              label={t('productInventory.decomposeSet.locationLabel')}
-              placeholder={t('productInventory.decomposeSet.locationPlaceholder')}
-              data={locationOptions}
-              value={locationCode}
-              onChange={setLocationCode}
-              searchable
-              disabled={submitting}
-            />
-          )}
           <NumberField
             label={t('productInventory.decomposeSet.quantityLabel')}
             placeholder="1"

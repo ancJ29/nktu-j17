@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useDisclosure } from '@mantine/hooks';
-import { useLocationStore } from '@/stores/useLocationStore';
-import type { Location } from '@/types';
 import { isDefaultLocation } from '@/types';
 import { getItemBaseUnit, getItemUnits } from '@/utils/unitConversion';
 import { lookupLabelOf, useLookupV2Labels } from '@/hooks';
@@ -48,7 +45,6 @@ export type InventorySection<TRow extends InventoryRowBase> = {
   readonly baseUnitLabel: string;
   readonly hasMultipleUnits: boolean;
   readonly unitLabels: ReturnType<typeof useLookupV2Labels>;
-  readonly locationByCode: Map<string, Location>;
   readonly forceRefresh: () => unknown;
 
   readonly isReady: boolean;
@@ -59,7 +55,6 @@ export type InventorySection<TRow extends InventoryRowBase> = {
     readonly close: () => void;
 
     readonly contextLabel: string | undefined;
-    readonly noLocation: boolean;
   };
   readonly create: {
     readonly opened: boolean;
@@ -73,9 +68,7 @@ export function useInventorySection<TEntity extends EntityBase, TRow extends Inv
   store,
   unitLookup = 'unit',
 }: Options<TEntity, TRow>): InventorySection<TRow> {
-  const { t } = useTranslation();
   const { items: allRows, loading, initialized, loadAll, forceRefresh } = store;
-  const locations = useLocationStore((s) => s.items);
 
   useEffect(() => {
     if (!initialized) loadAll();
@@ -85,12 +78,6 @@ export function useInventorySection<TEntity extends EntityBase, TRow extends Inv
     () => allRows.filter((r) => r.itemCode === entity.code && !r.extra?.isDeleted),
     [allRows, entity.code],
   );
-
-  const locationByCode = useMemo(() => {
-    const m = new Map<string, Location>();
-    for (const l of locations) m.set(l.code, l as Location);
-    return m;
-  }, [locations]);
 
   const totalOnHand = useMemo(() => rows.reduce((sum, r) => sum + r.onHand, 0), [rows]);
   const baseUnit = getItemBaseUnit(entity);
@@ -112,12 +99,8 @@ export function useInventorySection<TEntity extends EntityBase, TRow extends Inv
 
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false);
 
-  const noLocation = isDefaultLocation(activeRow?.locationCode);
-  const contextLabel = activeRow
-    ? noLocation
-      ? t('common.labels.defaultLocation')
-      : (locationByCode.get(activeRow.locationCode)?.name ?? activeRow.locationCode)
-    : undefined;
+  const contextLabel =
+    activeRow && !isDefaultLocation(activeRow.locationCode) ? activeRow.locationCode : undefined;
 
   return {
     rows,
@@ -127,7 +110,6 @@ export function useInventorySection<TEntity extends EntityBase, TRow extends Inv
     baseUnitLabel,
     hasMultipleUnits,
     unitLabels,
-    locationByCode,
     forceRefresh,
     isReady: initialized || !loading,
     update: {
@@ -136,7 +118,6 @@ export function useInventorySection<TEntity extends EntityBase, TRow extends Inv
       open: openUpdate,
       close: closeUpdate,
       contextLabel,
-      noLocation,
     },
     create: {
       opened: createOpened,

@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Box,
   Button,
   FileButton,
   Group,
@@ -11,7 +12,6 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core';
-import { MonthPickerInput } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import {
   IconCopy,
@@ -25,11 +25,18 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmModal } from '@/components/ConfirmModal';
+import { DatePickerField } from '@/components/DatePickerField';
 import { DesktopOnlyGuard } from '@/components/DesktopOnlyGuard';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { useFuelPriceStore } from '@/stores/useFuelPriceStore';
 import { resolveCurrentFuelPrice } from '@/pages/cost-norms/fuelPrice';
+import {
+  cashBookPresetRange,
+  inRange,
+  monthKeysOfRange,
+  type CashBookRange,
+} from '@/pages/cash-book/cashBookRange';
 import { useFuelNormStore } from '@/stores/useFuelNormStore';
 import {
   fuelFillsBundle,
@@ -45,7 +52,7 @@ import { todayInVnDateString } from '@/utils/dateTimeField';
 import { formatLitres, formatNumber } from '@/utils/number';
 import { perms } from '@/utils/permission';
 import * as XLSX from 'xlsx';
-import { exportFuelReportToExcel } from './fuelReportExcel';
+import { exportFuelReportToExcel, monthOfRange } from './fuelReportExcel';
 import { FuelImportModal, type ImportProgress } from './FuelImportModal';
 import { FuelNormImportModal } from './FuelNormImportModal';
 import {
@@ -68,7 +75,7 @@ import { FuelTankBlock } from './FuelTankBlock';
 import { FuelTanksTab } from './FuelTanksTab';
 import { MoveModal, TankModal } from './FuelTankModals';
 import { FuelTrucksTab } from './FuelTrucksTab';
-import { isLiveMove, outsideLitres, tankMonth, type TankInfo } from './fuelTankModel';
+import { isLiveMove, outsideLitres, tankPeriod, type TankInfo } from './fuelTankModel';
 import { FuelFillModal, type FillOption, type TruckOption } from './FuelFillModal';
 import {
   OUTSIDE_PLACE,
@@ -96,6 +103,7 @@ import {
   prefillOdometerBefore,
   resolveNorm,
   sortFills,
+  startUnitPrice,
   truckSummaries,
   type FillDraft,
   type FuelStatus,
@@ -114,7 +122,26 @@ const STATUS_COLOR: Record<FuelStatus, string> = { ok: 'green', notYet: 'orange'
 const fixed = (n: number | undefined, places = 2) =>
   n === undefined ? '' : n.toLocaleString(undefined, { maximumFractionDigits: places });
 
-const monthStart = (month: string) => `${month}-01`;
+const FILLS_BOX = {
+  maxHeight: 'calc(100dvh - var(--app-shell-header-offset, 3.5rem) - 2rem)',
+  overflow: 'auto',
+} as const;
+
+const PRESETS = ['thisWeek', 'thisMonth', 'lastMonth'] as const;
+const rangeId = ({ from, to }: CashBookRange) => `${from}..${to}`;
+const dayText = (iso: string) => iso.split('-').reverse().join('/');
+const localDay = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  return new Date(y, m - 1, d);
+};
+
+async function readMonths<T>(
+  bundle: { loadPartition: (key: string) => Promise<T[]> },
+  range: CashBookRange,
+): Promise<T[]> {
+  const months = await Promise.all(monthKeysOfRange(range).map((key) => bundle.loadPartition(key)));
+  return months.flat();
+}
 
 const emptyDraft = (recordDate: string, place = ''): FillDraft => ({
   recordDate,
@@ -147,11 +174,17 @@ function FuelReport() {
     [t],
   );
   const today = todayInVnDateString();
-  const [month, setMonth] = useState(() => monthKeyOf(today));
-  const monthRef = useRef(month);
+  const [range, setRange] = useState<CashBookRange>(() => cashBookPresetRange('thisMonth', today));
+
+  const [pendingStart, setPendingStart] = useState<string | null>(null);
+  const rangeRef = useRef(range);
   useEffect(() => {
-    monthRef.current = month;
-  }, [month]);
+    rangeRef.current = range;
+  }, [range]);
+  const holds = useCallback(
+    (monthKey: string) => monthKeysOfRange(rangeRef.current).includes(monthKey),
+    [],
+  );
   const [rows, setRows] = useState<FuelFill[]>([]);
   const [history, setHistory] = useState<FuelFill[]>([]);
   const [moves, setMoves] = useState<FuelTankMove[]>([]);
@@ -182,26 +215,25 @@ function FuelReport() {
   }, [trucksInit, loadTrucks, normsInit, loadNorms, tanksInit, loadTanks, pricesInit, loadPrices]);
 
   const reload = useCallback(async () => {
-    const m = monthRef.current;
+    const r = rangeRef.current;
     try {
-      const data = await fuelFillsBundle.loadPartition(m);
-      if (monthRef.current !== m) return;
+      const data = await readMonths(fuelFillsBundle, r);
+      if (rangeId(rangeRef.current) !== rangeId(r)) return;
       setRows(data);
       setFailed(false);
       setLoaded(true);
     } catch {
-      if (monthRef.current === m) setFailed(true);
+      if (rangeId(rangeRef.current) === rangeId(r)) setFailed(true);
     }
   }, []);
 
   useEffect(() => {
     void reload();
-  }, [month, reload]);
+  }, [range, reload]);
 
   useEffect(() => {
     let cancelled = false;
-    fuelTankMovesBundle
-      .loadPartition(month)
+    readMonths(fuelTankMovesBundle, range)
       .then((data) => {
         if (!cancelled) setMoves(data);
       })
@@ -211,15 +243,15 @@ function FuelReport() {
     return () => {
       cancelled = true;
     };
-  }, [month]);
+  }, [range]);
 
-  const goMonth = useCallback((next: string) => {
-    if (next === monthRef.current) return;
+  const goRange = useCallback((next: CashBookRange) => {
+    if (rangeId(next) === rangeId(rangeRef.current)) return;
 
     setRows([]);
     setMoves([]);
     setLoaded(false);
-    setMonth(next);
+    setRange(next);
   }, []);
 
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -243,6 +275,76 @@ function FuelReport() {
     [reload, tr],
   );
 
+  const truckById = useMemo(() => new Map(trucks.map((x) => [x.id, x])), [trucks]);
+  const truckOptions: TruckOption[] = useMemo(
+    () =>
+      trucks
+        .filter((x) => !x.extra?.isDeleted && x.isActive !== false)
+        .map((x) => ({
+          value: x.id,
+          label: x.extra?.plateNumber || x.name || x.code,
+          ...(typeof x.extra?.driverName === 'string' &&
+            x.extra.driverName && { driver: x.extra.driverName }),
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [trucks],
+  );
+  const tanks = useMemo(
+    () => tankItems.filter((x) => !x.extra?.isDeleted && x.isActive !== false),
+    [tankItems],
+  );
+  const tankOptions: FillOption[] = useMemo(
+    () => tanks.map((x) => ({ value: x.id, label: x.code })),
+    [tanks],
+  );
+
+  const openingKey = tanks
+    .map((x) => (typeof x.extra?.openingDate === 'string' ? x.extra.openingDate : ''))
+    .filter(Boolean)
+    .sort()
+    .join('|');
+
+  const readHistory = useCallback(async () => {
+    const keys = monthKeysOfRange(range);
+    const before = historyRange(keys[0]!, openingKey ? openingKey.split('|') : []);
+    const [from, to] = [localDay(before.from), localDay(before.to)];
+    const [y, m] = keys[keys.length - 1]!.split('-').map(Number) as [number, number];
+    const [fills, laterFills, tankMoves] = await Promise.all([
+      fuelFillsBundle.queryRange(from, to),
+      keys[keys.length - 1]! < monthKeyOf(today)
+        ? fuelFillsBundle.queryRange(new Date(y, m, 1), localDay(today))
+        : [],
+      fuelTankMovesBundle.queryRange(from, to),
+    ]);
+    return { fills: [...fills, ...laterFills], tankMoves };
+  }, [range, openingKey, today]);
+  const reloadHistory = useCallback(async () => {
+    try {
+      const h = await readHistory();
+      setHistory(h.fills);
+      setMoveHistory(h.tankMoves);
+    } catch {
+      setHistory([]);
+      setMoveHistory([]);
+    }
+  }, [readHistory]);
+  useEffect(() => {
+    let cancelled = false;
+    readHistory()
+      .then((h) => {
+        if (cancelled) return;
+        setHistory(h.fills);
+        setMoveHistory(h.tankMoves);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setHistory([]);
+        setMoveHistory([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [readHistory]);
   const [modal, setModal] = useState<{ draft: FillDraft; existing?: FuelFill } | null>(null);
   const [toDelete, setToDelete] = useState<FuelFill | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -254,8 +356,10 @@ function FuelReport() {
         const key = monthKeyOf(valid.recordDate);
         try {
           if (!existing) {
+            if (!holds(key)) await fuelFillsBundle.loadPartition(key);
             const created = await fuelFillsBundle.createSafely({ item: write, partitionKey: key });
-            if (key === monthRef.current) setRows((prev) => [...prev, created]);
+            if (holds(key)) setRows((prev) => [...prev, created]);
+            else await reloadHistory();
           } else {
             const from = monthKeyOf(existing.recordDate);
             const updated = await fuelFillsBundle.updateSafely({
@@ -269,12 +373,12 @@ function FuelReport() {
               setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
             } else {
               setRows((prev) => prev.filter((r) => r.id !== updated.id));
-              await reload();
+              await Promise.all([reload(), reloadHistory()]);
             }
           }
-          if (key !== monthRef.current) {
+          if (!inRange(valid.recordDate, rangeRef.current)) {
             notifications.show({
-              message: tr('fuelReport.movedOut', { month: key.split('-').reverse().join('/') }),
+              message: tr('fuelReport.movedOut', { day: dayText(valid.recordDate) }),
             });
           }
           if (!again) setModal(null);
@@ -283,7 +387,7 @@ function FuelReport() {
           throw err;
         }
       }),
-    [enqueue, reload, onConflict, tr],
+    [enqueue, reload, reloadHistory, holds, onConflict, tr],
   );
 
   const confirmDelete = useCallback(async () => {
@@ -314,81 +418,20 @@ function FuelReport() {
     }
   }, [toDelete, enqueue, onConflict, tr]);
 
-  const truckById = useMemo(() => new Map(trucks.map((x) => [x.id, x])), [trucks]);
-  const truckOptions: TruckOption[] = useMemo(
-    () =>
-      trucks
-        .filter((x) => !x.extra?.isDeleted && x.isActive !== false)
-        .map((x) => ({
-          value: x.id,
-          label: x.extra?.plateNumber || x.name || x.code,
-          ...(typeof x.extra?.driverName === 'string' &&
-            x.extra.driverName && { driver: x.extra.driverName }),
-        }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    [trucks],
-  );
-  const tanks = useMemo(
-    () => tankItems.filter((x) => !x.extra?.isDeleted && x.isActive !== false),
-    [tankItems],
-  );
-  const tankOptions: FillOption[] = useMemo(
-    () => tanks.map((x) => ({ value: x.id, label: x.code })),
-    [tanks],
-  );
-
-  const openingKey = tanks
-    .map((x) => (typeof x.extra?.openingDate === 'string' ? x.extra.openingDate : ''))
-    .filter(Boolean)
-    .sort()
-    .join('|');
-  const readHistory = useCallback(async () => {
-    const range = historyRange(month, openingKey ? openingKey.split('|') : []);
-    const day = (d: string) => {
-      const [y, m, dd] = d.split('-').map(Number) as [number, number, number];
-      return new Date(y, m - 1, dd);
-    };
-    const [from, to] = [day(range.from), day(range.to)];
-    const [fills, tankMoves] = await Promise.all([
-      fuelFillsBundle.queryRange(from, to),
-      fuelTankMovesBundle.queryRange(from, to),
-    ]);
-    return { fills, tankMoves };
-  }, [month, openingKey]);
-  const reloadHistory = useCallback(async () => {
-    try {
-      const h = await readHistory();
-      setHistory(h.fills);
-      setMoveHistory(h.tankMoves);
-    } catch {
-      setHistory([]);
-      setMoveHistory([]);
-    }
-  }, [readHistory]);
-  useEffect(() => {
-    let cancelled = false;
-    readHistory()
-      .then((h) => {
-        if (cancelled) return;
-        setHistory(h.fills);
-        setMoveHistory(h.tankMoves);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setHistory([]);
-        setMoveHistory([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [readHistory]);
-
-  const priceOn = useCallback(
-    (day: string) => resolveCurrentFuelPrice(priceItems, day)?.price,
+  const loggedOn = useCallback(
+    (day: string) => resolveCurrentFuelPrice(priceItems, day),
     [priceItems],
   );
-  const allRows = useMemo(() => [...history, ...rows], [history, rows]);
-  const allMoves = useMemo(() => [...moveHistory, ...moves], [moveHistory, moves]);
+  const priceOn = useCallback((day: string) => loggedOn(day)?.price, [loggedOn]);
+
+  const [allRows, allMoves] = useMemo(() => {
+    const onScreen = monthKeysOfRange(range);
+    const other = (r: { recordDate: string }) => !onScreen.includes(monthKeyOf(r.recordDate));
+    return [
+      [...history.filter(other), ...rows],
+      [...moveHistory.filter(other), ...moves],
+    ];
+  }, [range, history, rows, moveHistory, moves]);
   const tankRows = useMemo(
     () =>
       tanks.map((x) => {
@@ -399,16 +442,16 @@ function FuelReport() {
             typeof x.extra?.openingLevel === 'number' ? x.extra.openingLevel : undefined,
           openingDate: typeof x.extra?.openingDate === 'string' ? x.extra.openingDate : undefined,
         };
-        return { tank: info, month: tankMonth(info, month, allRows, allMoves) };
+        return { tank: info, period: tankPeriod(info, range, allRows, allMoves) };
       }),
-    [tanks, month, allRows, allMoves],
+    [tanks, range, allRows, allMoves],
   );
-  const monthMoves = useMemo(
+  const rangeMoves = useMemo(
     () =>
       moves
-        .filter((m) => isLiveMove(m) && String(m.recordDate).slice(0, 7) === month)
+        .filter((m) => isLiveMove(m) && inRange(String(m.recordDate), range))
         .sort((a, b) => String(a.recordDate).localeCompare(String(b.recordDate))),
-    [moves, month],
+    [moves, range],
   );
 
   const normOfTruck = useCallback(
@@ -432,14 +475,14 @@ function FuelReport() {
   const [fPlace, setFPlace] = useState<string | null>(null);
   const [fStatus, setFStatus] = useState<string | null>(null);
 
-  const monthRows = useMemo(
-    () => sortFills(rows.filter((r) => isLiveFill(r) && monthKeyOf(r.recordDate) === month)),
-    [rows, month],
+  const rangeRows = useMemo(
+    () => sortFills(rows.filter((r) => isLiveFill(r) && inRange(r.recordDate, range))),
+    [rows, range],
   );
-  const outside = useMemo(() => outsideLitres(monthRows, month), [monthRows, month]);
+  const outside = useMemo(() => outsideLitres(rangeRows, range), [rangeRows, range]);
   const shown = useMemo(
     () =>
-      monthRows.filter((r) => {
+      rangeRows.filter((r) => {
         if (fPlate && fillPlate(r) !== fPlate) return false;
         if (fPlace) {
           const place = fillSource(r) === 'outside' ? OUTSIDE_PLACE : fillTankName(r);
@@ -451,14 +494,14 @@ function FuelReport() {
         }
         return true;
       }),
-    [monthRows, fPlate, fPlace, fStatus, normOf],
+    [rangeRows, fPlate, fPlace, fStatus, normOf],
   );
   const totals = useMemo(() => fillTotals(shown), [shown]);
 
   const summaries = useMemo(
     () =>
       truckSummaries(
-        monthRows,
+        rangeRows,
         truckOptions.map((o) => ({
           id: o.value,
           plate: o.label,
@@ -467,12 +510,12 @@ function FuelReport() {
         })),
         normOfTruck,
       ),
-    [monthRows, truckOptions, normOfTruck],
+    [rangeRows, truckOptions, normOfTruck],
   );
 
   const plateOptions = useMemo(
-    () => [...new Set(monthRows.map(fillPlate).filter(Boolean))].sort(),
-    [monthRows],
+    () => [...new Set(rangeRows.map(fillPlate).filter(Boolean))].sort(),
+    [rangeRows],
   );
   const placeOptions = useMemo(
     () => [
@@ -501,7 +544,16 @@ function FuelReport() {
       .filter(Boolean)
       .join(' · ');
 
-  const defaultDate = monthKeyOf(today) === month ? today : monthStart(month);
+  const defaultDate = inRange(today, range) ? today : range.from;
+
+  const presets = useMemo(
+    () =>
+      PRESETS.map((p) => {
+        const r = cashBookPresetRange(p, today);
+        return { value: [r.from, r.to] as [string, string], label: tr(`common.datePreset.${p}`) };
+      }),
+    [today, tr],
+  );
 
   const updateTruck = useTruckAssetStore((s) => s.updateSafely);
   const [normImp, setNormImp] = useState<{ rows: NormRow[]; error: 'noHeader' | null } | null>(
@@ -716,9 +768,9 @@ function FuelReport() {
       } catch {
         setImpStopped({ done: created.length, total });
       } finally {
-        const here = created.filter((f) => monthKeyOf(f.recordDate) === monthRef.current);
+        const here = created.filter((f) => holds(monthKeyOf(f.recordDate)));
         if (here.length > 0) setRows((prev) => [...prev, ...here]);
-        if (created.some((f) => monthKeyOf(f.recordDate) !== monthRef.current)) {
+        if (created.some((f) => !holds(monthKeyOf(f.recordDate)))) {
           await reloadHistory();
         }
         setImpProgress(null);
@@ -727,7 +779,8 @@ function FuelReport() {
   };
 
   const exportRows = () => {
-    const [y, m] = month.split('-') as [string, string];
+    const month = monthOfRange(range);
+    const [y, m] = (month ?? '').split('-') as [string, string];
     const columns = [
       'stt',
       'date',
@@ -748,17 +801,24 @@ function FuelReport() {
     ].map((c) => tr(`fuelReport.columns.${c}`));
     try {
       exportFuelReportToExcel({
-        month,
+        range,
         rows: shown,
         normOf,
         tankRows,
         outside,
         summaries,
         labels: {
-          sheet: tr('fuelReport.excel.sheet', { month: Number(m) }),
+          sheet: month
+            ? tr('fuelReport.excel.sheet', { month: Number(m) })
+            : tr('fuelReport.excel.rangeSheet'),
           summarySheet: tr('fuelReport.excel.summarySheet'),
           title: tr('fuelReport.title'),
-          monthLine: tr('fuelReport.excel.monthLine', { month: m, year: y }),
+          periodLine: month
+            ? tr('fuelReport.excel.monthLine', { month: m, year: y })
+            : tr('fuelReport.excel.rangeLine', {
+                from: dayText(range.from),
+                to: dayText(range.to),
+              }),
           total: tr('fuelReport.total'),
           outsideFill: tr('fuelReport.tankBlock.outside'),
           outsidePlace: tr('fuelReport.place.outside'),
@@ -791,7 +851,7 @@ function FuelReport() {
   };
 
   const openNew = () => {
-    const last = monthRows[monthRows.length - 1];
+    const last = rangeRows[rangeRows.length - 1];
     setModal({
       draft: emptyDraft(
         defaultDate,
@@ -830,6 +890,7 @@ function FuelReport() {
     enqueue(async () => {
       const key = monthKeyOf(v.recordDate);
       try {
+        if (!holds(key)) await fuelTankMovesBundle.loadPartition(key);
         const created = await fuelTankMovesBundle.createSafely({
           item: {
             recordDate: v.recordDate,
@@ -837,7 +898,7 @@ function FuelReport() {
           },
           partitionKey: key,
         });
-        if (key === monthRef.current) setMoves((prev) => [...prev, created]);
+        if (holds(key)) setMoves((prev) => [...prev, created]);
         else await reloadHistory();
         setMoveModal(null);
       } catch (err) {
@@ -897,13 +958,25 @@ function FuelReport() {
         <Title order={2}>{tr('fuelReport.title')}</Title>
       </Group>
       <Group gap="xs" align="flex-end">
-        <MonthPickerInput
-          label={tr('fuelReport.month')}
-          valueFormat="MM/YYYY"
-          value={monthStart(month)}
+        <DatePickerField
+          type="range"
+          label={tr('fuelReport.range')}
+          valueFormat="DD/MM/YYYY"
+          value={pendingStart ? [pendingStart, null] : [range.from, range.to]}
+          presets={presets}
           clearable={false}
-          w={160}
-          onChange={(v) => v && goMonth(v.slice(0, 7))}
+          allowSingleDateInRange
+          w={250}
+          data-field="range"
+          onDropdownClose={() => setPendingStart(null)}
+          onChange={([from, to]) => {
+            if (from && to) {
+              setPendingStart(null);
+              goRange({ from, to });
+            } else {
+              setPendingStart(from);
+            }
+          }}
         />
       </Group>
       <Tabs value={tab} onChange={(v) => setTab(v ?? 'sheet')} keepMounted={false}>
@@ -979,8 +1052,14 @@ function FuelReport() {
             {failed ? (
               <Text c="red">{tr('fuelReport.loadFailed')}</Text>
             ) : (
-              <Table.ScrollContainer minWidth={1400}>
-                <Table striped withTableBorder data-loaded={loaded ? 'true' : 'false'}>
+              <Box data-scroll="fills" style={FILLS_BOX}>
+                <Table
+                  striped
+                  withTableBorder
+                  stickyHeader
+                  miw={1400}
+                  data-loaded={loaded ? 'true' : 'false'}
+                >
                   <Table.Thead>
                     <Table.Tr>
                       {headers.map((h) => (
@@ -1018,9 +1097,8 @@ function FuelReport() {
                           </Table.Td>
                           <Table.Td>{fillDriver(row)}</Table.Td>
                           <Table.Td>{fillPlate(row)}</Table.Td>
-                          <Table.Td ta="right">{formatLitres(fillLitres(row))}</Table.Td>
+                          <Table.Td>{formatLitres(fillLitres(row))}</Table.Td>
                           <Table.Td
-                            ta="right"
                             data-marks={marks.includes('priceOffLog') ? 'priceOffLog' : undefined}
                           >
                             {marks.includes('priceOffLog') && (
@@ -1033,7 +1111,6 @@ function FuelReport() {
                               : ''}
                           </Table.Td>
                           <Table.Td
-                            ta="right"
                             data-marks={marks.includes('amountOff') ? 'amountOff' : undefined}
                           >
                             {marks.includes('amountOff') && (
@@ -1046,7 +1123,6 @@ function FuelReport() {
                               : ''}
                           </Table.Td>
                           <Table.Td
-                            ta="right"
                             data-marks={marks.includes('kmBefore') ? 'kmBefore' : undefined}
                           >
                             {marks.includes('kmBefore') && (
@@ -1059,7 +1135,6 @@ function FuelReport() {
                               : ''}
                           </Table.Td>
                           <Table.Td
-                            ta="right"
                             data-marks={marks.includes('kmNotAbove') ? 'kmNotAbove' : undefined}
                           >
                             {marks.includes('kmNotAbove') && (
@@ -1069,13 +1144,13 @@ function FuelReport() {
                             )}
                             {fillOdometer(row) !== undefined ? formatNumber(fillOdometer(row)) : ''}
                           </Table.Td>
-                          <Table.Td ta="right" data-cell="kmRun">
+                          <Table.Td data-cell="kmRun">
                             {fillOdometerBefore(row) === undefined ? '' : formatNumber(fig.kmRun)}
                           </Table.Td>
                           <Table.Td>{place}</Table.Td>
-                          <Table.Td ta="right">{fixed(fig.consumption)}</Table.Td>
-                          <Table.Td ta="right">{fixed(norm)}</Table.Td>
-                          <Table.Td ta="right">{fixed(fig.delta)}</Table.Td>
+                          <Table.Td>{fixed(fig.consumption)}</Table.Td>
+                          <Table.Td>{fixed(norm)}</Table.Td>
+                          <Table.Td>{fixed(fig.delta)}</Table.Td>
                           <Table.Td>
                             {fig.status && (
                               <Text size="sm" c={STATUS_COLOR[fig.status]} fw={500}>
@@ -1134,23 +1209,17 @@ function FuelReport() {
                       <Table.Td colSpan={4}>
                         <Text fw={600}>{tr('fuelReport.total')}</Text>
                       </Table.Td>
-                      <Table.Td ta="right" data-total="litres">
-                        {formatLitres(totals.litres)}
-                      </Table.Td>
+                      <Table.Td data-total="litres">{formatLitres(totals.litres)}</Table.Td>
                       <Table.Td />
-                      <Table.Td ta="right" data-total="amount">
-                        {formatNumber(totals.amount)}
-                      </Table.Td>
+                      <Table.Td data-total="amount">{formatNumber(totals.amount)}</Table.Td>
                       <Table.Td />
                       <Table.Td />
-                      <Table.Td ta="right" data-total="km">
-                        {formatNumber(totals.km)}
-                      </Table.Td>
+                      <Table.Td data-total="km">{formatNumber(totals.km)}</Table.Td>
                       <Table.Td colSpan={7} />
                     </Table.Tr>
                   </Table.Tfoot>
                 </Table>
-              </Table.ScrollContainer>
+              </Box>
             )}
           </Stack>
         </Tabs.Panel>
@@ -1178,7 +1247,7 @@ function FuelReport() {
         <Tabs.Panel value="tanks" pt="md">
           <FuelTanksTab
             rows={tankRows}
-            moves={monthMoves}
+            moves={rangeMoves}
             canCreate={canCreate}
             canDelete={canDelete}
             onAddTank={() => setTankModal(true)}
@@ -1225,7 +1294,17 @@ function FuelReport() {
           editing={Boolean(modal.existing)}
           trucks={truckOptions}
           tanks={tankOptions}
-          priceOn={priceOn}
+          startPrice={(place, date, saved) => {
+            const written = saved && {
+              id: '',
+              version: '',
+              createdAt: Number.MAX_SAFE_INTEGER,
+              recordDate: saved.recordDate,
+              extra: { ...saved.extra, createdBy: '' },
+            };
+            const known = written ? [...allRows, written] : allRows;
+            return startUnitPrice(known, place, date, loggedOn, modal.existing?.id);
+          }}
           prefillBefore={(truckId, date) =>
             prefillOdometerBefore(allRows, truckId, date, modal.existing?.id)
           }

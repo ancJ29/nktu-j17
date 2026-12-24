@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { device } from '@credo/base-ui/utils';
 import { InventoryRowCard } from '@/components/inventory/InventoryRowCard';
 import { InventorySecondaryStatusBadge } from '@/components/inventory/InventorySecondaryStatusBadge';
-import { DEFAULT_LOCATION_CODE } from '@/types';
 import { formatNumber } from '@/utils/number';
 import type { InventoryV2Store } from '@/stores/createInventoryV2Store';
 import { InventoryV2UpdateModal } from './InventoryV2UpdateModal';
@@ -134,12 +133,10 @@ export function InventoryV2Section({
           ) : (
             <Stack gap="xs">
               <InventoryRowCard
-                locationCode={DEFAULT_LOCATION_CODE}
                 onHand={stock.onHand}
                 baseUnit=""
                 baseUnitLabel={unit ?? ''}
                 unitLabels={new Map()}
-                locationsEnabled={false}
                 showBreakdown={false}
                 clickable={canWrite}
                 onClick={canWrite ? open : undefined}

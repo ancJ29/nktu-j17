@@ -11,7 +11,6 @@ export const C_MNGT_ROUTES = {
     SALES_ORDER: '/sales-orders',
     DELIVERY_REQUEST: '/delivery-requests',
     GOODS_RECEIPT: '/goods-receipts',
-    LOCATION: '/locations',
     PRODUCT_INVENTORY: '/product-inventory',
     LOOKUP: '/lookups',
     OPERATION_LOG: '/operation-logs',
@@ -91,15 +90,6 @@ export const C_MNGT_ROUTES = {
       GET_BY_ID: { PATH: '/:id', METHOD: 'GET' },
       CREATE: { PATH: '', METHOD: 'POST' },
       UPDATE: { PATH: '/:id', METHOD: 'PATCH' },
-    },
-    LOCATION: {
-      GET_ALL: { PATH: '', METHOD: 'GET' },
-      SEARCH: { PATH: '/search', METHOD: 'GET' },
-      GET_BY_ID: { PATH: '/:id', METHOD: 'GET' },
-      CREATE: { PATH: '', METHOD: 'POST' },
-      UPDATE: { PATH: '/:id', METHOD: 'PATCH' },
-      DELETE: { PATH: '/:id', METHOD: 'DELETE' },
-      IMPORT_BATCH: { PATH: '/import-batch', METHOD: 'POST' },
     },
     PRODUCT_INVENTORY: {
       GET_ALL: { PATH: '', METHOD: 'GET' },

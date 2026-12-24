@@ -21,11 +21,7 @@ import goodsReceiptsV2 from './goodsReceiptsV2.json';
 import home from './home.json';
 import inventory from './inventory.json';
 import inventoryV2 from './inventoryV2.json';
-import locations from './locations.json';
 import lookups from './lookups.json';
-import materialInventory from './materialInventory.json';
-import materials from './materials.json';
-import materialsV2 from './materialsV2.json';
 import menu from './menu.json';
 import nav from './nav.json';
 import odometerLog from './odometerLog.json';
@@ -47,9 +43,6 @@ import transportOrders from './transportOrders.json';
 import transportRoutes from './transportRoutes.json';
 import vendors from './vendors.json';
 import vendorsV2 from './vendorsV2.json';
-import warehouseDeliveryNote from './warehouseDeliveryNote.json';
-import warehouseDoc from './warehouseDoc.json';
-import warehouseReceipt from './warehouseReceipt.json';
 
 export default {
   __new__,
@@ -75,11 +68,7 @@ export default {
   home,
   inventory,
   inventoryV2,
-  locations,
   lookups,
-  materialInventory,
-  materials,
-  materialsV2,
   menu,
   nav,
   odometerLog,
@@ -101,7 +90,4 @@ export default {
   transportRoutes,
   vendors,
   vendorsV2,
-  warehouseDeliveryNote,
-  warehouseDoc,
-  warehouseReceipt,
 };

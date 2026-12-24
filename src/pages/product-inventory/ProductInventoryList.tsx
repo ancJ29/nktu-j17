@@ -7,7 +7,6 @@ import { useNavigate } from 'react-router';
 import { ROUTES } from '@/constants/routes';
 import { useCustomerStore } from '@/stores/useCustomerStore';
 import { useGoodsReceiptStore } from '@/stores/useGoodsReceiptStore';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { ListPagination } from '@/components/custom/ListPagination';
@@ -54,7 +53,7 @@ import { useStockMovement } from './useStockMovement';
 import type { StockMovementLevel } from '@/utils/stockMovement';
 import { inventoryExportInput, inventoryExportWithHidden } from './inventoryExportInput';
 import { InventoryImportExportActions } from '@/components/inventory/InventoryImportExportActions';
-import { hasHideFromInventoryListForProducts, isLocationsEnabled } from '@/utils/permission';
+import { hasHideFromInventoryListForProducts } from '@/utils/permission';
 import {
   isBundleSet,
   isProductSet,
@@ -63,8 +62,6 @@ import {
 } from '@/utils/productSet';
 import { PRODUCT_SET_COLOR } from '@/config/misc';
 import type { ProductInventoryListVariant } from './productInventoryListVariant';
-
-const locationsEnabled = isLocationsEnabled();
 
 const hideFromInventoryListEnabled = hasHideFromInventoryListForProducts();
 const isMobile = device.isMobile;
@@ -82,7 +79,6 @@ type StockFilter = 'noStock' | 'outOfStock' | 'lowStock' | 'negative' | 'needsRe
 type SecondaryFilter = 'outOfStock' | 'mustOrder' | 'ok' | null;
 
 type ProductInventoryFilters = {
-  location: string | null;
   category: string | null;
   stock: StockFilter;
 
@@ -97,7 +93,6 @@ type ProductInventoryFilters = {
   sort: string;
 };
 const FILTER_DEFAULTS: ProductInventoryFilters = {
-  location: null,
   category: null,
   stock: null,
   secondary: null,
@@ -140,11 +135,8 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
   } = useProductInventoryStore();
 
   const products = useProductStore((s) => s.items);
-  const locations = useLocationStore((s) => s.items);
   const productsInitialized = useProductStore((s) => s.initialized);
-  const locationsInitialized = useLocationStore((s) => s.initialized);
   const loadProducts = useProductStore((s) => s.loadAll);
-  const loadLocations = useLocationStore((s) => s.loadAll);
 
   const goodsReceiptsInitialized = useGoodsReceiptStore((s) => s.initialized);
   const loadGoodsReceipts = useGoodsReceiptStore((s) => s.loadAll);
@@ -173,15 +165,10 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
     updateState,
     clearFilters,
   } = useCachedListFilters('cmngt:product-inventory-list-filters', FILTER_DEFAULTS);
-  const locationFilter = filterState.location;
   const categoryFilter = filterState.category;
   const stockFilter = filterState.stock;
   const secondaryFilter = filterState.secondary;
   const movementFilter = variant.showMovementLevel ? filterState.movement : null;
-  const setLocationFilter = useCallback(
-    (v: string | null) => updateState({ location: v }),
-    [updateState],
-  );
   const setCategoryFilter = useCallback(
     (v: string | null) => updateState({ category: v }),
     [updateState],
@@ -212,9 +199,9 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
             !(hideFromInventoryListEnabled && isHiddenFromInventoryListProduct(p)),
         ),
         allRows,
-        { locationFilter, inboundByCode: inboundIndex },
+        { inboundByCode: inboundIndex },
       ),
-    [products, allRows, locationFilter, inboundIndex],
+    [products, allRows, inboundIndex],
   );
 
   const hiddenSummaries: ProductInventorySummary[] = useMemo(
@@ -223,10 +210,10 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
         ? buildProductInventorySummaries(
             products.filter((p) => !isNoInventoryProduct(p) && isHiddenFromInventoryListProduct(p)),
             allRows,
-            { locationFilter, inboundByCode: inboundIndex },
+            { inboundByCode: inboundIndex },
           )
         : [],
-    [products, allRows, locationFilter, inboundIndex],
+    [products, allRows, inboundIndex],
   );
 
   const sortedSummaries = useMemo(
@@ -267,7 +254,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
   });
 
   const filters = {
-    locationCode: locationFilter,
     category: categoryFilter,
     stock: stockFilter,
     secondary: secondaryFilter,
@@ -279,9 +265,7 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
   const filterFn = (s: ProductInventorySummary, f: typeof filters) => {
     if (!s.product.isActive) return false;
     if (f.category && s.product.extra?.category !== f.category) return false;
-
     const stock = f.stock === 'needsRecheck' || stockLevelFilterEnabled ? f.stock : null;
-    if (f.locationCode && s.rows.length === 0 && stock !== 'noStock') return false;
     if (stock === 'noStock' && s.rows.length > 0) return false;
     if (stock === 'outOfStock' && (s.rows.length === 0 || s.totalOnHand !== 0)) return false;
     if (stock === 'negative' && s.totalOnHand >= 0) return false;
@@ -387,8 +371,7 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
 
   useEffect(() => {
     if (!productsInitialized) loadProducts();
-    if (!locationsInitialized) loadLocations();
-  }, [productsInitialized, locationsInitialized, loadProducts, loadLocations]);
+  }, [productsInitialized, loadProducts]);
 
   useEffect(() => {
     if (!canViewGoodsReceipts) return;
@@ -442,14 +425,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
     [navigate],
   );
 
-  const locationOptions = useMemo(
-    () =>
-      locations
-        .filter((l) => l.isActive)
-        .map((l) => ({ value: l.code, label: `${l.name} (${l.code})` })),
-    [locations],
-  );
-
   const categoryLookups = useLookupV2Options('product-category');
 
   const unitLabels = useLookupV2Labels('product-unit');
@@ -494,18 +469,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
 
   const desktopFilters: SelectFilter[] = useMemo(
     () => [
-      ...(locationsEnabled
-        ? [
-            {
-              value: locationFilter,
-              onChange: setLocationFilter,
-              data: locationOptions,
-              placeholder: t('productInventory.filterByLocation'),
-              searchable: true,
-              w: 220,
-            },
-          ]
-        : []),
       ...(categoryOptions.length > 0
         ? [
             {
@@ -556,9 +519,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
         : []),
     ],
     [
-      locationFilter,
-      setLocationFilter,
-      locationOptions,
       categoryFilter,
       setCategoryFilter,
       categoryOptions,
@@ -904,7 +864,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
                 onClose={closeCompose}
                 products={products}
                 rows={allRows}
-                locations={locations}
               />
             )}
             <ProductInventoryDecomposeSetModal
@@ -912,7 +871,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
               onClose={closeDecompose}
               products={products}
               rows={allRows}
-              locations={locations}
             />
           </>
         )}
@@ -977,7 +935,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
       {isMobile ? (
         <ProductInventoryCardList
           summaries={paginated}
-          locations={locations}
           isLoading={loadingInitial}
           onRowClick={handleRowClick}
           inboundIndex={inboundIndex}
@@ -986,7 +943,6 @@ export function ProductInventoryList({ variant }: ProductInventoryListProps) {
       ) : (
         <ProductInventoryDataTable
           summaries={paginated}
-          locations={locations}
           isLoading={loadingInitial}
           onRowClick={handleRowClick}
           inboundIndex={inboundIndex}

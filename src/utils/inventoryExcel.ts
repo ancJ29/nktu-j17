@@ -1,7 +1,6 @@
 import * as XLSX from 'xlsx';
 import { ExcelParseError } from './excelParser';
 
-import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types/location';
 import { getCurrentPeriodKey } from './periodKey';
 import { getItemBaseUnit } from './unitConversion';
 
@@ -36,8 +35,6 @@ export type InventoryExportItem = {
 export type InventoryExportOptions = {
   language?: string;
 
-  entityType: 'product' | 'material';
-
   unitLabels?: ReadonlyMap<string, string>;
 
   categoryLabels?: ReadonlyMap<string, string>;
@@ -57,7 +54,6 @@ export const exportInventoryToExcel = (
   items: ReadonlyArray<InventoryExportItem>,
   {
     language,
-    entityType,
     unitLabels,
     categoryLabels,
     stockUpdatedColumn,
@@ -79,13 +75,7 @@ export const exportInventoryToExcel = (
     | 'onHandAtExport';
   type Column = { key: ColumnKey; header: string; width: number; hidden?: boolean };
 
-  const itemLabel = isVietnamese
-    ? entityType === 'product'
-      ? 'Tên sản phẩm'
-      : 'Tên nguyên vật liệu'
-    : entityType === 'product'
-      ? 'Product Name'
-      : 'Material Name';
+  const itemLabel = isVietnamese ? 'Tên sản phẩm' : 'Product Name';
 
   const periodKey = getCurrentPeriodKey();
 
@@ -106,7 +96,7 @@ export const exportInventoryToExcel = (
 
         hiddenFromList: 'Ẩn khỏi danh sách tồn kho',
 
-        itemCode: entityType === 'product' ? 'Mã sản phẩm' : 'Mã nguyên vật liệu',
+        itemCode: 'Mã sản phẩm',
 
         onHandAtExport: 'Tồn kho khi xuất',
       }
@@ -119,7 +109,7 @@ export const exportInventoryToExcel = (
         beginOfPeriod: `Begin of Period (${periodDisplay})`,
         stockUpdated: 'Stock updated',
         hiddenFromList: 'Hidden from stock list',
-        itemCode: entityType === 'product' ? 'Product Code' : 'Material Code',
+        itemCode: 'Product Code',
         onHandAtExport: 'On Hand at Export',
       };
 
@@ -194,13 +184,7 @@ export const exportInventoryToExcel = (
     ...(c.hidden && { hidden: true }),
   }));
 
-  const sheetName = isVietnamese
-    ? entityType === 'product'
-      ? 'Tồn kho sản phẩm'
-      : 'Tồn kho nguyên vật liệu'
-    : entityType === 'product'
-      ? 'Product Inventory'
-      : 'Material Inventory';
+  const sheetName = isVietnamese ? 'Tồn kho sản phẩm' : 'Product Inventory';
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
 
@@ -209,10 +193,7 @@ export const exportInventoryToExcel = (
   const mm = String(now.getMonth() + 1).padStart(2, '0');
   const dd = String(now.getDate()).padStart(2, '0');
 
-  let prefix = entityType === 'product' ? 'tồn_kho_sản_phẩm' : 'tồn_kho_nguyên_vật_liệu';
-  if (!isVietnamese) {
-    prefix = entityType === 'product' ? 'product_inventory' : 'material_inventory';
-  }
+  const prefix = isVietnamese ? 'tồn_kho_sản_phẩm' : 'product_inventory';
   XLSX.writeFile(workbook, `${prefix}_${yyyy}-${mm}-${dd}.xlsx`);
 };
 
@@ -220,7 +201,6 @@ export type ParsedInventoryRow = {
   readonly rowNumber: number;
   readonly sku?: string;
   readonly itemCode?: string;
-  readonly locationCode?: string;
   readonly onHand: number;
 
   readonly onHandAtExport: number;
@@ -274,8 +254,7 @@ export const readNumberCell = (cell: Cell): NumberRead => {
   return { kind: 'text' };
 };
 
-type FieldKey =
-  'sku' | 'itemCode' | 'locationCode' | 'onHand' | 'onHandAtExport' | 'unit' | 'beginOfPeriod';
+type FieldKey = 'sku' | 'itemCode' | 'onHand' | 'onHandAtExport' | 'unit' | 'beginOfPeriod';
 
 const headerPrefixMapping: Record<string, FieldKey> = {
   'begin of period': 'beginOfPeriod',
@@ -288,10 +267,7 @@ const headerMapping: Record<string, FieldKey> = {
   sku: 'sku',
   'item code': 'itemCode',
   'product code': 'itemCode',
-  'material code': 'itemCode',
   code: 'itemCode',
-  'location code': 'locationCode',
-  location: 'locationCode',
   'on hand': 'onHand',
   onhand: 'onHand',
   stock: 'onHand',
@@ -303,8 +279,6 @@ const headerMapping: Record<string, FieldKey> = {
   'mã sản phẩm': 'itemCode',
   'mã nguyên vật liệu': 'itemCode',
   mã: 'itemCode',
-  'mã vị trí': 'locationCode',
-  'vị trí': 'locationCode',
   'tồn kho': 'onHand',
   'số lượng': 'onHand',
   'tồn kho khi xuất': 'onHandAtExport',
@@ -353,7 +327,6 @@ export const parseInventorySheet = (
 
     let sku: string | undefined;
     let itemCode: string | undefined;
-    let locationCode: string | undefined;
     let unit: string | undefined;
     let onHand: NumberRead = { kind: 'blank' };
     let atExport: NumberRead = { kind: 'blank' };
@@ -370,7 +343,6 @@ export const parseInventorySheet = (
       else if (!text) continue;
       else if (field === 'sku') sku = text;
       else if (field === 'itemCode') itemCode = text;
-      else if (field === 'locationCode') locationCode = text;
       else if (field === 'unit') unit = text;
     }
 
@@ -387,7 +359,6 @@ export const parseInventorySheet = (
         rowNumber,
         sku,
         itemCode,
-        locationCode,
         onHand: onHand.value,
         unit,
         onHandAtExport: atExport.value,
@@ -453,9 +424,6 @@ export type ReconciledInventoryRow = {
   readonly row: ParsedInventoryRow;
   readonly item: InventoryReconcileItem;
   readonly itemCode: string;
-  readonly locationCode: string;
-
-  readonly locationFromFile: boolean;
   readonly onHand: number;
 
   readonly unit: string;
@@ -476,7 +444,6 @@ export const reconcileInventoryRows = (
   items: ReadonlyArray<InventoryReconcileItem>,
 
   unitLabels?: ReadonlyMap<string, string>,
-  locationsEnabled = false,
 ): ReconciliationResult => {
   const byCode = new Map<string, InventoryReconcileItem>();
   const bySku = new Map<string, InventoryReconcileItem[]>();
@@ -487,7 +454,7 @@ export const reconcileInventoryRows = (
     if (sku) bySku.set(sku, [...(bySku.get(sku) ?? []), it]);
   }
 
-  const matchedByPair = new Map<string, ReconciledInventoryRow>();
+  const matchedByCode = new Map<string, ReconciledInventoryRow>();
   const unmatched: UnmatchedRow[] = [];
   const skipped: SkippedRow[] = [];
   for (const row of parsed) {
@@ -515,11 +482,7 @@ export const reconcileInventoryRows = (
       units[0] ??
       hit.unit ??
       '';
-    const fileLocation = locationsEnabled ? row.locationCode?.trim() : undefined;
-    const locationFromFile = !!fileLocation && !isDefaultLocation(fileLocation);
-    const locationCode = locationFromFile ? fileLocation : DEFAULT_LOCATION_CODE;
-    const pair = `${hit.code}::${locationCode}`;
-    const earlier = matchedByPair.get(pair);
+    const earlier = matchedByCode.get(hit.code);
     if (earlier) {
       skipped.push({
         rowNumber: earlier.row.rowNumber,
@@ -527,16 +490,14 @@ export const reconcileInventoryRows = (
         reason: 'duplicate',
       });
     }
-    matchedByPair.set(pair, {
+    matchedByCode.set(hit.code, {
       row,
       item: hit,
       itemCode: hit.code,
-      locationCode,
-      locationFromFile,
       onHand: row.onHand,
       unit,
     });
   }
 
-  return { matched: Array.from(matchedByPair.values()), unmatched, skipped };
+  return { matched: Array.from(matchedByCode.values()), unmatched, skipped };
 };

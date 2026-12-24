@@ -4,12 +4,9 @@ export const PERM_MODULE_LABELS: Record<string, string> = {
   deliveryRequest: 'Delivery Request',
   employee: 'Employee',
   goodsReceipt: 'Goods Receipt',
-  location: 'Location',
 
   lookup: 'Lookup (v1 — retired, no effect)',
   lookupV2: 'Lookup (v2)',
-  material: 'Material',
-  materialInventory: 'Material Inventory',
   oilTank: 'Fuel Report',
   permissionManagement: 'Permission Management',
   product: 'Product',
@@ -25,8 +22,6 @@ export const PERM_MODULE_LABELS: Record<string, string> = {
   transportRoute: 'Transport Route',
   truck: 'Truck',
   vendor: 'Vendor',
-  warehouseReceipt: 'Warehouse Receipt',
-  warehouseDeliveryNote: 'Warehouse Delivery Note',
 };
 
 export const PERM_LABELS: Record<string, string> = {

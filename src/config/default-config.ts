@@ -2,7 +2,6 @@ import type { CMngtAppConfig } from '@credo/kits/types';
 import type { AuthFeatures, Language, ThemeConfig } from '@credo/kits/types';
 import type {
   CMngtEmployeeFeatures,
-  CMngtLocationFeatures,
   CMngtCustomerFeatures,
   CMngtVendorFeatures,
   CMngtSalesOrderFeatures,
@@ -79,12 +78,6 @@ export const DEFAULT_PRODUCT_FEATURES: ProductFeatures = {
   images: true,
 
   hideFromInventoryList: false,
-};
-
-export const DEFAULT_LOCATION_FEATURES: CMngtLocationFeatures = {
-  enabled: true,
-  codePrefix: 'LOC-',
-  codePadLength: 4,
 };
 
 export const DEFAULT_SALES_ORDER_FEATURES: CMngtSalesOrderFeatures = {

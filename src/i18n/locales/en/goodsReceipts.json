@@ -8,7 +8,6 @@
     "items": "Items",
     "itemsCount_one": "{{count}} line",
     "itemsCount_other": "{{count}} lines",
-    "locationName": "Location",
     "packageCount": "Packages",
     "receiptNumber": "Receipt #",
     "receivedDate": "Received Date",
@@ -103,7 +102,6 @@
   },
   "detailTitle": "Receipt Details",
   "editItem": "Edit Receipt",
-  "filterLocation": "Location",
   "form": {
     "assignedToPlaceholder": "Select operator",
     "copyingFrom": "Copying from {{receiptNumber}}",
@@ -112,8 +110,6 @@
     "fromOrder": "Making a receipt from order {{orderNumber}}. Prices stay on the order.",
     "importItemsButton": "Import from Excel",
     "itemsTitle": "Items",
-    "locationLabel": "Location",
-    "locationPlaceholder": "Select location",
     "notesPlaceholder": "Internal notes (optional)",
     "receiptNumberAutoPlaceholder": "Auto-generated on save",
     "receiptNumberLabel": "Receipt Number",
@@ -123,9 +119,6 @@
     "updateButton": "Update",
     "vendorPlaceholder": "Select vendor"
   },
-  "itemTypes": {
-    "material": "Material"
-  },
   "noItems": "No goods receipts yet.",
   "notifications": {
     "cancelError": "Failed to cancel receipt.",
@@ -134,7 +127,6 @@
     "confirmSuccess": "Receipt confirmed.",
     "createError": "Failed to create receipt.",
     "createSuccess": "Receipt created.",
-    "defaultLocationMissing": "Default location not loaded yet — please retry in a moment.",
     "fetchError": "Failed to load goods receipts.",
     "importEmpty": "No items found in the file.",
     "importError": "Failed to read the file.",
@@ -176,7 +168,6 @@
   "validation": {
     "itemCodeUnitDuplicate": "This item is already on another line with the same unit",
     "itemsRequired": "At least one item is required",
-    "locationRequired": "Location is required",
     "receivedDateRequired": "Received date is required",
     "vendorRequired": "Vendor is required"
   }

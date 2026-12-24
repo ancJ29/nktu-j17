@@ -87,40 +87,6 @@ export const CredoAppConfigSchema = z.looseObject({
             .describe('Columns the vendor table never draws — hiding wins over pinning'),
         })
         .optional(),
-      materialsV2: z
-        .looseObject({
-          enabled: z.boolean().optional().describe('Show the credo-sme material pages'),
-          simpleMode: z
-            .boolean()
-            .optional()
-            .describe('Edit in a modal and read in a drawer, instead of on their own pages'),
-          codePrefix: z.string().optional().describe('Prefix for auto-generated v2 material codes'),
-          codePadLength: z
-            .number()
-            .int()
-            .min(0)
-            .max(12)
-            .optional()
-            .describe('Zero-pad width for the numeric part of the code'),
-
-          unitCategory: z
-            .string()
-            .optional()
-            .describe("'material-unit' (dedicated) or 'unit' (shared with products)"),
-          inventory: z
-            .boolean()
-            .optional()
-            .describe('Show stock on the material list and detail page'),
-          listColumns: z
-            .array(z.string())
-            .optional()
-            .describe('Pinned sequence for the material table'),
-          hiddenColumns: z
-            .array(z.string())
-            .optional()
-            .describe('Columns the material table never draws — hiding wins over pinning'),
-        })
-        .optional(),
       goodsReceiptsV2: z
         .looseObject({
           enabled: z.boolean().optional().describe('Show the credo-sme goods-receipt pages'),

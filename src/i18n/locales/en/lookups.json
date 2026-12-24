@@ -4,8 +4,6 @@
     "customerType": "Customer Type",
     "feeName": "Fee Name",
     "maintenanceType": "Maintenance Type",
-    "materialCategory": "Material Category",
-    "materialUnit": "Material Unit",
     "productCategory": "Product Category",
     "productUnit": "Product Unit",
     "shipmentType": "Shipment Type",

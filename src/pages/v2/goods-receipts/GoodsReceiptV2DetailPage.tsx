@@ -19,9 +19,7 @@ import { getGoodsReceiptV2ById, transitionGoodsReceiptV2 } from '@/stores/useGoo
 import type { GoodsReceiptV2, GoodsReceiptV2CopyFrom } from '@/types/goods-receipt-v2';
 import { ComponentLinkV2 } from '@/components/v2/ComponentLinkV2';
 import { useProductV2Store } from '@/stores/useProductV2Store';
-import { useMaterialV2Store } from '@/stores/useMaterialV2Store';
 import { useVendorV2Store } from '@/stores/useVendorV2Store';
-import { featureFlags } from '@/config';
 import { formatDate } from '@/utils/dateFormat';
 import { formatNumber } from '@/utils/number';
 import { perms } from '@/utils/permission';
@@ -55,7 +53,6 @@ export function GoodsReceiptV2DetailPage() {
   const [acting, setActing] = useState(false);
 
   const loadProducts = useProductV2Store((s) => s.loadAll);
-  const loadMaterials = useMaterialV2Store((s) => s.loadAll);
   const loadVendors = useVendorV2Store((s) => s.loadAll);
 
   const [confirmTarget, setConfirmTarget] = useState<GoodsReceiptFlowStatus | null>(null);
@@ -68,8 +65,7 @@ export function GoodsReceiptV2DetailPage() {
   useEffect(() => {
     void loadProducts();
     void loadVendors();
-    if (featureFlags.materialsV2.enabled) void loadMaterials();
-  }, [loadProducts, loadVendors, loadMaterials]);
+  }, [loadProducts, loadVendors]);
 
   const runTransition = useCallback(
     async (to: string) => {
@@ -296,7 +292,7 @@ export function GoodsReceiptV2DetailPage() {
                       <Table.Td>
                         <Stack gap={0}>
                           <ComponentLinkV2
-                            type={line.itemType === 'material' ? 'material-v2' : 'product-v2'}
+                            type="product-v2"
                             id={line.itemId}
                             fallbackLabel={line.itemName}
                           />

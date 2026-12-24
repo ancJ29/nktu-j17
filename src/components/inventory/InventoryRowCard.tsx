@@ -1,22 +1,16 @@
 import { Badge, Card, Group, Stack, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { lookupLabelOf, type useLookupV2Labels } from '@/hooks';
-import { isDefaultLocation } from '@/types';
 import { formatNumber } from '@/utils/number';
 
-// `useTranslation` powers the default-location label only; the negative-state
-// label is passed in so each section can supply its own existing i18n key.
+// The negative-state label is passed in so each section can supply its own
+// existing i18n key.
 
 type Props = {
-  readonly locationCode: string;
   readonly onHand: number;
   readonly baseUnit: string;
   readonly baseUnitLabel: string;
   readonly unitLabels: ReturnType<typeof useLookupV2Labels>;
-  readonly locationsEnabled: boolean;
-  /** Resolved location record (or null when the row sits on the default sentinel). */
-  readonly locationName?: string;
   /** Sparse per-unit breakdown — typically `row.extra?.onHandByUnit`. */
   readonly onHandByUnit?: Record<string, number>;
   /** When false, the breakdown badge row is skipped even if entries exist. */
@@ -24,7 +18,7 @@ type Props = {
   readonly clickable: boolean;
   readonly onClick?: () => void;
   /**
-   * Optional dimmed caption under the location line (e.g. the inventory row's
+   * Optional dimmed caption on the left of the card (e.g. the inventory row's
    * `lastNote` on the product section).
    */
   readonly caption?: string;
@@ -36,8 +30,8 @@ type Props = {
   readonly onHandColor?: string;
   /**
    * Extra inline badges shown next to the on-hand number — e.g. a "low"
-   * badge that product wants but material doesn't. The negative-stock badge
-   * is handled internally so both modules share the same red treatment.
+   * badge that only some kinds want. The negative-stock badge
+   * is handled internally so every list shares the same red treatment.
    */
   readonly trailingBadges?: ReactNode;
   /** Localized "back-ordered"/"âm" label for the auto-rendered negative badge. */
@@ -45,11 +39,10 @@ type Props = {
 };
 
 /**
- * Per-row card for a section's inventory list. Used by both
- * `ProductInventorySection` and `MaterialInventorySection`. Renders a clickable
+ * Per-row card for a section's inventory list. Used by
+ * `ProductInventorySection`. Renders a clickable
  * card with:
  *
- *  - location name (or a "Default" badge when the row sits on the sentinel)
  *  - optional caption (e.g. `lastNote` on product rows)
  *  - on-hand number + base-unit label
  *  - optional trailing badges (caller-supplied, e.g. product's low badge)
@@ -62,13 +55,10 @@ type Props = {
  * card itself stays a layout primitive with no business logic.
  */
 export function InventoryRowCard({
-  locationCode,
   onHand,
   baseUnit,
   baseUnitLabel,
   unitLabels,
-  locationsEnabled,
-  locationName,
   onHandByUnit,
   showBreakdown,
   clickable,
@@ -78,8 +68,6 @@ export function InventoryRowCard({
   trailingBadges,
   negativeStateLabel,
 }: Props) {
-  const { t } = useTranslation();
-  const isEmpty = isDefaultLocation(locationCode);
   const isNegative = onHand < 0;
   const resolvedColor = onHandColor ?? (isNegative ? 'red' : undefined);
 
@@ -97,19 +85,6 @@ export function InventoryRowCard({
       <Stack gap={6}>
         <Group justify="space-between" wrap="nowrap">
           <Stack gap={2}>
-            {locationsEnabled && (
-              <Group gap={6} wrap="nowrap">
-                {isEmpty ? (
-                  <Badge variant="light" color="gray" size="sm" radius="sm" tt="none">
-                    {t('common.labels.defaultLocation')}
-                  </Badge>
-                ) : (
-                  <Text size="sm" fw={500}>
-                    {locationName ?? locationCode}
-                  </Text>
-                )}
-              </Group>
-            )}
             {caption && (
               <Text size="xs" c="dimmed" lineClamp={1}>
                 {caption}

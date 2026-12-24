@@ -19,7 +19,9 @@ import { LITRE_INPUT_PROPS } from '@/utils/number';
 import {
   FILL_ISSUE_FIELD,
   OUTSIDE_PLACE,
+  isDerivedAmount,
   litresFromAmount,
+  roundAmount,
   num,
   validateFillDraft,
   type FillDraft,
@@ -43,7 +45,7 @@ type Props = {
   readonly prefillBefore: (truckId: string, recordDate: string) => number | undefined;
   readonly tanks: readonly FillOption[];
 
-  readonly priceOn: (recordDate: string) => number | undefined;
+  readonly startPrice: (place: string, recordDate: string, saved?: ValidFill) => number | undefined;
 
   readonly onSave: (valid: ValidFill, again: boolean) => Promise<void>;
 };
@@ -56,7 +58,7 @@ export function FuelFillModal({
   trucks,
   tanks,
   prefillBefore,
-  priceOn,
+  startPrice,
   onSave,
 }: Props) {
   const { t } = useTranslation();
@@ -74,7 +76,7 @@ export function FuelFillModal({
         trucks={trucks}
         tanks={tanks}
         prefillBefore={prefillBefore}
-        priceOn={priceOn}
+        startPrice={startPrice}
         onSave={onSave}
         onClose={onClose}
       />
@@ -88,40 +90,53 @@ function FuelFillForm({
   trucks,
   tanks,
   prefillBefore,
-  priceOn,
+  startPrice,
   onSave,
   onClose,
 }: Pick<
   Props,
-  'draft' | 'editing' | 'trucks' | 'tanks' | 'prefillBefore' | 'priceOn' | 'onSave'
+  'draft' | 'editing' | 'trucks' | 'tanks' | 'prefillBefore' | 'startPrice' | 'onSave'
 > & {
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const tr = (key: string) => t(key as never) as unknown as string;
-  const form = useForm<FillDraft>({ initialValues: draft });
+
+  const draftAmount = num(draft.totalAmount);
+  const derived =
+    draftAmount === undefined ||
+    isDerivedAmount(draftAmount, num(draft.litres) ?? 0, num(draft.unitPrice));
+  const amountDerived = useRef(derived);
+
+  const [initial] = useState<FillDraft>(() => {
+    if (!derived) return draft;
+    const price = editing ? undefined : startPrice(draft.place, draft.recordDate);
+    const litres = num(draft.litres);
+    const amount = price !== undefined && litres !== undefined ? litres * price : draftAmount;
+    return {
+      ...draft,
+      ...(price !== undefined && { unitPrice: price }),
+      totalAmount: amount === undefined ? undefined : roundAmount(amount),
+    };
+  });
+  const form = useForm<FillDraft>({ initialValues: initial });
   const [issue, setIssue] = useState<FillIssue | null>(null);
   const [saving, setSaving] = useState(false);
 
   const beforeTyped = useRef(editing);
 
-  const isTank = (place: string) => Boolean(place) && place !== OUTSIDE_PLACE;
-  const priceTyped = useRef(
-    editing && draft.unitPrice !== undefined && draft.unitPrice !== priceOn(draft.recordDate),
-  );
-  const amountTyped = useRef(
-    editing &&
-      draft.totalAmount !== undefined &&
-      draft.totalAmount !== (num(draft.litres) ?? 0) * (num(draft.unitPrice) ?? 0),
-  );
+  const priceTyped = useRef(editing && draft.unitPrice !== undefined);
+  const amountTyped = useRef(editing && !derived);
 
   const change = (over: Partial<FillDraft>) => {
     const v = { ...form.getValues(), ...over };
-    if (!priceTyped.current) v.unitPrice = isTank(v.place) ? priceOn(v.recordDate) : undefined;
+    if (!priceTyped.current) v.unitPrice = startPrice(v.place, v.recordDate);
     if (!amountTyped.current) {
       const litres = num(v.litres);
       const price = num(v.unitPrice);
-      v.totalAmount = litres !== undefined && price !== undefined ? litres * price : undefined;
+      v.totalAmount =
+        litres !== undefined && price !== undefined ? roundAmount(litres * price) : undefined;
+      amountDerived.current = true;
     }
     form.setValues(v);
   };
@@ -134,7 +149,11 @@ function FuelFillForm({
   const submit = async (again: boolean) => {
     const values = form.getValues();
     const tankName = tanks.find((p) => p.value === values.place)?.label ?? '';
-    const check = validateFillDraft({ ...values, tankName });
+    const check = validateFillDraft({
+      ...values,
+      tankName,
+      ...(amountDerived.current && { totalAmount: undefined }),
+    });
     if (!check.ok) {
       setIssue(check.issue);
       return;
@@ -147,6 +166,7 @@ function FuelFillForm({
         beforeTyped.current = false;
         priceTyped.current = false;
         amountTyped.current = false;
+        amountDerived.current = true;
 
         form.setValues({
           ...form.getValues(),
@@ -154,7 +174,8 @@ function FuelFillForm({
           truckPlate: '',
           driverName: '',
           litres: undefined,
-          unitPrice: undefined,
+
+          unitPrice: startPrice(values.place, values.recordDate, check.value),
           totalAmount: undefined,
           odometerBefore: undefined,
           odometer: undefined,
@@ -247,6 +268,7 @@ function FuelFillForm({
             {...form.getInputProps('totalAmount')}
             onChange={(v) => {
               amountTyped.current = v !== '';
+              amountDerived.current = v === '';
               const typed = num(v);
               const price = num(form.getValues().unitPrice);
 

@@ -40,7 +40,6 @@ import type { SalesOrderV2 } from '@/types/sales-order-v2';
 import { ComponentLinkV2 } from '@/components/v2/ComponentLinkV2';
 import { IssueDeliveryNoteModal } from '../delivery-notes';
 import { useProductV2Store } from '@/stores/useProductV2Store';
-import { useMaterialV2Store } from '@/stores/useMaterialV2Store';
 import { useCustomerV2Store } from '@/stores/useCustomerV2Store';
 import { salesOrderCopyFrom } from './copyFrom';
 import { useSalesOrderLineStock } from './lineStock';
@@ -50,7 +49,6 @@ import { SalesOrderDeliveryBadge } from './SalesOrderDeliveryBadge';
 import { salesOrderStockVerb } from './stockVerb';
 import { paymentTrackingOn } from './payment';
 import { SalesOrderPaymentCard } from './SalesOrderPaymentCard';
-import { featureFlags } from '@/config';
 import { formatDate } from '@/utils/dateFormat';
 import { formatNumber } from '@/utils/number';
 import { perms } from '@/utils/permission';
@@ -85,7 +83,6 @@ export function SalesOrderV2DetailPage() {
   const [acting, setActing] = useState(false);
 
   const loadProducts = useProductV2Store((s) => s.loadAll);
-  const loadMaterials = useMaterialV2Store((s) => s.loadAll);
   const loadCustomers = useCustomerV2Store((s) => s.loadAll);
 
   const [confirmTarget, setConfirmTarget] = useState<SalesOrderFlowStatus | null>(null);
@@ -105,8 +102,7 @@ export function SalesOrderV2DetailPage() {
   useEffect(() => {
     void loadProducts();
     void loadCustomers();
-    if (featureFlags.materialsV2.enabled) void loadMaterials();
-  }, [loadProducts, loadCustomers, loadMaterials]);
+  }, [loadProducts, loadCustomers]);
 
   const runTransition = useCallback(
     async (to: string, options: { reduceRemaining?: boolean } = {}) => {
@@ -436,7 +432,7 @@ export function SalesOrderV2DetailPage() {
                               longer holds still reads as the code it was
                               written against. */}
                           <ComponentLinkV2
-                            type={line.itemType === 'material' ? 'material-v2' : 'product-v2'}
+                            type="product-v2"
                             id={line.itemId}
                             fallbackLabel={line.itemName}
                             fallbackCode={line.itemCode}

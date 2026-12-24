@@ -7,9 +7,6 @@ import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import type { GoodsReceipt } from '@/types';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import { findStatus } from './goodsReceiptStatuses';
-import { isLocationsEnabled } from '@/utils/permission';
-
-const locationsEnabled = isLocationsEnabled();
 
 type Props = {
   readonly receipts: GoodsReceipt[];
@@ -77,9 +74,7 @@ export function GoodsReceiptCardList({ receipts, isLoading, onShowItems }: Props
           ? (employees.find((e) => e.id === assignedId)?.name ?? null)
           : null;
 
-        const metaLine = [`${dateLabel} ${dateText}`, locationsEnabled ? r.locationName : null]
-          .filter(Boolean)
-          .join(' · ');
+        const metaLine = `${dateLabel} ${dateText}`;
 
         return (
           <Card

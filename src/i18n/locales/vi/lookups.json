@@ -4,8 +4,6 @@
     "customerType": "Nhóm khách hàng",
     "feeName": "Tên phí",
     "maintenanceType": "Loại bảo trì",
-    "materialCategory": "Danh mục vật tư",
-    "materialUnit": "Đơn vị vật tư",
     "productCategory": "Danh mục sản phẩm",
     "productUnit": "Đơn vị sản phẩm",
     "shipmentType": "Loại hình",

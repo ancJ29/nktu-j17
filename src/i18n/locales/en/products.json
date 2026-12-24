@@ -152,8 +152,6 @@
     "skuPlaceholder": "Stock-keeping unit",
     "suggestedPriceDescription": "Default unit price when added to a new sales order.",
     "suggestedPriceLabel": "Suggested price",
-    "tagsLabel": "Tags",
-    "tagsPlaceholder": "Type a tag and press Enter...",
     "unitConversionAdd": "Add conversion",
     "unitConversionFrom": "From",
     "unitConversionTo": "To",

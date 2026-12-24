@@ -18,7 +18,6 @@ const PAGE_SIZE = 50;
 
 export type ActivityPanelI18nNamespace =
   | 'products.detail'
-  | 'materials.detail'
   | 'customers.detail'
   | 'vendors.detail'
   | 'assets.truck.detail'

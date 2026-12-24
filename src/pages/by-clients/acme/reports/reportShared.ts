@@ -122,11 +122,10 @@ export function soldItemOf(entryKey: string): { itemType: string; itemId: string
   return { itemType: entryKey.slice(0, at), itemId: entryKey.slice(at + 1) };
 }
 
-/** Each item type has its own register. */
+/** A sold line links to its product's register row. */
 export function soldItemLink(entryKey: string): string | undefined {
   const { itemType, itemId } = soldItemOf(entryKey);
   if (!itemId) return undefined;
   if (itemType === 'product') return detailLink(ROUTES.PRODUCTS_V2.DETAIL, itemId);
-  if (itemType === 'material') return detailLink(ROUTES.MATERIALS_V2.DETAIL, itemId);
   return undefined;
 }

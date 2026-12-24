@@ -59,15 +59,6 @@ export type {
   GoodsReceiptModuleConfig,
 } from './goods-receipt/index.js';
 
-export { createLocationModule } from './location/index.js';
-export type {
-  Location,
-  CreateLocationInput,
-  UpdateLocationInput,
-  LocationFilter,
-  LocationModuleConfig,
-} from './location/index.js';
-
 export { createProductInventoryModule } from './product-inventory/index.js';
 export type {
   ProductInventory,

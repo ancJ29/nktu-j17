@@ -25,15 +25,6 @@ export const BASE_PERMISSIONS: Permissions = {
       canManageInventory: false,
     },
   },
-  material: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-    actions: {
-      canManageInventory: false,
-    },
-  },
   customer: {
     canView: false,
     canCreate: false,
@@ -112,18 +103,6 @@ export const BASE_PERMISSIONS: Permissions = {
       canCancel: false,
     },
   },
-  warehouseReceipt: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-  },
-  warehouseDeliveryNote: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-  },
   transportOrder: {
     canView: false,
     canCreate: false,
@@ -136,12 +115,6 @@ export const BASE_PERMISSIONS: Permissions = {
       canExport: false,
     },
   },
-  location: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
-  },
   productInventory: {
     canView: false,
     canCreate: false,
@@ -152,12 +125,6 @@ export const BASE_PERMISSIONS: Permissions = {
 
       canResetNegative: false,
     },
-  },
-  materialInventory: {
-    canView: false,
-    canCreate: false,
-    canEdit: false,
-    canDelete: false,
   },
   permissionManagement: {
     canView: false,

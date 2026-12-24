@@ -2,9 +2,7 @@ import { appConfig } from '@/config';
 
 export type LookupV2CategoryId =
   | 'unit'
-  | 'material-unit'
   | 'product-unit'
-  | 'material-category'
   | 'product-category'
   | 'truck-type'
   | 'truck-maintenance-type'
@@ -26,13 +24,7 @@ export type LookupV2Category = {
 
 export const LOOKUP_V2_CATEGORIES: LookupV2Category[] = [
   { id: 'unit', labelKey: 'lookups.categories.unit', defaultSortOrder: 1 },
-  { id: 'material-unit', labelKey: 'lookups.categories.materialUnit', defaultSortOrder: 1 },
   { id: 'product-unit', labelKey: 'lookups.categories.productUnit', defaultSortOrder: 1 },
-  {
-    id: 'material-category',
-    labelKey: 'lookups.categories.materialCategory',
-    defaultSortOrder: 1,
-  },
   { id: 'product-category', labelKey: 'lookups.categories.productCategory', defaultSortOrder: 1 },
 
   { id: 'truck-type', labelKey: 'lookups.categories.truckType', defaultSortOrder: 1 },

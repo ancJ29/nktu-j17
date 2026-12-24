@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { cashBookPresetRange, type CashBookRange } from '@/pages/cash-book/cashBookRange';
 import type { FuelFill } from '@/types/fuel-report';
 import {
   fillAmount,
@@ -16,7 +17,12 @@ import {
   type FuelStatus,
   type TruckSummary,
 } from './fuelReportModel';
-import type { TankMonthRow } from './FuelTankBlock';
+import type { TankPeriodRow } from './FuelTankBlock';
+
+export function monthOfRange({ from, to }: CashBookRange): string | undefined {
+  const whole = cashBookPresetRange('thisMonth', from);
+  return whole.from === from && whole.to === to ? from.slice(0, 7) : undefined;
+}
 
 export type FuelExportLabels = {
   sheet: string;
@@ -24,7 +30,7 @@ export type FuelExportLabels = {
   summarySheet: string;
   title: string;
 
-  monthLine: string;
+  periodLine: string;
   total: string;
   outsideFill: string;
   outsidePlace: string;
@@ -50,11 +56,11 @@ export type FuelExportLabels = {
 };
 
 export type FuelExportInput = {
-  month: string;
+  range: CashBookRange;
 
   rows: readonly FuelFill[];
   normOf: (row: FuelFill) => number | undefined;
-  tankRows: readonly TankMonthRow[];
+  tankRows: readonly TankPeriodRow[];
   outside: number;
   summaries: readonly TruckSummary[];
   labels: FuelExportLabels;
@@ -107,15 +113,15 @@ function sheetCells(input: FuelExportInput): { cells: Placed[]; header: number; 
   let r = 1;
   const sum = [0, 0, 0, 0, 0];
   let anyOpen = false;
-  for (const { tank, month } of input.tankRows) {
+  for (const { tank, period } of input.tankRows) {
     put(r, BLOCK_COL, tank.name);
-    if (month.state === 'open') {
+    if (period.state === 'open') {
       const figures = [
-        month.carriedIn,
-        month.deliveries,
-        month.out,
-        month.adjustments,
-        month.closing,
+        period.carriedIn,
+        period.deliveries,
+        period.out,
+        period.adjustments,
+        period.closing,
       ];
       figures.forEach((v, i) => {
         put(r, BLOCK_COL + 1 + i, v, BLOCK_Z);
@@ -123,7 +129,7 @@ function sheetCells(input: FuelExportInput): { cells: Placed[]; header: number; 
       });
       anyOpen = true;
     } else {
-      put(r, BLOCK_COL + 1, month.state === 'notOpen' ? l.notOpen : l.noOpening);
+      put(r, BLOCK_COL + 1, period.state === 'notOpen' ? l.notOpen : l.noOpening);
     }
     r += 1;
   }
@@ -136,7 +142,7 @@ function sheetCells(input: FuelExportInput): { cells: Placed[]; header: number; 
   put(r, BLOCK_COL + 3, input.outside, BLOCK_Z);
   const header = Math.max(FIRST_HEADER_ROW, r + 2);
   put(header - 3, TITLE_COL, l.title);
-  put(header - 2, TITLE_COL, l.monthLine);
+  put(header - 2, TITLE_COL, l.periodLine);
   l.columns.forEach((h, i) => put(header, i, h));
   const first = header + 1;
   const col = (c: number) => XLSX.utils.encode_col(c);
@@ -222,7 +228,9 @@ function buildSummarySheet(input: FuelExportInput): XLSX.WorkSheet {
   put(1, 2, plate);
   put(1, 3, norm);
   put(1, 4, l.summaryTitle);
-  put(2, 4, isoToExcelDay(`${input.month}-01`), MONTH_Z);
+  const month = monthOfRange(input.range);
+  if (month) put(2, 4, isoToExcelDay(`${month}-01`), MONTH_Z);
+  else put(2, 4, l.periodLine);
   put(2, 5, delta);
   put(2, 6, status);
   input.summaries.forEach((s, i) => {
@@ -260,7 +268,11 @@ export function buildFuelWorkbook(input: FuelExportInput): XLSX.WorkBook {
   return wb;
 }
 
+export function fuelFileName(range: CashBookRange): string {
+  return `do-dau_${monthOfRange(range) ?? `${range.from}_${range.to}`}.xlsx`;
+}
+
 export function exportFuelReportToExcel(input: FuelExportInput): number {
-  XLSX.writeFile(buildFuelWorkbook(input), `do-dau_${input.month}.xlsx`);
+  XLSX.writeFile(buildFuelWorkbook(input), fuelFileName(input.range));
   return input.rows.length;
 }

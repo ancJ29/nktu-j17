@@ -16,7 +16,6 @@ import { useTranslation } from 'react-i18next';
 import { logger } from '@credo/base-ui/utils';
 import { getCurrentActorId } from '@/hooks';
 import { logActivityBurst } from '@/utils/activityLogger';
-import { isLocationsEnabled } from '@/utils/permission';
 import { ResponsiveModal } from '@/components/ResponsiveModal';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { writeInventoryExportFile } from '@/utils/inventoryExportFile';
@@ -34,7 +33,6 @@ import {
   type PlanRow,
 } from '@/utils/inventoryImportPlan';
 
-const locationsEnabled = isLocationsEnabled();
 const formatPeriodKey = (key: string) => `${key.slice(0, 4)}-${key.slice(4)}`;
 
 type ExistingRow = Omit<InventoryExportRow, 'extra'> & {
@@ -173,7 +171,6 @@ export function InventoryImportExportActions({
         items: items as unknown as ReadonlyArray<PlanItem>,
         rows: useProductInventoryStore.getState().items as unknown as ReadonlyArray<PlanRow>,
         unitLabels,
-        locationsEnabled,
         periodKey: getCurrentPeriodKey(),
         now: Date.now(),
         actorId: getCurrentActorId(),

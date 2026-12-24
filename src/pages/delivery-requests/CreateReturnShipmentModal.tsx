@@ -16,7 +16,6 @@ import { useTranslation } from 'react-i18next';
 import { DateField } from '@/components/DateField';
 import { EmployeeSelector } from '@/components/selectors';
 import { useDeliveryRequestStore } from '@/stores/useDeliveryRequestStore';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import {
   getDeliveryRequestDriverDepartments,
@@ -48,7 +47,6 @@ type ReturnLine = {
 };
 
 type ReturnFormValues = {
-  locationCode: string;
   scheduledDate: Date | string | null;
   notes: string;
   assignedDriverId: string;
@@ -78,8 +76,6 @@ export function CreateReturnShipmentModal({
 
   const drsInit = useDeliveryRequestStore((s) => s.initialized);
   const loadDRs = useDeliveryRequestStore((s) => s.loadAll);
-  const locationsInit = useLocationStore((s) => s.initialized);
-  const loadLocations = useLocationStore((s) => s.loadAll);
   const employees = useEmployeeStore((s) => s.items);
   const employeesInit = useEmployeeStore((s) => s.initialized);
   const loadEmployees = useEmployeeStore((s) => s.loadAll);
@@ -88,13 +84,11 @@ export function CreateReturnShipmentModal({
   useEffect(() => {
     if (!opened) return;
     if (!drsInit) loadDRs();
-    if (!locationsInit) loadLocations();
     if (!employeesInit) loadEmployees();
-  }, [opened, drsInit, locationsInit, employeesInit, loadDRs, loadLocations, loadEmployees]);
+  }, [opened, drsInit, employeesInit, loadDRs, loadEmployees]);
 
   const form = useForm<ReturnFormValues>({
     initialValues: {
-      locationCode: DEFAULT_LOCATION_CODE,
       scheduledDate: null,
       notes: '',
       assignedDriverId: '',
@@ -123,10 +117,7 @@ export function CreateReturnShipmentModal({
       returnable: d.quantity,
       quantity: d.quantity, // default "return all"
     }));
-
-    const seedLocation = DEFAULT_LOCATION_CODE;
     form.setValues({
-      locationCode: seedLocation,
       scheduledDate: null,
       notes: '',
       assignedDriverId: '',
@@ -155,7 +146,7 @@ export function CreateReturnShipmentModal({
             quantity: line.quantity,
             unit: line.unit,
             unitPrice: line.unitPrice,
-            fromLocationCode: values.locationCode || DEFAULT_LOCATION_CODE,
+            fromLocationCode: DEFAULT_LOCATION_CODE,
           }))
       : [];
     if (values.updateInventory && items.length === 0) {
@@ -244,7 +235,7 @@ export function CreateReturnShipmentModal({
           />
 
           {/* Update inventory drives whether items must be selected: on → the
-              return restocks (pick lines + location); off → a plain header
+              return restocks (pick lines); off → a plain header
               return with no line selection. */}
           <Switch
             label={t('deliveryRequests.return.updateInventoryLabel')}

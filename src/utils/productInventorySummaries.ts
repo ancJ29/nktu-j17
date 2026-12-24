@@ -10,8 +10,6 @@ import { getCurrentPeriodKey } from './periodKey';
 import { getItemBaseUnit } from './unitConversion';
 
 type SummaryOptions = {
-  readonly locationFilter?: string | null;
-
   readonly inboundByCode?: ReadonlyMap<string, InboundEntry>;
 };
 
@@ -20,11 +18,10 @@ export function buildProductInventorySummaries(
   rows: readonly ProductInventoryRow[],
   options: SummaryOptions = {},
 ): ProductInventorySummary[] {
-  const { locationFilter, inboundByCode } = options;
+  const { inboundByCode } = options;
   const rowsByCode = new Map<string, ProductInventoryRow[]>();
   for (const r of rows) {
     if (r.extra?.isDeleted) continue;
-    if (locationFilter && r.locationCode !== locationFilter) continue;
     const bucket = rowsByCode.get(r.itemCode);
     if (bucket) bucket.push(r);
     else rowsByCode.set(r.itemCode, [r]);

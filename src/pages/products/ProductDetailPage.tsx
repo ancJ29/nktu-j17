@@ -78,7 +78,6 @@ import {
   hasTechnicalSpecsForProducts,
   isActivityLoggingEnabled,
   isGoodsReceiptPrintEnabled,
-  isLocationsEnabled,
   isPriceManagementEnabled,
   isProductInventoryEnabled,
   perms,
@@ -113,7 +112,6 @@ const canCreateInventory = perms.productInventory.canCreate();
 
 const canShowPrice = isPriceManagementEnabled() && perms.product.canManagePrice();
 const inventoryEnabled = isProductInventoryEnabled();
-const locationsEnabled = isLocationsEnabled();
 
 const activityTabVisible = !isMobile && isActivityLoggingEnabled();
 
@@ -481,8 +479,7 @@ export function ProductDetailPage() {
     }
     return n;
   }, [inventoryItems, product]);
-  const canShowEnterInventory =
-    inventoryEnabled && canCreateInventory && (locationsEnabled || productRowCount === 0);
+  const canShowEnterInventory = inventoryEnabled && canCreateInventory && productRowCount === 0;
   const [enterInventoryOpened, { open: openEnterInventory, close: closeEnterInventory }] =
     useDisclosure(false);
   const handleEnterInventory = useCallback(() => {

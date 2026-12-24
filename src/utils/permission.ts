@@ -66,10 +66,6 @@ export function getDepartmentOptions(): ConfigOption[] {
   return featureFlags?.employees?.departmentOptions ?? [];
 }
 
-export function isLocationsEnabled() {
-  return featureFlags?.locations?.enabled ?? false;
-}
-
 export function isProductsEnabled() {
   return featureFlags?.products?.enabled ?? false;
 }
@@ -623,14 +619,6 @@ export const perms = {
       canManageInventory: () => resolve().actions?.canManageInventory ?? false,
     };
   })(),
-  material: (() => {
-    let cached: ModulePermissions | undefined;
-    const resolve = () => (cached ??= getModulePermissions('material'));
-    return {
-      ...createModulePerms('material'),
-      canManageInventory: () => resolve().actions?.canManageInventory ?? false,
-    };
-  })(),
   customer: (() => {
     let cached: ModulePermissions | undefined;
     const resolve = () => (cached ??= getModulePermissions('customer'));
@@ -714,9 +702,6 @@ export const perms = {
   transportRoute: createModulePerms('transportRoute'),
 
   costNorm: createModulePerms('costNorm'),
-  location: createModulePerms('location'),
-  warehouseReceipt: createModulePerms('warehouseReceipt'),
-  warehouseDeliveryNote: createModulePerms('warehouseDeliveryNote'),
   truck: (() => {
     let cached: ModulePermissions | undefined;
     const resolve = () => (cached ??= getModulePermissions('truck'));
@@ -737,7 +722,6 @@ export const perms = {
       canResetNegative: () => resolve().actions?.canResetNegative ?? false,
     };
   })(),
-  materialInventory: createModulePerms('materialInventory'),
   odometerLog: (() => {
     let cached: ModulePermissions | undefined;
     const resolve = () => (cached ??= getModulePermissions('odometerLog'));

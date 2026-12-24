@@ -9,9 +9,7 @@ export const CREDO_SME_ROUTES = {
     VENDOR: '/vendors',
     CUSTOMER: '/customers',
     PRODUCT: '/products',
-    MATERIAL: '/materials',
     PRODUCT_INVENTORY: '/inventory/products',
-    MATERIAL_INVENTORY: '/inventory/materials',
     GOODS_RECEIPT: '/goods-receipts',
     SALES_ORDER: '/sales-orders',
     DELIVERY_NOTE: '/delivery-notes',
@@ -94,22 +92,9 @@ export const CREDO_SME_ROUTES = {
       ARCHIVE: { PATH: '/:id', METHOD: 'DELETE' },
     },
 
-    MATERIAL: {
-      GET_ALL: { PATH: '', METHOD: 'GET' },
-      GET_BY_ID: { PATH: '/:id', METHOD: 'GET' },
-      CREATE: { PATH: '', METHOD: 'POST' },
-      UPDATE: { PATH: '/:id', METHOD: 'PATCH' },
-      ARCHIVE: { PATH: '/:id', METHOD: 'DELETE' },
-    },
-
     PRODUCT_INVENTORY: {
       GET_ALL: { PATH: '', METHOD: 'GET' },
 
-      SET: { PATH: '/:itemId', METHOD: 'PUT' },
-    },
-
-    MATERIAL_INVENTORY: {
-      GET_ALL: { PATH: '', METHOD: 'GET' },
       SET: { PATH: '/:itemId', METHOD: 'PUT' },
     },
 

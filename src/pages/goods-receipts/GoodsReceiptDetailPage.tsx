@@ -27,7 +27,6 @@ import {
   IconAlertTriangle,
   IconArrowLeft,
   IconArrowRight,
-  IconBuildingWarehouse,
   IconCheck,
   IconClipboardCheck,
   IconClipboardList,
@@ -65,7 +64,6 @@ import {
   hasHideFromInventoryListForProducts,
   hasImagesForProducts,
   isActivityLoggingEnabled,
-  isLocationsEnabled,
   perms,
 } from '@/utils/permission';
 import { featureFlags } from '@/utils/features';
@@ -89,7 +87,6 @@ import type { DateTimeInput, NullableDateTimeInput } from '@credo/kits/types';
 import { NumberField } from '@/components/NumberField';
 
 const isMobile = device.isMobile;
-const locationsEnabled = isLocationsEnabled();
 const showProductPhoto = hasImagesForProducts();
 const hideFromInventoryListEnabled = hasHideFromInventoryListForProducts();
 
@@ -370,16 +367,6 @@ export function GoodsReceiptDetailPage() {
             </Text>
             <VendorLink code={receipt.vendorCode} name={receipt.vendorName} size="sm" />
           </Group>
-          {locationsEnabled && receipt.locationName && (
-            <Group gap={4} wrap="nowrap" align="center" style={{ minWidth: 0 }}>
-              <Text span size="sm" c="dimmed" mx={2}>
-                ·
-              </Text>
-              <Text span size="sm" fw={600}>
-                {receipt.locationName}
-              </Text>
-            </Group>
-          )}
         </Group>
       </Stack>
     </Group>
@@ -554,9 +541,6 @@ export function GoodsReceiptDetailPage() {
           <FieldLabel>{t('common.labels.vendor')}</FieldLabel>
           <VendorLink code={receipt.vendorCode} name={receipt.vendorName} size="sm" />
         </Stack>
-        {locationsEnabled && (
-          <FieldSlot label={t('goodsReceipts.columns.locationName')} value={receipt.locationName} />
-        )}
         <FieldSlot
           label={t('goodsReceipts.columns.receivedDate')}
           value={receipt.receivedDate ? formatDate(receipt.receivedDate) : '-'}
@@ -687,17 +671,6 @@ export function GoodsReceiptDetailPage() {
                     <Text size="sm" c="dimmed">
                       {lookupLabelOf(unitLabels, item.unit)}
                     </Text>
-                    {locationsEnabled && receipt.locationName && (
-                      <>
-                        <Text size="sm" c="dimmed">
-                          →
-                        </Text>
-                        <Group gap={4} wrap="nowrap" align="center">
-                          <IconBuildingWarehouse size={12} color="var(--mantine-color-dimmed)" />
-                          <Text size="sm">{receipt.locationName}</Text>
-                        </Group>
-                      </>
-                    )}
                   </Group>
                 </Stack>
               </Group>
@@ -1199,11 +1172,7 @@ function QuantityEditForm({
   return (
     <Stack gap="md">
       <Stack gap={2}>
-        <FieldLabel>
-          {item.itemType === 'product'
-            ? t('common.labels.product')
-            : t('goodsReceipts.itemTypes.material')}
-        </FieldLabel>
+        <FieldLabel>{t('common.labels.product')}</FieldLabel>
         <Text size="md" fw={600} lh={1.3}>
           {item.itemName}
         </Text>

@@ -101,20 +101,6 @@ import type {
   ImportBatchEmployeesResponse,
   ImportBatchProductsRequest,
   ImportBatchProductsResponse,
-  GetAllLocationsRequest,
-  GetAllLocationsResponse,
-  SearchLocationsRequest,
-  SearchLocationsResponse,
-  GetLocationByIdRequest,
-  GetLocationByIdResponse,
-  CreateLocationRequest,
-  CreateLocationResponse,
-  UpdateLocationRequest,
-  UpdateLocationResponse,
-  DeleteLocationRequest,
-  DeleteLocationResponse,
-  ImportBatchLocationsRequest,
-  ImportBatchLocationsResponse,
   GetAllProductInventoryRequest,
   GetAllProductInventoryResponse,
   SearchProductInventoryRequest,
@@ -215,7 +201,6 @@ const MASTER_DATA_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.MASTER_DATA;
 const SALES_ORDER_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.SALES_ORDER;
 const DELIVERY_REQUEST_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.DELIVERY_REQUEST;
 const GOODS_RECEIPT_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.GOODS_RECEIPT;
-const LOCATION_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.LOCATION;
 const PRODUCT_INVENTORY_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.PRODUCT_INVENTORY;
 const LOOKUP_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.LOOKUP;
 const OPERATION_LOG_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.OPERATION_LOG;
@@ -290,12 +275,6 @@ const deliveryRequestApi = createApiGroup({
 const goodsReceiptApi = createApiGroup({
   storages,
   prefix: C_MNGT_ROUTES.PREFIXES.GOODS_RECEIPT,
-  getBaseUrl,
-});
-
-const locationApi = createApiGroup({
-  storages,
-  prefix: C_MNGT_ROUTES.PREFIXES.LOCATION,
   getBaseUrl,
 });
 
@@ -552,7 +531,6 @@ export const cMngtConnector = {
     const queryParams: Record<string, string> = {};
     if (params?.employeesHash) queryParams['employeesHash'] = params.employeesHash;
     if (params?.productsHash) queryParams['productsHash'] = params.productsHash;
-    if (params?.locationsHash) queryParams['locationsHash'] = params.locationsHash;
     if (params?.lookupsHash) queryParams['lookupsHash'] = params.lookupsHash;
 
     return masterDataApi<GetAllMasterDataResponse>(MASTER_DATA_ROUTES.GET_ALL, {
@@ -773,61 +751,6 @@ export const cMngtConnector = {
     goodsReceiptApi<UpdateGoodsReceiptResponse<TExtra>>(GOODS_RECEIPT_ROUTES.UPDATE, {
       params: { id },
       body,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  getAllLocations: <TExtra = Record<string, unknown>>(params?: GetAllLocationsRequest) =>
-    locationApi<GetAllLocationsResponse<TExtra>>(LOCATION_ROUTES.GET_ALL, {
-      ...(params?.hash && { queryParams: { hash: params.hash } }),
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  searchLocations: <TExtra = Record<string, unknown>>({
-    search,
-    isActive,
-  }: SearchLocationsRequest) =>
-    locationApi<SearchLocationsResponse<TExtra>>(LOCATION_ROUTES.SEARCH, {
-      queryParams: {
-        ...(search !== undefined && { search }),
-        ...(isActive !== undefined && { isActive: String(isActive) }),
-      },
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  getLocationById: <TExtra = Record<string, unknown>>({ id }: GetLocationByIdRequest) =>
-    locationApi<GetLocationByIdResponse<TExtra>>(LOCATION_ROUTES.GET_BY_ID, {
-      params: { id },
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  createLocation: <TExtra = Record<string, unknown>>(request: CreateLocationRequest<TExtra>) =>
-    locationApi<CreateLocationResponse<TExtra>>(LOCATION_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  updateLocation: <TExtra = Record<string, unknown>>({
-    id,
-    ...body
-  }: UpdateLocationRequest<TExtra>) =>
-    locationApi<UpdateLocationResponse<TExtra>>(LOCATION_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  deleteLocation: ({ id, ...body }: DeleteLocationRequest) =>
-    locationApi<DeleteLocationResponse>(LOCATION_ROUTES.DELETE, {
-      params: { id },
-      body,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  importBatchLocations: <TExtra = Record<string, unknown>>(
-    request: ImportBatchLocationsRequest<TExtra>,
-  ) =>
-    locationApi<ImportBatchLocationsResponse<TExtra>>(LOCATION_ROUTES.IMPORT_BATCH, {
-      body: request,
       extraHeaders: { 'x-client-code': storages.clientCode },
     }),
 

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCATION_CODE } from '@/types/location';
 import type { Product, ProductInventoryRow, PurchaseOrderItem } from '@/types';
 import { getProductLocationAvailability } from '@/utils/inventoryCommitment';
 import { isNoInventoryProduct } from '@/utils/productSet';
@@ -20,13 +21,11 @@ const unread = (...reads: ReadState[]): LineStock | null => {
 export function purchaseOrderLineStock(
   item: Pick<PurchaseOrderItem, 'itemCode' | 'unit'>,
   {
-    locationCode,
     products,
     inventory,
     productByCode,
     inventoryByProduct,
   }: {
-    readonly locationCode: string;
     readonly products: ReadState;
     readonly inventory: ReadState;
     readonly productByCode: ReadonlyMap<string, Product>;
@@ -39,7 +38,11 @@ export function purchaseOrderLineStock(
   if (!product || isNoInventoryProduct(product)) return { kind: 'none' };
   const noInventory = unread(inventory);
   if (noInventory) return noInventory;
-  const { onHand } = getProductLocationAvailability(product, locationCode, inventoryByProduct);
+  const { onHand } = getProductLocationAvailability(
+    product,
+    DEFAULT_LOCATION_CODE,
+    inventoryByProduct,
+  );
   const base = getItemBaseUnit(product);
   const unit = item.unit || base;
   const qty = convertUnit(onHand, base, unit, product.extra?.unitConversions ?? []);

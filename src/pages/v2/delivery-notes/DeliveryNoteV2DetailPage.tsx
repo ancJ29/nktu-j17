@@ -417,7 +417,7 @@ export function DeliveryNoteV2DetailPage() {
                       <Table.Td>
                         <Stack gap={0}>
                           <ComponentLinkV2
-                            type={line.itemType === 'material' ? 'material-v2' : 'product-v2'}
+                            type="product-v2"
                             id={line.itemId}
                             fallbackLabel={line.itemName}
                           />

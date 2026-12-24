@@ -56,7 +56,6 @@ export function useGoodsReceiptListFilters(storeReceipts: GoodsReceipt[]) {
   const statusFilter = (state.s ?? DEFAULT_STATUS) as string[];
   const vendorFilter = state.v ?? null;
   const staffFilter = state.f ?? null;
-  const locationFilter = state.l ?? null;
   const search = state.q ?? '';
   const createdDateRange = useMemo(
     () => restoreDateRange(state.cd, defaultLastNDaysRange()),
@@ -77,11 +76,6 @@ export function useGoodsReceiptListFilters(storeReceipts: GoodsReceipt[]) {
 
   const setStaffFilter = useCallback(
     (value: string | null) => updateState({ f: value || undefined, pg: undefined }),
-    [updateState],
-  );
-
-  const setLocationFilter = useCallback(
-    (value: string | null) => updateState({ l: value || undefined, pg: undefined }),
     [updateState],
   );
 
@@ -114,7 +108,6 @@ export function useGoodsReceiptListFilters(storeReceipts: GoodsReceipt[]) {
       if (statusFilter.length > 0 && !statusFilter.includes(r.status)) return false;
       if (vendorFilter && r.vendorCode !== vendorFilter) return false;
       if (staffFilter && r.extra?.assignedTo !== staffFilter) return false;
-      if (locationFilter && r.locationCode !== locationFilter) return false;
       if (!isInDateRange(r.createdAt, createdDateRange)) return false;
       if (receivedDateRange.preset && !isInDateRange(r.receivedDate, receivedDateRange))
         return false;
@@ -122,15 +115,7 @@ export function useGoodsReceiptListFilters(storeReceipts: GoodsReceipt[]) {
     });
 
     return [...filtered].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-  }, [
-    storeReceipts,
-    statusFilter,
-    vendorFilter,
-    staffFilter,
-    locationFilter,
-    createdDateRange,
-    receivedDateRange,
-  ]);
+  }, [storeReceipts, statusFilter, vendorFilter, staffFilter, createdDateRange, receivedDateRange]);
 
   const statusFilterIsDefault = useMemo(
     () => isDefaultStatusSelection(statusFilter, DEFAULT_STATUS),
@@ -141,7 +126,6 @@ export function useGoodsReceiptListFilters(storeReceipts: GoodsReceipt[]) {
     !statusFilterIsDefault ||
     vendorFilter ||
     staffFilter ||
-    locationFilter ||
     !isDefaultLastNDaysRange(createdDateRange) ||
     receivedDateRange.preset
   );
@@ -155,8 +139,6 @@ export function useGoodsReceiptListFilters(storeReceipts: GoodsReceipt[]) {
     setVendorFilter,
     staffFilter,
     setStaffFilter,
-    locationFilter,
-    setLocationFilter,
     search,
     setSearch,
     createdDateRange,

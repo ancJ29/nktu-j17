@@ -42,7 +42,6 @@ import { ROUTES } from '@/constants/routes';
 import { purchaseOrderBundle, usePurchaseOrderStore } from '@/stores/usePurchaseOrderStore';
 import { useVendorStore } from '@/stores/useVendorStore';
 import { useCustomerStore } from '@/stores/useCustomerStore';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductStore } from '@/stores/useProductStore';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { device, logger } from '@credo/base-ui/utils';
@@ -56,7 +55,6 @@ import {
   getPricingVatRate,
   getSalesOrderPicDepartments,
   hasImagesForProducts,
-  isLocationsEnabled,
   isPricingManagementEnabled,
   makeEmployeeDepartmentFilter,
   makePurchaseOrderPicFilter,
@@ -71,7 +69,7 @@ import {
   ProductSelector,
   VendorSelector,
 } from '@/components/selectors';
-import { DEFAULT_LOCATION_CODE } from '@/types';
+import { DEFAULT_LOCATION_CODE, DEFAULT_LOCATION_NAME } from '@/types';
 import type {
   Product,
   PurchaseOrder,
@@ -123,7 +121,6 @@ import { carriesPriceFigure, isPriceBlindAuthor } from './purchaseOrderPriceAcce
 import { canViewPurchaseOrder, purchaseOrderViewScope } from './purchaseOrderViewScope';
 
 const isMobile = device.isMobile;
-const locationsEnabled = isLocationsEnabled();
 const picEmployeeFilter = makePurchaseOrderPicFilter();
 
 const requesterEmployeeFilter = makeEmployeeDepartmentFilter(getSalesOrderPicDepartments());
@@ -157,8 +154,6 @@ type FormValues = {
   customerCode: string;
   customerName: string;
   isIndividualCustomer: boolean;
-  locationCode: string;
-  locationName: string;
   currency: PurchaseOrderCurrency;
 
   vatRatePercent: number | undefined;
@@ -426,11 +421,6 @@ export function PurchaseOrderFormPage() {
   const blocked = isMobile;
 
   const {
-    items: locations,
-    initialized: locationsInitialized,
-    loadAll: loadLocations,
-  } = useLocationStore();
-  const {
     items: products,
     initialized: productsInitialized,
     loadAll: loadProducts,
@@ -446,32 +436,18 @@ export function PurchaseOrderFormPage() {
     if (blocked) return;
     if (showVendor && !vendorsInitialized) loadVendors();
     if (!customersInitialized) loadCustomers();
-
-    if (!locationsInitialized) loadLocations();
     if (!productsInitialized) loadProducts();
   }, [
     blocked,
     vendorsInitialized,
     customersInitialized,
     loadCustomers,
-    locationsInitialized,
     productsInitialized,
     loadVendors,
-    loadLocations,
     loadProducts,
   ]);
 
   const defaultPicId = defaultPurchaseOrderPic(useMyEmployee(), picEmployeeFilter);
-
-  const locationSelectData = useMemo(
-    () => locations.map((l) => ({ value: l.code, label: `${l.code} — ${l.name}`, name: l.name })),
-    [locations],
-  );
-  const locationMap = useMemo(() => {
-    const m = new Map<string, (typeof locationSelectData)[number]>();
-    for (const l of locationSelectData) m.set(l.value, l);
-    return m;
-  }, [locationSelectData]);
 
   const [photoProduct, setPhotoProduct] = useState<{ code: string; name: string } | null>(null);
   const showPhotos = useCallback(
@@ -504,9 +480,6 @@ export function PurchaseOrderFormPage() {
           : null,
 
       notes: (v) => (!isEdit && !v.trim() ? t('purchaseOrders.validation.notesRequired') : null),
-      ...(locationsEnabled && {
-        locationCode: (v: string) => (!v ? t('purchaseOrders.validation.locationRequired') : null),
-      }),
       items: {
         itemCode: (v, vals, path) => {
           const m = path.match(/^items\.(\d+)\./);
@@ -539,8 +512,6 @@ export function PurchaseOrderFormPage() {
       customerCode: '',
       customerName: '',
       isIndividualCustomer: false,
-      locationCode: locationsEnabled ? '' : DEFAULT_LOCATION_CODE,
-      locationName: '',
       currency: 'VND',
       vatRatePercent: vatRatePercentOf(defaultPoVatRate('VND', getPricingVatRate())),
       orderDate: todayInVnDateString(),
@@ -592,8 +563,6 @@ export function PurchaseOrderFormPage() {
         customerCode: poCustomer(r)?.code ?? '',
         customerName: poCustomer(r)?.name ?? '',
         isIndividualCustomer: r.isIndividualCustomer === true,
-        locationCode: r.locationCode ?? '',
-        locationName: r.locationName ?? '',
         currency: poCurrency(r),
         vatRatePercent: vatRatePercentOf(poVatRate(r)),
         orderDate: poOrderDay(r) || todayInVnDateString(),
@@ -660,8 +629,6 @@ export function PurchaseOrderFormPage() {
       customerCode: copyFrom.customerCode ?? '',
       customerName: copyFrom.customerName ?? '',
       isIndividualCustomer: copyFrom.isIndividualCustomer ?? false,
-      locationCode: copyFrom.locationCode,
-      locationName: copyFrom.locationName,
       currency: copyFrom.currency,
       vatRatePercent: vatRatePercentOf(poVatRate(copyFrom)),
       orderDate: todayInVnDateString(),
@@ -688,15 +655,6 @@ export function PurchaseOrderFormPage() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [copyFrom]);
-
-  const handleLocationSelect = useCallback(
-    (code: string | null) => {
-      form.setFieldValue('locationCode', code ?? '');
-      form.setFieldValue('locationName', code ? (locationMap.get(code)?.name ?? '') : '');
-    },
-
-    [locationMap],
-  );
 
   const handleDownloadTemplate = useCallback(() => {
     const sampleItems: Array<{ sku: string; unit: string; name: string }> = [];
@@ -843,21 +801,6 @@ export function PurchaseOrderFormPage() {
         notifications.show({ color: 'red', message: t('purchaseOrders.validation.itemsRequired') });
         return;
       }
-      let locationCode = values.locationCode.trim();
-      let locationName = values.locationName.trim();
-      if (!locationsEnabled) {
-        const defaultRow = locations.find((l) => l.code === DEFAULT_LOCATION_CODE);
-        if (!defaultRow) {
-          notifications.show({
-            color: 'red',
-            message: t('purchaseOrders.notifications.defaultLocationMissing'),
-          });
-          return;
-        }
-        locationCode = DEFAULT_LOCATION_CODE;
-        locationName = defaultRow.name;
-      }
-
       setLoading(true);
       const items: PurchaseOrderItem[] = rows.map((item) => {
         const packageCount = packageCountOf(item);
@@ -895,8 +838,8 @@ export function PurchaseOrderFormPage() {
             customerCode: values.customerCode.trim(),
             customerName: values.customerName.trim(),
             isIndividualCustomer: values.isIndividualCustomer,
-            locationCode,
-            locationName,
+            locationCode: DEFAULT_LOCATION_CODE,
+            locationName: DEFAULT_LOCATION_NAME,
             reference: values.reference.trim(),
             notes: values.notes.trim(),
             vendorNote: values.vendorNote.trim(),
@@ -943,7 +886,7 @@ export function PurchaseOrderFormPage() {
         setLoading(false);
       }
     },
-    [isEdit, id, locations, t, navigate, invalidateCache, copyFrom],
+    [isEdit, id, t, navigate, invalidateCache, copyFrom],
   );
 
   if (fetching) return null;
@@ -1090,18 +1033,6 @@ export function PurchaseOrderFormPage() {
                   />
                 )}
               </Stack>
-              {locationsEnabled && (
-                <Select
-                  label={t('purchaseOrders.form.locationLabel')}
-                  placeholder={t('purchaseOrders.form.locationPlaceholder')}
-                  data={locationSelectData}
-                  searchable
-                  withAsterisk
-                  value={values.locationCode || null}
-                  onChange={handleLocationSelect}
-                  error={form.errors.locationCode}
-                />
-              )}
               <DateField
                 label={t('purchaseOrders.form.orderDateLabel')}
                 withAsterisk

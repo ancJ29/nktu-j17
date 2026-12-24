@@ -1,11 +1,4 @@
-export type SyncedRegister =
-  | 'products'
-  | 'materials'
-  | 'vendors'
-  | 'customers'
-  | 'lookups'
-  | 'productInventory'
-  | 'materialInventory';
+export type SyncedRegister = 'products' | 'vendors' | 'customers' | 'lookups' | 'productInventory';
 
 export type SyncableStore = {
   getState: () => { initialized: boolean; revalidate: () => Promise<void> };

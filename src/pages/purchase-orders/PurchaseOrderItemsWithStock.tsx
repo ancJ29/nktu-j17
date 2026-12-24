@@ -9,7 +9,7 @@ export function PurchaseOrderItemsWithStock({
   mobile,
   ...props
 }: Omit<PurchaseOrderItemsProps, 'stockOf'> & { readonly mobile: boolean }) {
-  const stockOf = usePurchaseOrderLineStock(props.order);
+  const stockOf = usePurchaseOrderLineStock();
   const Lines = mobile ? PurchaseOrderItemsListMobile : PurchaseOrderItemsTableDesktop;
   return <Lines {...props} stockOf={stockOf} />;
 }

@@ -10,21 +10,19 @@ import {
   Text,
   UnstyledButton,
 } from '@mantine/core';
-import { IconBoxMultiple, IconMapPin } from '@tabler/icons-react';
+import { IconBoxMultiple } from '@tabler/icons-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { device } from '@credo/base-ui/utils';
 import { InlineTextareaField, type InlineEditLabels } from '@credo/base-ui/components';
 import type { InventoryLinkageSnapshotEntry, InventoryLinkageState, SalesOrderItem } from '@/types';
-import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types';
+import { DEFAULT_LOCATION_CODE } from '@/types';
 import { lookupLabelOf, useLookupV2Labels, useOpenInboundByProduct } from '@/hooks';
-import { useLocationStore } from '@/stores/useLocationStore';
 import { useProductInventoryStore } from '@/stores/useProductInventoryStore';
 import { useProductStore } from '@/stores/useProductStore';
 import {
   hasImagesForProducts,
   isExtraDeliveryQuantityAllowed,
-  isLocationsEnabled,
   isPricingManagementEnabled,
   perms,
 } from '@/utils/permission';
@@ -44,7 +42,6 @@ import { PRODUCT_SET_COLOR } from '@/config/misc';
 import { AVAILABILITY_INCLUDES_INCOMING } from '@/config/inventoryDisplayDefaults';
 
 const isMobile = device.isMobile;
-const locationsEnabled = isLocationsEnabled();
 const imagesEnabled = hasImagesForProducts();
 
 const showPrice = isPricingManagementEnabled() && perms.salesOrder.canViewPrice();
@@ -165,7 +162,6 @@ export function OrderItemsTable({
   );
 
   const products = useProductStore((s) => s.items);
-  const locations = useLocationStore((s) => s.items);
   const inventoryRows = useProductInventoryStore((s) => s.items);
   const inventoryInitialized = useProductInventoryStore((s) => s.initialized);
   const loadInventory = useProductInventoryStore((s) => s.loadAll);
@@ -182,20 +178,10 @@ export function OrderItemsTable({
     for (const p of products) m.set(p.code, p);
     return m;
   }, [products]);
-  const locationLabelByCode = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const l of locations) m.set(l.code, l.name || l.code);
-    return m;
-  }, [locations]);
   const inventoryByProduct = useMemo(() => indexInventoryByProduct(inventoryRows), [inventoryRows]);
 
   function getSku(productCode: string): string {
     return productByCode.get(productCode)?.extra?.sku ?? '';
-  }
-
-  function getLocationLabel(code: string | undefined): string {
-    if (!code || isDefaultLocation(code)) return t('common.labels.defaultLocation');
-    return locationLabelByCode.get(code) ?? code;
   }
 
   function getAvailable(productCode: string, locationCode: string | undefined): number | null {
@@ -410,19 +396,6 @@ export function OrderItemsTable({
                       }
                     />
                   )}
-                  {locationsEnabled && !pickingView && !isSetParent && (
-                    <FieldRow
-                      label={t('salesOrders.detail.fromLocation')}
-                      value={
-                        <Group gap={4} wrap="nowrap">
-                          <IconMapPin size={12} color="var(--mantine-color-dimmed)" />
-                          <Text size="sm" fw={500} component="span">
-                            {getLocationLabel(item.fromLocationCode)}
-                          </Text>
-                        </Group>
-                      }
-                    />
-                  )}
                   {showShortageAlert && !pickingView && available !== null && (
                     <>
                       <Divider variant="dashed" my="xs" />
@@ -495,9 +468,6 @@ export function OrderItemsTable({
             <Table.Th w={200}>{t('common.labels.productName')}</Table.Th>
             <Table.Th style={{ textAlign: 'center' }}>{t('salesOrders.detail.quantity')}</Table.Th>
             <Table.Th w={80}>{t('common.labels.unit')}</Table.Th>
-            {locationsEnabled && (
-              <Table.Th w={140}>{t('salesOrders.detail.fromLocation')}</Table.Th>
-            )}
             {!stockSettled && (
               <Table.Th style={{ textAlign: 'right' }} w={120}>
                 {t('salesOrders.detail.available')}
@@ -626,25 +596,6 @@ export function OrderItemsTable({
                   )}
                 </Table.Td>
                 <Table.Td c="dimmed">{lookupLabelOf(unitLabels, item.unit)}</Table.Td>
-                {locationsEnabled && (
-                  <Table.Td>
-                    {isSetParent ? (
-                      <Text size="sm" c="dimmed">
-                        —
-                      </Text>
-                    ) : (
-                      <Group gap={4} wrap="nowrap">
-                        <IconMapPin size={12} color="var(--mantine-color-dimmed)" />
-                        <Text
-                          size="sm"
-                          c={isDefaultLocation(item.fromLocationCode) ? 'dimmed' : undefined}
-                        >
-                          {getLocationLabel(item.fromLocationCode)}
-                        </Text>
-                      </Group>
-                    )}
-                  </Table.Td>
-                )}
                 {!stockSettled && (
                   <Table.Td style={{ textAlign: 'right' }}>
                     {available === null ? (

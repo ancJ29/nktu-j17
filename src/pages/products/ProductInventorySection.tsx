@@ -18,14 +18,13 @@ import { useOpenInboundForProduct } from '@/hooks';
 import { useInventorySection } from '@/hooks/useInventorySection';
 import { ProductInventoryFormModal } from '../product-inventory/ProductInventoryFormModal';
 import { ProductInventoryUpdateModal } from '../product-inventory/ProductInventoryUpdateModal';
-import { isLocationsEnabled, perms } from '@/utils/permission';
+import { perms } from '@/utils/permission';
 import { isNoInventoryProduct } from '@/utils/productSet';
 import { needsInventoryRecheck, readDrift } from '@/utils/inventoryDrift';
 
 const canEditInventory = perms.productInventory.canEdit();
 const canCreateInventory = perms.productInventory.canCreate();
 const canViewGoodsReceipts = perms.goodsReceipt.canView();
-const locationsEnabled = isLocationsEnabled();
 const MAX_DRAFT_CODES_IN_TOOLTIP = 5;
 
 type Props = {
@@ -57,7 +56,6 @@ export function ProductInventorySection({
     baseUnitLabel,
     hasMultipleUnits,
     unitLabels,
-    locationByCode,
     forceRefresh,
     isReady,
     update,
@@ -81,7 +79,6 @@ export function ProductInventorySection({
   const noInventory = isNoInventoryProduct(product);
 
   const canShowAddButton = canCreateInventory && !noInventory && rows.length === 0;
-  const canShowAddMoreRowButton = canCreateInventory && !noInventory && locationsEnabled;
 
   const minInv = product.extra?.minimumInventory?.value;
 
@@ -135,16 +132,6 @@ export function ProductInventorySection({
                         unit: baseUnitLabel,
                       })}
                     </Text>
-                    {locationsEnabled && (
-                      <>
-                        <Text size="xs" c="dimmed">
-                          ·
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {t('common.detail.inventoryTab.locationCount', { count: rows.length })}
-                        </Text>
-                      </>
-                    )}
                   </Group>
                 )}
                 {inboundEntry && inboundEntry.totalBase > 0 && (
@@ -196,16 +183,6 @@ export function ProductInventorySection({
                 )}
               </Stack>
             </Group>
-            {canShowAddMoreRowButton && (
-              <Button
-                variant="light"
-                size="compact-sm"
-                leftSection={<IconPlus size={14} />}
-                onClick={openCreate}
-              >
-                {t('common.actions.addEntry')}
-              </Button>
-            )}
           </Group>
 
           {noInventory && (
@@ -270,13 +247,10 @@ export function ProductInventorySection({
                 return (
                   <InventoryRowCard
                     key={row.id}
-                    locationCode={row.locationCode}
                     onHand={row.onHand}
                     baseUnit={baseUnit}
                     baseUnitLabel={baseUnitLabel}
                     unitLabels={unitLabels}
-                    locationsEnabled={locationsEnabled}
-                    locationName={locationByCode.get(row.locationCode)?.name}
                     onHandByUnit={row.extra?.onHandByUnit}
                     showBreakdown={hasMultipleUnits}
                     clickable={canEditInventory}
@@ -328,9 +302,7 @@ export function ProductInventorySection({
         onClose={update.close}
         row={update.activeRow}
         product={product}
-        contextLabel={
-          update.noLocation ? undefined : `${product.name} · ${update.contextLabel ?? ''}`
-        }
+        contextLabel={update.contextLabel && `${product.name} · ${update.contextLabel}`}
       />
 
       <ProductInventoryFormModal

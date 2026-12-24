@@ -18,7 +18,7 @@ import { DetailField } from '@/components/DetailField';
 import { useLookupV2Labels } from '@/hooks';
 import type { PurchaseOrder } from '@/types';
 import { formatDate } from '@/utils/dateFormat';
-import { isLocationsEnabled, isPricingManagementEnabled, perms } from '@/utils/permission';
+import { isPricingManagementEnabled, perms } from '@/utils/permission';
 import { ArrivalText } from './ArrivalText';
 import {
   PurchaseOrderItemsListMobile,
@@ -42,7 +42,6 @@ import { findPurchaseOrderStatus } from './purchaseOrderStatuses';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
 
 const isMobile = device.isMobile;
-const locationsEnabled = isLocationsEnabled();
 const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
 const showVendor = showPurchaseOrderVendor();
 
@@ -116,11 +115,6 @@ export function PurchaseOrderPreviewDrawer({ order, onClose, arrivals, employeeN
                 {reference && (
                   <DetailField label={t('purchaseOrders.form.referenceLabel')}>
                     {reference}
-                  </DetailField>
-                )}
-                {locationsEnabled && order.locationName && (
-                  <DetailField label={t('purchaseOrders.form.locationLabel')}>
-                    {order.locationName}
                   </DetailField>
                 )}
                 <DetailField label={t('purchaseOrders.form.vendorNoteLabel')}>

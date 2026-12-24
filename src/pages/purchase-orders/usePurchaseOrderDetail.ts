@@ -19,10 +19,8 @@ import {
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { purchaseOrderBundle } from '@/stores/usePurchaseOrderStore';
 import { featureFlags } from '@/utils/features';
-import { isLocationsEnabled, isPricingManagementEnabled, perms } from '@/utils/permission';
-import { useLocationStore } from '@/stores/useLocationStore';
+import { isPricingManagementEnabled, perms } from '@/utils/permission';
 import { useProductStore } from '@/stores/useProductStore';
-import { DEFAULT_LOCATION_CODE, isDefaultLocation } from '@/types';
 import { salesOrderOffered, salesOrderSeedFromPurchaseOrder } from './purchaseOrderSalesOrderSeed';
 import { useLinkedSalesOrder } from './useLinkedSalesOrder';
 import type {
@@ -251,8 +249,6 @@ export function usePurchaseOrderDetail(t: TFunction) {
     const copyFrom: PurchaseOrderCopyFrom = {
       vendorCode: order.vendorCode,
       vendorName: order.vendorName,
-      locationCode: order.locationCode,
-      locationName: order.locationName,
       currency: poCurrency(order),
       reference: order.reference ?? '',
       notes: order.notes ?? '',
@@ -282,18 +278,11 @@ export function usePurchaseOrderDetail(t: TFunction) {
     canCreateSalesOrder: perms.salesOrder.canCreate(),
   });
   const products = useProductStore((s) => s.items);
-  const locations = useLocationStore((s) => s.items);
   const handleMakeSalesOrder = useCallback(() => {
     if (!order) return;
-
-    const offered = new Set<string>();
-    if (isLocationsEnabled()) {
-      for (const l of locations) if (l.isActive) offered.add(l.code);
-      if (![...offered].some(isDefaultLocation)) offered.add(DEFAULT_LOCATION_CODE);
-    }
-    const seed = salesOrderSeedFromPurchaseOrder(order, products, offered);
+    const seed = salesOrderSeedFromPurchaseOrder(order, products);
     navigate(ROUTES.SALES_ORDERS.NEW, { state: { copyFrom: seed } });
-  }, [order, products, locations, navigate]);
+  }, [order, products, navigate]);
 
   const handleMakeReceipt = useCallback(() => {
     if (!order) return;

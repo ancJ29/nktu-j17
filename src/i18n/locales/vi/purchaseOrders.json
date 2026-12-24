@@ -99,8 +99,6 @@
     "itemsTitle": "Vật tư",
     "leadTimeLabel": "Thời gian giao hàng",
     "leadTimePlaceholder": "Chưa chọn",
-    "locationLabel": "Kho nhận",
-    "locationPlaceholder": "Chọn kho",
     "notesPlaceholder": "Ghi chú nội bộ — không in trên đơn",
     "orderDateLabel": "Ngày đặt hàng",
     "orderNumberAutoPlaceholder": "Tự cấp khi lưu",
@@ -142,7 +140,6 @@
     "cancelSuccess": "Đã hủy đơn",
     "createError": "Không tạo được đơn đặt hàng",
     "createSuccess": "Đã tạo đơn đặt hàng",
-    "defaultLocationMissing": "Thiếu kho mặc định",
     "fetchError": "Không tải được đơn đặt hàng",
     "outOfScope": "Bạn chỉ xem được đơn đặt hàng do mình tạo, phụ trách hoặc yêu cầu",
     "importEmpty": "File không có dòng hợp lệ",
@@ -202,7 +199,6 @@
   "validation": {
     "itemCodeUnitDuplicate": "Sản phẩm này đã có ở dòng khác cùng đơn vị tính",
     "itemsRequired": "Thêm ít nhất một dòng hàng",
-    "locationRequired": "Chọn kho",
     "notesRequired": "Vui lòng nhập ghi chú",
     "orderDateRequired": "Chọn ngày đặt hàng",
     "ready": {

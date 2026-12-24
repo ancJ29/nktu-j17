@@ -32,6 +32,14 @@ const canDelete = kind.canDelete();
 const canExport = perms.cashBook.canExport();
 
 const PRESETS: readonly CashBookPreset[] = ['thisWeek', 'thisMonth', 'lastMonth'];
+
+const PAGE_BOX = isMobile
+  ? undefined
+  : {
+      height: 'calc(100dvh - var(--app-shell-header-offset, 56px) - var(--mantine-spacing-sm) * 2)',
+      minHeight: 480,
+    };
+
 const rangeId = (r: CashBookRange) => `${r.from}|${r.to}`;
 
 const readMonths = (r: CashBookRange) =>
@@ -154,7 +162,7 @@ export function CashBookPage() {
   );
 
   return (
-    <Stack gap={isMobile ? 'md' : 'lg'} p="md">
+    <Stack gap={isMobile ? 'md' : 'lg'} p="md" style={PAGE_BOX}>
       <Group gap="sm" wrap="nowrap">
         <ThemeIcon size={38} radius="md" variant="light" color="primary">
           <IconCash size={20} stroke={1.75} />
@@ -197,6 +205,7 @@ export function CashBookPage() {
           onDelete={remove}
           actorName={actorName}
           loaded={loaded}
+          boundedBody={!isMobile}
           toolbar={
             canExport
               ? (ordered) => (

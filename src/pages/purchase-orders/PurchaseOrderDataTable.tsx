@@ -9,12 +9,7 @@ import { DataTable } from '@credo/base-ui/components';
 import type { DataTableColumnFilterConfig } from '@credo/base-ui/hooks';
 import { RecordRefLine } from '@/components/RecordRefLine';
 import { formatDate, formatDayMonth } from '@/utils/dateFormat';
-import {
-  isLocationsEnabled,
-  isPricingManagementEnabled,
-  perms,
-  tableDensity,
-} from '@/utils/permission';
+import { isPricingManagementEnabled, perms, tableDensity } from '@/utils/permission';
 import { findPurchaseOrderStatus } from './purchaseOrderStatuses';
 import { ArrivalText } from './ArrivalText';
 import { NO_CLAMP, PurchaseOrderPaymentState } from './PurchaseOrderPaymentState';
@@ -36,7 +31,6 @@ import { PurchaseOrderProducts } from './PurchaseOrderProducts';
 import { purchaseOrderProductsSummary } from './purchaseOrderProductsSummary';
 import { showPurchaseOrderVendor } from './purchaseOrderVendorAccess';
 
-const locationsEnabled = isLocationsEnabled();
 const showPrice = isPricingManagementEnabled() && perms.purchaseOrder.canViewPrice();
 const showVendor = showPurchaseOrderVendor();
 
@@ -134,11 +128,6 @@ export function PurchaseOrderDataTable({
                   <Text fz="sm" fw={500} lh={1.25}>
                     {item.vendorName || '—'}
                   </Text>
-                  {locationsEnabled && item.locationName && (
-                    <Text size="xs" c="dimmed" lineClamp={1}>
-                      {item.locationName}
-                    </Text>
-                  )}
                 </Stack>
               ),
             },
