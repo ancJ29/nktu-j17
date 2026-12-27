@@ -6,8 +6,7 @@
     "generateSalesOrder": "Generate sales order",
     "markConfirmed": "Customer confirmed",
     "markReady": "Mark as ready",
-    "new": "New quotation",
-    "sharePdf": "Share PDF"
+    "new": "New quotation"
   },
   "cancelConfirm": {
     "message": "Cancel this quotation? It will be locked and can no longer be edited or marked ready.",
@@ -107,10 +106,6 @@
   "sendConfirm": {
     "message": "Mark this quotation as ready to send to the customer. You can still edit it until the customer confirms. Continue?",
     "title": "Mark this quotation as ready?"
-  },
-  "share": {
-    "downloadedFallback": "Sharing isn't supported on this browser — the PDF was downloaded instead.",
-    "error": "Couldn't generate the PDF. Please try again."
   },
   "status": {
     "cancelled": "Cancelled",

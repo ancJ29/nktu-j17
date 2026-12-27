@@ -1,9 +1,8 @@
-import { appBrand, appConfig, featureFlags, forceRefreshConfig, themeConfig } from '@/config';
+import { appBrand, appConfig, forceRefreshConfig, themeConfig } from '@/config';
 import { ROUTES } from '@/constants/routes';
 import { useCurrentEmployee, useLanguageSync } from '@/hooks';
 import { isSignedIn, useAuthStore } from '@/stores/useAuthStore';
 import { useIsRoot } from '@/hooks/useIsRoot';
-import { sharedUserStorage, SharedStorageKey } from '@/utils/storage';
 import { cacheFlush } from '@/utils/appCache';
 import { EmployeeReadyGate } from './EmployeeReadyGate';
 import { LoadingFallback, MobileAppLayout as MobileAppLayoutUI } from '@credo/base-ui/components';
@@ -27,23 +26,13 @@ const logoSrc =
     : appConfig.app.logoDarkBgUrl || appConfig.app.logoUrl || '/logo-white.svg';
 
 export function MobileAppLayout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, loadProfile, isProfileLoaded } = useAuthStore();
 
   const signedIn = isSignedIn();
 
   useLanguageSync({ isProfileLoaded });
   useCurrentEmployee({ isProfileLoaded, email: user?.email });
-
-  const handleLanguageChange = useCallback(
-    async (languageCode: string) => {
-      sharedUserStorage.set(SharedStorageKey.LANGUAGE, languageCode);
-      await i18n.changeLanguage(languageCode);
-      cacheFlush();
-      reloadPage('language change');
-    },
-    [i18n],
-  );
 
   const getNavLabel = useCallback(
     (item: NavigationItem) => (item.labelKey ? t(item.labelKey, item.label) : item.label),
@@ -85,12 +74,6 @@ export function MobileAppLayout() {
       logoSrc={logoSrc}
       mainColor={themeConfig.mainColor}
       headerVariant={headerVariant}
-      languageSwitcher={{
-        languages: appConfig.languages,
-        currentLanguage: i18n.language,
-        onLanguageChange: handleLanguageChange,
-      }}
-      showLanguageSwitcher={featureFlags.common.languageSwitcher}
       morePath={ROUTES.MORE}
       showRefreshConfig={showRefreshConfig}
       onRefreshConfig={() => {
@@ -98,7 +81,6 @@ export function MobileAppLayout() {
       }}
       onClearCache={clearCache.open}
       labels={{
-        languageTooltip: t('common.labels.language'),
         accountTooltip: t('menu.profile'),
         menuReloadPage: t('menu.reloadPage'),
         menuRefreshConfig: t('menu.refreshConfig'),

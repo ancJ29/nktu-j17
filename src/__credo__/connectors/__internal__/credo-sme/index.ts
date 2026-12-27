@@ -6,46 +6,13 @@ import { targets, urls } from '../shared/config';
 import { registerStagePrefix } from '../shared/transport-state';
 import { CREDO_SME_ROUTES } from './routes';
 import type {
-  ArchiveCustomerRequest,
-  ArchiveCustomerResponse,
-  ArchiveProductRequest,
-  ArchiveProductResponse,
-  ArchiveVendorRequest,
-  ArchiveVendorResponse,
   AuthMintResponse,
-  CreateCustomerRequest,
-  CreateCustomerResponse,
-  CreateProductRequest,
-  CreateProductResponse,
   CreateLookupRequest,
   CreateLookupResponse,
-  CreateVendorRequest,
-  CreateVendorResponse,
   DeleteLookupRequest,
   DeleteLookupResponse,
-  GetAllCustomersRequest,
-  GetAllCustomersResponse,
-  GetAllProductInventoryRequest,
-  GetAllProductInventoryResponse,
-  GetAllProductsRequest,
-  GetAllProductsResponse,
   GetAllLookupsRequest,
   GetAllLookupsResponse,
-  ArchiveEmployeeRequest,
-  GenerateEmployeeLoginTokenRequest,
-  GenerateEmployeeLoginTokenResponse,
-  ArchiveEmployeeResponse,
-  CreateEmployeeRequest,
-  CreateEmployeeResponse,
-  GetAllEmployeesRequest,
-  GetAllEmployeesResponse,
-  GetEmployeeByIdResponse,
-  UpdateEmployeeLoginPasswordRequest,
-  UpdateEmployeeLoginPasswordResponse,
-  UpdateEmployeeRequest,
-  UpdateEmployeeResponse,
-  GetAllVendorsRequest,
-  GetAllVendorsResponse,
   GetAppConfigAdminResponse,
   GetMeNoChangeResponse,
   GetMeResponse,
@@ -56,8 +23,6 @@ import type {
   LogActivitiesResponse,
   LoginRequest,
   LoginWithTokenRequest,
-  ProvisionClientRequest,
-  ProvisionClientResponse,
   RemoveClientRequest,
   RemoveClientResponse,
   ChangeMyPasswordRequest,
@@ -66,49 +31,8 @@ import type {
   ReportPermissionMismatchResponse,
   SetAppConfigRequest,
   SetAppConfigResponse,
-  SetProductInventoryRequest,
-  SetProductInventoryResponse,
-  CreateGoodsReceiptRequest,
-  CreateGoodsReceiptResponse,
-  CreateDeliveryNoteRequest,
-  CreateDeliveryNoteResponse,
-  CreateSalesOrderRequest,
-  CreateSalesOrderResponse,
-  GetGoodsReceiptByIdResponse,
-  DeliveryNoteInventoryRequest,
-  DeliveryNoteInventoryResponse,
-  GetDeliveryNoteByIdResponse,
-  GetSalesOrderByIdResponse,
-  QuerySyncGoodsReceiptsRequest,
-  QuerySyncGoodsReceiptsResponse,
-  QuerySyncDeliveryNotesRequest,
-  QuerySyncDeliveryNotesResponse,
-  QuerySyncSalesOrdersRequest,
-  QuerySyncSalesOrdersResponse,
-  SalesOrderInventoryRequest,
-  SalesOrderInventoryResponse,
-  SetSalesOrderPaymentRequest,
-  SetSalesOrderPaymentResponse,
-  TransitionGoodsReceiptRequest,
-  TransitionGoodsReceiptResponse,
-  TransitionDeliveryNoteRequest,
-  TransitionDeliveryNoteResponse,
-  TransitionSalesOrderRequest,
-  TransitionSalesOrderResponse,
-  UpdateGoodsReceiptRequest,
-  UpdateGoodsReceiptResponse,
-  UpdateDeliveryNoteRequest,
-  UpdateDeliveryNoteResponse,
-  UpdateSalesOrderRequest,
-  UpdateSalesOrderResponse,
-  UpdateCustomerRequest,
-  UpdateCustomerResponse,
-  UpdateProductRequest,
-  UpdateProductResponse,
   UpdateLookupRequest,
   UpdateLookupResponse,
-  UpdateVendorRequest,
-  UpdateVendorResponse,
 } from './types';
 
 export * from './routes';
@@ -130,16 +54,7 @@ const ADMIN_CLIENT_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.ADMIN_CLIENT;
 const ADMIN_CONFIG_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.ADMIN_CONFIG;
 const AUTH_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.AUTH;
 const ACTIVITY_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.ACTIVITY;
-const EMPLOYEE_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.EMPLOYEE;
 const LOOKUP_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.LOOKUP;
-const VENDOR_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.VENDOR;
-const CUSTOMER_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.CUSTOMER;
-const PRODUCT_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.PRODUCT;
-const GOODS_RECEIPT_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.GOODS_RECEIPT;
-const SALES_ORDER_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.SALES_ORDER;
-const DELIVERY_NOTE_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.DELIVERY_NOTE;
-const PRODUCT_INVENTORY_ROUTES = CREDO_SME_ROUTES.SUB_ROUTES.PRODUCT_INVENTORY;
-
 const getBaseUrl = () => storages.baseUrl;
 
 const sessionHeaders = (): Record<string, string> => ({
@@ -173,57 +88,9 @@ const activityApi = createApiGroup({
   getBaseUrl,
 });
 
-const employeeApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.EMPLOYEE,
-  getBaseUrl,
-});
-
 const lookupApi = createApiGroup({
   storages,
   prefix: CREDO_SME_ROUTES.PREFIXES.LOOKUP,
-  getBaseUrl,
-});
-
-const vendorApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.VENDOR,
-  getBaseUrl,
-});
-
-const customerApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.CUSTOMER,
-  getBaseUrl,
-});
-
-const productApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.PRODUCT,
-  getBaseUrl,
-});
-
-const productInventoryApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.PRODUCT_INVENTORY,
-  getBaseUrl,
-});
-
-const goodsReceiptApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.GOODS_RECEIPT,
-  getBaseUrl,
-});
-
-const salesOrderApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.SALES_ORDER,
-  getBaseUrl,
-});
-
-const deliveryNoteApi = createApiGroup({
-  storages,
-  prefix: CREDO_SME_ROUTES.PREFIXES.DELIVERY_NOTE,
   getBaseUrl,
 });
 
@@ -262,11 +129,6 @@ export const credoSmeConnector = {
     storages.authId = authId;
     return credoSmeConnector;
   },
-
-  provisionClient: <TExtra = Record<string, unknown>>(request: ProvisionClientRequest<TExtra>) =>
-    adminClientApi<ProvisionClientResponse<TExtra>>(ADMIN_CLIENT_ROUTES.PROVISION, {
-      body: request,
-    }),
 
   listClients: <TExtra = Record<string, unknown>>() =>
     adminClientApi<ListClientsResponse<TExtra>>(ADMIN_CLIENT_ROUTES.LIST),
@@ -360,266 +222,6 @@ export const credoSmeConnector = {
   importBatchLookups: (request: ImportBatchLookupsRequest) =>
     lookupApi<ImportBatchLookupsResponse>(LOOKUP_ROUTES.IMPORT_BATCH, {
       body: request,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getAllVendors: (params?: GetAllVendorsRequest) =>
-    vendorApi<GetAllVendorsResponse>(VENDOR_ROUTES.GET_ALL, {
-      ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createVendor: (request: CreateVendorRequest) =>
-    vendorApi<CreateVendorResponse>(VENDOR_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateVendor: ({ id, ...body }: { id: string } & UpdateVendorRequest) =>
-    vendorApi<UpdateVendorResponse>(VENDOR_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  archiveVendor: ({ id, ...body }: { id: string } & ArchiveVendorRequest) =>
-    vendorApi<ArchiveVendorResponse>(VENDOR_ROUTES.ARCHIVE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getAllEmployees: (params?: GetAllEmployeesRequest) =>
-    employeeApi<GetAllEmployeesResponse>(EMPLOYEE_ROUTES.GET_ALL, {
-      ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getEmployeeById: ({ id }: { id: string }) =>
-    employeeApi<GetEmployeeByIdResponse>(EMPLOYEE_ROUTES.GET_BY_ID, {
-      params: { id },
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createEmployee: (request: CreateEmployeeRequest) =>
-    employeeApi<CreateEmployeeResponse>(EMPLOYEE_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateEmployee: ({ id, ...body }: { id: string } & UpdateEmployeeRequest) =>
-    employeeApi<UpdateEmployeeResponse>(EMPLOYEE_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  archiveEmployee: ({ id, ...body }: { id: string } & ArchiveEmployeeRequest) =>
-    employeeApi<ArchiveEmployeeResponse>(EMPLOYEE_ROUTES.ARCHIVE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateEmployeeLoginPassword: ({
-    id,
-    ...body
-  }: { id: string } & Omit<UpdateEmployeeLoginPasswordRequest, 'id'>) =>
-    employeeApi<UpdateEmployeeLoginPasswordResponse>(EMPLOYEE_ROUTES.UPDATE_LOGIN_PASSWORD, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  generateEmployeeLoginToken: ({
-    id,
-    ...body
-  }: { id: string } & Omit<GenerateEmployeeLoginTokenRequest, 'id'>) =>
-    employeeApi<GenerateEmployeeLoginTokenResponse>(EMPLOYEE_ROUTES.GENERATE_LOGIN_TOKEN, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getAllCustomers: (params?: GetAllCustomersRequest) =>
-    customerApi<GetAllCustomersResponse>(CUSTOMER_ROUTES.GET_ALL, {
-      ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createCustomer: (request: CreateCustomerRequest) =>
-    customerApi<CreateCustomerResponse>(CUSTOMER_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateCustomer: ({ id, ...body }: { id: string } & UpdateCustomerRequest) =>
-    customerApi<UpdateCustomerResponse>(CUSTOMER_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  archiveCustomer: ({ id, ...body }: { id: string } & ArchiveCustomerRequest) =>
-    customerApi<ArchiveCustomerResponse>(CUSTOMER_ROUTES.ARCHIVE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getAllProducts: (params?: GetAllProductsRequest) =>
-    productApi<GetAllProductsResponse>(PRODUCT_ROUTES.GET_ALL, {
-      ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createProduct: (request: CreateProductRequest) =>
-    productApi<CreateProductResponse>(PRODUCT_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateProduct: ({ id, ...body }: { id: string } & UpdateProductRequest) =>
-    productApi<UpdateProductResponse>(PRODUCT_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  archiveProduct: ({ id, ...body }: { id: string } & ArchiveProductRequest) =>
-    productApi<ArchiveProductResponse>(PRODUCT_ROUTES.ARCHIVE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getAllProductInventory: (params?: GetAllProductInventoryRequest) =>
-    productInventoryApi<GetAllProductInventoryResponse>(PRODUCT_INVENTORY_ROUTES.GET_ALL, {
-      ...(params?.hash !== undefined ? { queryParams: { hash: params.hash } } : {}),
-      extraHeaders: sessionHeaders(),
-    }),
-
-  setProductInventory: ({ itemId, ...body }: { itemId: string } & SetProductInventoryRequest) =>
-    productInventoryApi<SetProductInventoryResponse>(PRODUCT_INVENTORY_ROUTES.SET, {
-      params: { itemId },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  querySyncGoodsReceipts: (body: QuerySyncGoodsReceiptsRequest) =>
-    goodsReceiptApi<QuerySyncGoodsReceiptsResponse>(GOODS_RECEIPT_ROUTES.QUERY_SYNC, {
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getGoodsReceiptById: ({ id }: { id: string }) =>
-    goodsReceiptApi<GetGoodsReceiptByIdResponse>(GOODS_RECEIPT_ROUTES.GET_BY_ID, {
-      params: { id },
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createGoodsReceipt: (body: CreateGoodsReceiptRequest) =>
-    goodsReceiptApi<CreateGoodsReceiptResponse>(GOODS_RECEIPT_ROUTES.CREATE, {
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateGoodsReceipt: ({ id, ...body }: { id: string } & UpdateGoodsReceiptRequest) =>
-    goodsReceiptApi<UpdateGoodsReceiptResponse>(GOODS_RECEIPT_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  transitionGoodsReceipt: ({ id, ...body }: { id: string } & TransitionGoodsReceiptRequest) =>
-    goodsReceiptApi<TransitionGoodsReceiptResponse>(GOODS_RECEIPT_ROUTES.TRANSITION, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  querySyncSalesOrders: (body: QuerySyncSalesOrdersRequest) =>
-    salesOrderApi<QuerySyncSalesOrdersResponse>(SALES_ORDER_ROUTES.QUERY_SYNC, {
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getSalesOrderById: ({ id }: { id: string }) =>
-    salesOrderApi<GetSalesOrderByIdResponse>(SALES_ORDER_ROUTES.GET_BY_ID, {
-      params: { id },
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createSalesOrder: (body: CreateSalesOrderRequest) =>
-    salesOrderApi<CreateSalesOrderResponse>(SALES_ORDER_ROUTES.CREATE, {
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateSalesOrder: ({ id, ...body }: { id: string } & UpdateSalesOrderRequest) =>
-    salesOrderApi<UpdateSalesOrderResponse>(SALES_ORDER_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  transitionSalesOrder: ({ id, ...body }: { id: string } & TransitionSalesOrderRequest) =>
-    salesOrderApi<TransitionSalesOrderResponse>(SALES_ORDER_ROUTES.TRANSITION, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  salesOrderInventory: ({ id, ...body }: { id: string } & SalesOrderInventoryRequest) =>
-    salesOrderApi<SalesOrderInventoryResponse>(SALES_ORDER_ROUTES.INVENTORY, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  setSalesOrderPayment: ({ id, ...body }: { id: string } & SetSalesOrderPaymentRequest) =>
-    salesOrderApi<SetSalesOrderPaymentResponse>(SALES_ORDER_ROUTES.PAYMENT, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  querySyncDeliveryNotes: (body: QuerySyncDeliveryNotesRequest) =>
-    deliveryNoteApi<QuerySyncDeliveryNotesResponse>(DELIVERY_NOTE_ROUTES.QUERY_SYNC, {
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  getDeliveryNoteById: ({ id }: { id: string }) =>
-    deliveryNoteApi<GetDeliveryNoteByIdResponse>(DELIVERY_NOTE_ROUTES.GET_BY_ID, {
-      params: { id },
-      extraHeaders: sessionHeaders(),
-    }),
-
-  createDeliveryNote: (body: CreateDeliveryNoteRequest) =>
-    deliveryNoteApi<CreateDeliveryNoteResponse>(DELIVERY_NOTE_ROUTES.CREATE, {
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  updateDeliveryNote: ({ id, ...body }: { id: string } & UpdateDeliveryNoteRequest) =>
-    deliveryNoteApi<UpdateDeliveryNoteResponse>(DELIVERY_NOTE_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  transitionDeliveryNote: ({ id, ...body }: { id: string } & TransitionDeliveryNoteRequest) =>
-    deliveryNoteApi<TransitionDeliveryNoteResponse>(DELIVERY_NOTE_ROUTES.TRANSITION, {
-      params: { id },
-      body,
-      extraHeaders: sessionHeaders(),
-    }),
-
-  deliveryNoteInventory: ({ id, ...body }: { id: string } & DeliveryNoteInventoryRequest) =>
-    deliveryNoteApi<DeliveryNoteInventoryResponse>(DELIVERY_NOTE_ROUTES.INVENTORY, {
-      params: { id },
-      body,
       extraHeaders: sessionHeaders(),
     }),
 };

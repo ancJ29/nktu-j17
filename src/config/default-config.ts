@@ -31,24 +31,13 @@ export const DEFAULT_LANGUAGES: Language[] = [
 
 export const DEFAULT_LANGUAGE = 'vi';
 
-export const DEFAULT_LANGUAGE_SWITCHER = true;
-
-export const DEFAULT_ENABLE_PDF_SHARING = false;
-
 export const DEFAULT_ENABLE_STATS = false;
-
-export const DEFAULT_NOTIFY_NEW_VERSION = false;
-
-export const DEFAULT_TABLE_DENSITY: 'comfortable' | 'compact' = 'comfortable';
 
 export const DEFAULT_EMPLOYEE_FEATURES: CMngtEmployeeFeatures = {
   enabled: true,
-  email: false,
-  position: false,
   department: true,
   allowLogin: true,
   bulkImport: true,
-  avatar: false,
   startDate: false,
   address: false,
   dateOfBirth: false,
@@ -64,7 +53,6 @@ export const DEFAULT_EMPLOYEE_FEATURES: CMngtEmployeeFeatures = {
     { value: 'manager', label: { en: 'Manager', vi: 'Quản lý' } },
     // cspell:enable
   ],
-  positionOptions: [],
 };
 
 export const DEFAULT_PRODUCT_FEATURES: ProductFeatures = {
@@ -73,8 +61,6 @@ export const DEFAULT_PRODUCT_FEATURES: ProductFeatures = {
   codePadLength: 4,
   priceManagement: true,
   bulkImport: true,
-  technicalSpecs: true,
-  barcode: true,
   images: true,
 
   hideFromInventoryList: false,
@@ -92,7 +78,6 @@ export const DEFAULT_SALES_ORDER_FEATURES: CMngtSalesOrderFeatures = {
     { value: 'truck', label: { en: 'Truck delivery', vi: 'Xe tải' } },
     { value: 'freight', label: { en: 'Freight carrier', vi: 'Chành xe' } },
   ],
-  tagOptions: [],
   statusOptions: [
     {
       value: 'draft',

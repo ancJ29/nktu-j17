@@ -32,8 +32,6 @@ export const C_SSO_ROUTES = {
     ADMIN: {
       ENSURE_KEYPAIRS: { PATH: '/ensure-keypairs', METHOD: 'POST' },
       ENSURE_SERVICE: { PATH: '/ensure-service', METHOD: 'POST' },
-      ADD_SERVICE: { PATH: '/config/services', METHOD: 'POST' },
-      ADD_CONFIG_RECORD: { PATH: '/config', METHOD: 'POST' },
       DELETE_SERVICE: { PATH: '/delete-service', METHOD: 'POST' },
       DISABLE_SERVICE: { PATH: '/disable-service', METHOD: 'POST' },
     },

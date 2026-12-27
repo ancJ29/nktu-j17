@@ -8,7 +8,6 @@ import type { GoodsReceipt, GoodsReceiptExtra } from '@/types';
 import { DataTable } from '@credo/base-ui/components';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import { findStatus } from './goodsReceiptStatuses';
-import { tableDensity } from '@/utils/permission';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { useColumnWidths } from '@/hooks/useColumnWidths';
 
@@ -162,7 +161,6 @@ export function GoodsReceiptDataTable({ receipts, isLoading, viewportRef, onShow
       resizableColumns={resizableColumns}
       withIndex
       noActions
-      density={tableDensity()}
       maxHeight="calc(100vh - 250px)"
       viewportRef={viewportRef}
       data={receipts as (GoodsReceipt & Record<string, unknown>)[]}

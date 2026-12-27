@@ -9,8 +9,6 @@ export type SalesOrderStatusBadgeVariant = {
 
   showBillingBadges: boolean;
 
-  showTags: boolean;
-
   statusBadgeSize?: 'xs' | 'sm' | 'md';
 };
 
@@ -20,7 +18,6 @@ export const DEFAULT_SALES_ORDER_STATUS_BADGE_VARIANT: SalesOrderStatusBadgeVari
   showDeliveryKindBadge: true,
   deliveryMethodBadge: 'outline',
   showBillingBadges: true,
-  showTags: true,
 };
 
 export const NKTU_SALES_ORDER_STATUS_BADGE_VARIANT: SalesOrderStatusBadgeVariant = {
@@ -29,7 +26,6 @@ export const NKTU_SALES_ORDER_STATUS_BADGE_VARIANT: SalesOrderStatusBadgeVariant
   showDeliveryKindBadge: false,
   deliveryMethodBadge: 'externalOnly',
   showBillingBadges: false,
-  showTags: false,
   statusBadgeSize: 'md',
 };
 

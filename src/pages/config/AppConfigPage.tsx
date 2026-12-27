@@ -8,18 +8,14 @@ import {
   DEFAULT_DELIVERY_REQUEST_FEATURES,
   DEFAULT_DISPLAY_SETTINGS,
   DEFAULT_EMPLOYEE_FEATURES,
-  DEFAULT_ENABLE_PDF_SHARING,
   DEFAULT_ENABLE_STATS,
   DEFAULT_GOODS_RECEIPT_FEATURES,
   DEFAULT_TRANSPORT_ORDER_FEATURES,
   DEFAULT_LANGUAGE,
-  DEFAULT_LANGUAGE_SWITCHER,
   DEFAULT_LANGUAGES,
   DEFAULT_LAYOUT,
-  DEFAULT_NOTIFY_NEW_VERSION,
   DEFAULT_PRODUCT_FEATURES,
   DEFAULT_SALES_ORDER_FEATURES,
-  DEFAULT_TABLE_DENSITY,
   DEFAULT_THEME,
   DEFAULT_TRANSLATIONS,
   DEFAULT_VENDOR_FEATURES,
@@ -147,7 +143,6 @@ import {
   reconcileTransitions,
   SalesOrderConfigInvariantAlert,
   SalesOrderStatusOptionEditor,
-  SalesOrderTagOptionEditor,
   SCHEMA_DEFAULT_ACTIVITY_LOG_FEATURES,
   SCHEMA_DEFAULT_AUTH,
   SCHEMA_DEFAULT_CUSTOMER_FEATURES,
@@ -268,15 +263,7 @@ export function ConfigEditor({
   const [languages, setLanguages] = useState<Language[]>(DEFAULT_CONFIG.languages);
   const [defaultLanguage, setDefaultLanguage] = useState(DEFAULT_CONFIG.defaultLanguage);
   const [navigation, setNavigation] = useState<NavigationConfig>(DEFAULT_CONFIG.navigation);
-  const [languageSwitcher, setLanguageSwitcher] = useState(
-    DEFAULT_CONFIG.features.common.languageSwitcher,
-  );
-  const [enablePdfSharing, setEnablePdfSharing] = useState(
-    DEFAULT_CONFIG.features.common.enablePdfSharing,
-  );
   const [enableStats, setEnableStats] = useState(DEFAULT_CONFIG.features.common.enableStats);
-  const [notifyNewVersion, setNotifyNewVersion] = useState(DEFAULT_NOTIFY_NEW_VERSION);
-  const [tableDensity, setTableDensity] = useState(DEFAULT_TABLE_DENSITY);
   const [employeeFeatures, setEmployeeFeatures] = useState<CMngtEmployeeFeatures>(
     DEFAULT_CONFIG.features.employees,
   );
@@ -413,14 +400,7 @@ export function ConfigEditor({
           mobile: stripHiddenNavItems(navigation.mobile),
         },
         features: {
-          common: {
-            darkMode: DEFAULT_CONFIG.features.common.darkMode,
-            languageSwitcher,
-            enablePdfSharing,
-            enableStats,
-            notifyNewVersion,
-            tableDensity,
-          },
+          common: { enableStats },
           employees: employeeFeatures,
           permissionManagement: permMngtFeatures,
           activityLog: activityLogFeatures,
@@ -457,11 +437,7 @@ export function ConfigEditor({
       languages,
       defaultLanguage,
       navigation,
-      languageSwitcher,
-      enablePdfSharing,
       enableStats,
-      notifyNewVersion,
-      tableDensity,
       employeeFeatures,
       permMngtFeatures,
       activityLogFeatures,
@@ -499,15 +475,7 @@ export function ConfigEditor({
     setLanguages(cfg.languages ?? DEFAULT_CONFIG.languages);
     setDefaultLanguage(cfg.defaultLanguage ?? DEFAULT_CONFIG.defaultLanguage);
     setNavigation(cfg.navigation ?? DEFAULT_CONFIG.navigation);
-    setLanguageSwitcher(
-      cfg.features?.common?.languageSwitcher ?? DEFAULT_CONFIG.features.common.languageSwitcher,
-    );
-    setEnablePdfSharing(
-      cfg.features?.common?.enablePdfSharing ?? DEFAULT_CONFIG.features.common.enablePdfSharing,
-    );
     setEnableStats(cfg.features?.common?.enableStats ?? DEFAULT_CONFIG.features.common.enableStats);
-    setNotifyNewVersion(cfg.features?.common?.notifyNewVersion ?? DEFAULT_NOTIFY_NEW_VERSION);
-    setTableDensity(cfg.features?.common?.tableDensity ?? DEFAULT_TABLE_DENSITY);
     setEmployeeFeatures({ ...SCHEMA_DEFAULT_EMPLOYEE_FEATURES, ...cfg.features?.employees });
     setPermMngtFeatures({
       ...SCHEMA_DEFAULT_PERM_MNGT_FEATURES,
@@ -759,10 +727,7 @@ export function ConfigEditor({
   const collapseAll = useCallback(() => setOpenSections(new Set()), []);
 
   const resetAll = useCallback(() => {
-    setLanguageSwitcher(DEFAULT_LANGUAGE_SWITCHER);
-    setEnablePdfSharing(DEFAULT_ENABLE_PDF_SHARING);
     setEnableStats(DEFAULT_ENABLE_STATS);
-    setNotifyNewVersion(DEFAULT_NOTIFY_NEW_VERSION);
     setAuth(DEFAULT_AUTH);
     setEmployeeFeatures(DEFAULT_EMPLOYEE_FEATURES);
     setPermMngtFeatures(SCHEMA_DEFAULT_PERM_MNGT_FEATURES);
@@ -786,16 +751,12 @@ export function ConfigEditor({
     setNavigation(defaultNavigation);
     setTranslations(DEFAULT_TRANSLATIONS);
     setDisplaySettings(DEFAULT_DISPLAY_SETTINGS);
-    setTableDensity(DEFAULT_TABLE_DENSITY);
     setCompanyInfo(DEFAULT_COMPANY_INFOS);
   }, []);
 
   const resetAppInfo = useCallback(() => {
     setAppInfo(DEFAULT_APP_INFO);
-    setLanguageSwitcher(DEFAULT_LANGUAGE_SWITCHER);
-    setEnablePdfSharing(DEFAULT_ENABLE_PDF_SHARING);
     setEnableStats(DEFAULT_ENABLE_STATS);
-    setNotifyNewVersion(DEFAULT_NOTIFY_NEW_VERSION);
   }, []);
   const resetAuth = useCallback(() => setAuth(DEFAULT_AUTH), []);
   const resetEmployees = useCallback(() => setEmployeeFeatures(DEFAULT_EMPLOYEE_FEATURES), []);
@@ -874,23 +835,13 @@ export function ConfigEditor({
   }, []);
   const resetNavigation = useCallback(() => setNavigation(defaultNavigation), []);
   const resetTranslations = useCallback(() => setTranslations(DEFAULT_TRANSLATIONS), []);
-  const resetDisplaySettings = useCallback(() => {
-    setDisplaySettings(DEFAULT_DISPLAY_SETTINGS);
-    setTableDensity(DEFAULT_TABLE_DENSITY);
-  }, []);
+  const resetDisplaySettings = useCallback(() => setDisplaySettings(DEFAULT_DISPLAY_SETTINGS), []);
   const resetCompanyInfo = useCallback(() => setCompanyInfo(DEFAULT_COMPANY_INFOS), []);
 
   const eqDefault = (a: unknown, b: unknown) => Object.keys(deepDiff(a, b)).length === 0;
   const sectionIsDefault: Partial<Record<SectionKey, boolean>> = {
-    appInfo:
-      eqDefault(appInfo, DEFAULT_APP_INFO) &&
-      eqDefault(languageSwitcher, DEFAULT_LANGUAGE_SWITCHER) &&
-      eqDefault(enablePdfSharing, DEFAULT_ENABLE_PDF_SHARING) &&
-      eqDefault(enableStats, DEFAULT_ENABLE_STATS) &&
-      eqDefault(notifyNewVersion, DEFAULT_NOTIFY_NEW_VERSION),
-    displaySettings:
-      eqDefault(displaySettings, DEFAULT_DISPLAY_SETTINGS) &&
-      eqDefault(tableDensity, DEFAULT_TABLE_DENSITY),
+    appInfo: eqDefault(appInfo, DEFAULT_APP_INFO) && eqDefault(enableStats, DEFAULT_ENABLE_STATS),
+    displaySettings: eqDefault(displaySettings, DEFAULT_DISPLAY_SETTINGS),
     companyInfo: eqDefault(companyInfo, DEFAULT_COMPANY_INFOS),
     layout: eqDefault(layout, DEFAULT_LAYOUT),
     theme: eqDefault(themeConfig, DEFAULT_THEME),
@@ -1005,16 +956,10 @@ export function ConfigEditor({
             <AppInfoSection
               app={appInfo}
               version={version}
-              languageSwitcher={languageSwitcher}
-              enablePdfSharing={enablePdfSharing}
               enableStats={enableStats}
-              notifyNewVersion={notifyNewVersion}
               onChange={setAppInfo}
               onVersionChange={setVersion}
-              onLanguageSwitcherChange={setLanguageSwitcher}
-              onEnablePdfSharingChange={setEnablePdfSharing}
               onEnableStatsChange={setEnableStats}
-              onNotifyNewVersionChange={setNotifyNewVersion}
             />
           </CollapsibleSection>
 
@@ -1030,12 +975,7 @@ export function ConfigEditor({
             onToggle={toggleSection}
             onReset={resetDisplaySettings}
           >
-            <DisplaySettingsSection
-              settings={displaySettings}
-              tableDensity={tableDensity}
-              onChange={setDisplaySettings}
-              onTableDensityChange={setTableDensity}
-            />
+            <DisplaySettingsSection settings={displaySettings} onChange={setDisplaySettings} />
           </CollapsibleSection>
 
           <CollapsibleSection
@@ -1317,22 +1257,6 @@ export function ConfigEditor({
                 checked={productsFeatures.bulkImport}
                 onChange={(checked) =>
                   setProductsFeatures({ ...productsFeatures, bulkImport: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Technical Specs"
-                description="When enabled, the technical specs card (net weight, packaging, shelf life, calories, origin, storage) is shown on the product detail page."
-                checked={productsFeatures.technicalSpecs}
-                onChange={(checked) =>
-                  setProductsFeatures({ ...productsFeatures, technicalSpecs: checked })
-                }
-              />
-              <FeatureToggleRow
-                label="Barcode"
-                description="When enabled, the barcode card is shown on product detail and form pages, and new products get an auto-generated barcode."
-                checked={productsFeatures.barcode}
-                onChange={(checked) =>
-                  setProductsFeatures({ ...productsFeatures, barcode: checked })
                 }
               />
               <FeatureToggleRow
@@ -1685,13 +1609,6 @@ export function ConfigEditor({
                     }
                     languages={languages}
                     label="Delivery Method Options"
-                  />
-                  <SalesOrderTagOptionEditor
-                    options={salesOrdersFeatures.tagOptions ?? []}
-                    onChange={(opts) =>
-                      setSalesOrdersFeatures({ ...salesOrdersFeatures, tagOptions: opts })
-                    }
-                    languages={languages}
                   />
                   <MultiSelect
                     label="PIC Departments"

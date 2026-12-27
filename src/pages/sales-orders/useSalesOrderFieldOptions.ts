@@ -2,11 +2,9 @@ import {
   getSalesOrderStatusOptions,
   getSalesOrderStatusTransitions,
   getSalesOrderDeliveryMethodOptions,
-  getSalesOrderTagOptions,
   resolveStatusOptions,
   createStatusResolver,
   resolveOptions,
-  resolveTagOptions,
   createOptionLabelResolver,
 } from '@/utils/permission';
 
@@ -18,7 +16,6 @@ const DEFAULT_DELIVERY_METHODS = [
 
 const statusOptionsCfg = getSalesOrderStatusOptions();
 const deliveryMethodOptionsCfg = getSalesOrderDeliveryMethodOptions();
-const tagOptionsCfg = getSalesOrderTagOptions();
 
 const effectiveDmCfg =
   deliveryMethodOptionsCfg.length > 0 ? deliveryMethodOptionsCfg : DEFAULT_DELIVERY_METHODS;
@@ -29,5 +26,4 @@ export const salesOrderFieldOptions = {
   statusTransitions: getSalesOrderStatusTransitions(),
   deliveryMethodOptions: resolveOptions(effectiveDmCfg),
   resolveDeliveryMethod: createOptionLabelResolver(resolveOptions(effectiveDmCfg)),
-  tagOptions: resolveTagOptions(tagOptionsCfg),
 };

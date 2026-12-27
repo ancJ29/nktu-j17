@@ -4,26 +4,18 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/constants/routes';
-import {
-  hasAvatarForEmployees,
-  hasDepartmentForEmployees,
-  hasPositionForEmployees,
-} from '@/utils/permission';
+import { hasDepartmentForEmployees } from '@/utils/permission';
 import { PhoneNumber } from '@credo/base-ui/components';
 import { ActiveBadge } from '@/components/badges';
-import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import type { Employee } from '@/types';
 
 type EmployeeCardListProps = {
   readonly employees: Employee[];
   readonly isLoading?: boolean;
   readonly resolveDepartment?: (value: string | undefined | null) => string;
-  readonly resolvePosition?: (value: string | undefined | null) => string;
 };
 
-const hasPosition = hasPositionForEmployees();
 const hasDepartment = hasDepartmentForEmployees();
-const hasAvatar = hasAvatarForEmployees();
 
 function EmployeeCardSkeleton() {
   return (
@@ -44,7 +36,6 @@ export function EmployeeCardList({
   employees,
   isLoading,
   resolveDepartment,
-  resolvePosition,
 }: EmployeeCardListProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -86,12 +77,6 @@ export function EmployeeCardList({
               ? resolveDepartment(emp.department)
               : emp.department
             : null;
-        const positionLabel =
-          hasPosition && emp.position
-            ? resolvePosition
-              ? resolvePosition(emp.position)
-              : emp.position
-            : null;
 
         const work = emp.phone?.trim() || '';
         const personal = emp.extra?.personalPhoneNumber?.trim() || '';
@@ -106,15 +91,6 @@ export function EmployeeCardList({
             style={{ cursor: 'pointer' }}
           >
             <Group justify="space-between" wrap="nowrap" align="flex-start">
-              {hasAvatar && (
-                <EmployeeAvatar
-                  name={emp.name}
-                  imageUrl={emp.extra?.profileImage}
-                  size={40}
-                  initialSize="16px"
-                  style={{ flexShrink: 0 }}
-                />
-              )}
               <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
                 <Text fw={700} size="md" truncate>
                   {emp.name}
@@ -123,12 +99,6 @@ export function EmployeeCardList({
                 {departmentLabel && (
                   <Text size="xs" c="dimmed" truncate>
                     {t('common.labels.department')}: {departmentLabel}
-                  </Text>
-                )}
-
-                {positionLabel && (
-                  <Text size="xs" c="dimmed" truncate>
-                    {t('common.labels.position')}: {positionLabel}
                   </Text>
                 )}
 

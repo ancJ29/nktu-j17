@@ -1,15 +1,9 @@
 {
-  "customersV2": "Customers",
-  "deliveryNotesV2": "Delivery Notes",
   "employeeOrg": "Organization",
-  "goodsReceiptsV2": "Goods Receipts",
   "lookupsV2": "Meta-data",
   "partners": "Partners",
   "payments": "Debt reconciliation",
   "productCatalog": "Product Catalog",
-  "productsV2": "Products",
   "report": "Reports",
-  "salesOrdersV2": "Sales Orders",
-  "vendorsV2": "Vendors",
   "warehouse": "Warehouse"
 }

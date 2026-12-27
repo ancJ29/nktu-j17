@@ -1,7 +1,7 @@
 import type { StorageAdapter } from '../core/types.js';
 import { generateId } from '@credo/kits/string';
 import { NotFoundError } from '../core/errors.js';
-import { findWithVersionCheck } from '../core/record-helpers.js';
+import { findWithVersionCheck, loadItemsByKeys } from '../core/record-helpers.js';
 import {
   loadPartition,
   savePartition,
@@ -11,6 +11,7 @@ import {
   getPeriodRange,
   extractPeriodFromId,
   type PartitionSyncResult,
+  buildPartitionKey,
 } from '../core/partitioned.js';
 import {
   validateCreateInput,
@@ -74,14 +75,13 @@ export function createDeliveryRequestModule(config: DeliveryRequestModuleConfig)
       }
       if (idsByPeriod.size === 0) return [];
 
-      const partitions = await Promise.all(
-        Array.from(idsByPeriod, ([period, wanted]) =>
-          loadPartition<DeliveryRequest>(storage, serviceCode, keyPrefix, scope, period).then(
-            (items) => items.filter((r) => wanted.has(r.id)),
-          ),
-        ),
+      const buckets = Array.from(idsByPeriod);
+      const partitions = await loadItemsByKeys<DeliveryRequest>(
+        storage,
+        serviceCode,
+        buckets.map(([period]) => buildPartitionKey(keyPrefix, scope, period)),
       );
-      return partitions.flat();
+      return buckets.flatMap(([, wanted], i) => partitions[i]!.filter((r) => wanted.has(r.id)));
     },
 
     async create(scope: string, input: CreateDeliveryRequestInput): Promise<DeliveryRequest> {

@@ -9,14 +9,13 @@ import type { SalesOrder, Employee } from '@/types';
 import { DataTable, type DataTableColumn } from '@credo/base-ui/components';
 import type { DataTableColumnFilterConfig } from '@credo/base-ui/hooks';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
-import type { ResolvedStatusOption, ResolvedTagOption } from '@/utils/permission';
+import type { ResolvedStatusOption } from '@/utils/permission';
 import {
   getPricingVatRate,
   isPricingManagementEnabled,
   isSuggestedDeliveryDateAllowed,
   isWarehouseStaffAllowed,
   perms,
-  tableDensity,
 } from '@/utils/permission';
 import { SalesOrderStatusBadgeBase } from '@/components/sales-orders/SalesOrderStatusBadgeBase';
 import { RecordRefLine } from '@/components/RecordRefLine';
@@ -80,7 +79,6 @@ type SalesOrderDataTableProps = {
   readonly resolveStatus: (value: string | undefined | null) => ResolvedStatusOption;
   readonly resolveDeliveryMethod: (value: string | undefined | null) => string;
   readonly employees: Employee[];
-  readonly tagOptions: ResolvedTagOption[];
   readonly sortField?: string;
   readonly onSortChange?: (field: string) => void;
 
@@ -124,7 +122,6 @@ export function SalesOrderDataTable({
   resolveStatus,
   resolveDeliveryMethod,
   employees,
-  tagOptions,
   sortField,
   onSortChange,
   selectable = false,
@@ -369,7 +366,6 @@ export function SalesOrderDataTable({
           extra={item.extra ?? {}}
           resolveStatus={resolveStatus}
           resolveDeliveryMethod={resolveDeliveryMethod}
-          tagOptions={tagOptions}
           variant={statusBadgeVariant}
         />
       ),
@@ -795,7 +791,6 @@ export function SalesOrderDataTable({
     fullNameById,
     resolveStatus,
     resolveDeliveryMethod,
-    tagOptions,
     selectable,
     selectedIds,
     onToggleRow,
@@ -843,7 +838,7 @@ export function SalesOrderDataTable({
       fitStoredWidths
       withIndex
       noActions
-      density={narrow ? 'compact' : tableDensity()}
+      density={narrow ? 'compact' : 'comfortable'}
       maxHeight="calc(100vh - 250px)"
       viewportRef={viewportRef}
       data={orders as (SalesOrder & Record<string, unknown>)[]}

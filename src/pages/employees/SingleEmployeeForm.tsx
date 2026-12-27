@@ -27,22 +27,17 @@ import {
   hasAddressForEmployees,
   hasDateOfBirthForEmployees,
   hasDepartmentForEmployees,
-  hasEmailForEmployees,
-  hasPositionForEmployees,
   hasStartDateForEmployees,
   isDriverDepartment,
   hasDriverProfileForEmployees,
 } from '@/utils/permission';
 import { featureFlags } from '@/utils/features';
-import { useIsRoot } from '@/hooks/useIsRoot';
 import { useTruckAssetStore } from '@/stores/useTruckAssetStore';
 import { useEmployeeFieldOptions } from './useEmployeeFieldOptions';
 import { isInternal } from '@/config/env';
 import { Form } from '@/components/Form';
 
-const hasEmail = hasEmailForEmployees();
 const hasDepartment = hasDepartmentForEmployees();
-const hasPosition = hasPositionForEmployees();
 const hasStartDate = hasStartDateForEmployees();
 const hasAddress = hasAddressForEmployees();
 const hasDateOfBirth = hasDateOfBirthForEmployees();
@@ -92,8 +87,7 @@ export function SingleEmployeeForm({
   onCancel,
 }: SingleEmployeeFormProps) {
   const { t } = useTranslation();
-  const { departmentOptions, positionOptions } = useEmployeeFieldOptions();
-  const isRootUser = useIsRoot();
+  const { departmentOptions } = useEmployeeFieldOptions();
 
   const isDriver = driverProfileEnabled && isDriverDepartment(form.values.department);
 
@@ -109,25 +103,6 @@ export function SingleEmployeeForm({
         .map((a) => ({ value: a.id, label: a.extra?.plateNumber || a.code })),
     [truckAssets],
   );
-
-  const positionField = hasPosition ? (
-    positionOptions.length > 0 ? (
-      <Select
-        label={t('common.labels.position')}
-        placeholder={t('employees.form.positionPlaceholder')}
-        data={positionOptions}
-        searchable
-        clearable
-        {...form.getInputProps('position')}
-      />
-    ) : (
-      <TextInput
-        label={t('common.labels.position')}
-        placeholder={t('employees.form.positionPlaceholder')}
-        {...form.getInputProps('position')}
-      />
-    )
-  ) : null;
 
   const departmentField = hasDepartment ? (
     departmentOptions.length > 0 ? (
@@ -182,19 +157,9 @@ export function SingleEmployeeForm({
             {...form.getInputProps('code')}
           />
         </SimpleGrid>
-        {hasEmail && (
-          <TextInput
-            label={t('common.labels.email')}
-            placeholder={t('employees.form.emailPlaceholder')}
-            disabled={isEditMode && !isRootUser}
-            description={isEditMode && !isRootUser ? t('employees.form.emailRootOnly') : undefined}
-            {...form.getInputProps('email')}
-          />
-        )}
-        {(hasDepartment || hasPosition) && (
+        {hasDepartment && (
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             {departmentField}
-            {positionField}
           </SimpleGrid>
         )}
         {(hasStartDate || hasDateOfBirth) && (

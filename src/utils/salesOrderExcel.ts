@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 import type { Customer, SalesOrder } from '@/types';
-import type { ResolvedStatusOption, ResolvedTagOption } from '@/utils/permission';
+import type { ResolvedStatusOption } from '@/utils/permission';
 import { formatDate } from '@/utils/dateFormat';
 import { resolveSalesOrderCustomerName } from '@/utils/customerDisplay';
 import {
@@ -16,7 +16,6 @@ export type SalesOrderExportOptions = {
   employeeNames: ReadonlyMap<string, string>;
 
   getCustomerByCode: (code: string) => Customer | undefined;
-  tagOptions: ReadonlyArray<ResolvedTagOption>;
 
   pricingEnabled?: boolean;
 
@@ -30,7 +29,6 @@ export const exportSalesOrdersToExcel = (
     resolveStatus,
     resolveDeliveryMethod,
     employeeNames,
-    tagOptions,
     getCustomerByCode,
     pricingEnabled = true,
     warehouseStaffEnabled = false,
@@ -109,9 +107,6 @@ export const exportSalesOrdersToExcel = (
   const yes = isVietnamese ? 'Có' : 'Yes';
   const no = '';
 
-  const tagLabelByValue = new Map<string, string>();
-  for (const tag of tagOptions) tagLabelByValue.set(tag.value, tag.label);
-
   const dataRows = orders.map((o) => {
     const e = o.extra ?? {};
     const cells: Record<ColumnKey, string | number> = {
@@ -127,7 +122,7 @@ export const exportSalesOrdersToExcel = (
       ),
       totalAmount: typeof o.totalAmount === 'number' ? o.totalAmount : 0,
       urgent: e.isUrgent ? yes : no,
-      tags: (e.tags ?? []).map((v) => tagLabelByValue.get(v) ?? v).join('; '),
+      tags: (e.tags ?? []).join('; '),
       cancelled: e.cancellation ? yes : no,
       notes: o.notes ?? '',
     };

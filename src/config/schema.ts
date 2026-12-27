@@ -24,19 +24,6 @@ const CMngtNavigationConfigSchema = z.object({
   mobile: z.array(CMngtNavigationItemSchema),
 });
 
-const CMngtNavigationItemV2Schema = CMngtNavigationItemSchema.extend({
-  hiddenForDepartments: z.array(z.string()).optional(),
-
-  visibleForEmployeeIds: z.array(z.string()).optional(),
-  get subs() {
-    return z.array(CMngtNavigationItemV2Schema).optional();
-  },
-});
-
-const CMngtNavigationV2Schema = z.object({
-  pc: z.array(CMngtNavigationItemV2Schema),
-});
-
 const TranslatableSchema = z.record(z.string(), z.string());
 
 const OptionSchema = z.object({
@@ -69,14 +56,9 @@ const EmployeesFeaturesSchema = z
     enabled: z.boolean().default(true),
 
     selfManage: z.boolean().default(false),
-
-    v2: z.boolean().default(false),
-    email: z.boolean().default(false),
-    position: z.boolean().default(false),
     department: z.boolean().default(false),
     allowLogin: z.boolean().default(false),
     bulkImport: z.boolean().default(false),
-    avatar: z.boolean().default(false),
     startDate: z.boolean().default(false),
     address: z.boolean().default(false),
     dateOfBirth: z.boolean().default(false),
@@ -85,18 +67,13 @@ const EmployeesFeaturesSchema = z
     codePrefix: z.string().default('EMP-'),
     codePadLength: z.number().int().min(0).max(12).default(4),
     departmentOptions: z.array(DepartmentOptionSchema).default([]),
-    positionOptions: z.array(OptionSchema).default([]),
   })
   .default({
     enabled: true,
     selfManage: false,
-    v2: false,
-    email: false,
-    position: false,
     department: false,
     allowLogin: false,
     bulkImport: false,
-    avatar: false,
     startDate: false,
     address: false,
     dateOfBirth: false,
@@ -104,7 +81,6 @@ const EmployeesFeaturesSchema = z
     driverDepartments: [],
     codePrefix: 'EMP-',
     codePadLength: 4,
-    positionOptions: [],
     departmentOptions: [],
   });
 
@@ -175,160 +151,6 @@ const VendorFeaturesSchema = z
     codePadLength: 4,
   });
 
-const VendorsV2FeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    simpleMode: z.boolean().default(true),
-    codePrefix: z.string().default('VND-'),
-    codePadLength: z.number().int().min(0).max(12).default(4),
-
-    listColumns: z.array(z.string()).default([]),
-
-    hiddenColumns: z.array(z.string()).default([]),
-  })
-  .default({
-    enabled: false,
-    simpleMode: true,
-    codePrefix: 'VND-',
-    codePadLength: 4,
-    listColumns: [],
-    hiddenColumns: [],
-  });
-
-const CustomersV2FeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    simpleMode: z.boolean().default(true),
-    codePrefix: z.string().default('CST-'),
-    codePadLength: z.number().int().min(0).max(12).default(4),
-
-    listColumns: z.array(z.string()).default([]),
-    hiddenColumns: z.array(z.string()).default([]),
-  })
-  .default({
-    enabled: false,
-    simpleMode: true,
-    codePrefix: 'CST-',
-    codePadLength: 4,
-    listColumns: [],
-    hiddenColumns: [],
-  });
-
-const ProductsV2FeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    simpleMode: z.boolean().default(true),
-    codePrefix: z.string().default('PRD-'),
-    codePadLength: z.number().int().min(0).max(12).default(4),
-    priceManagement: z.boolean().default(false),
-    productPhoto: z.boolean().default(false),
-
-    inventory: z.boolean().default(false),
-
-    incomingColumn: z.boolean().default(false),
-    incomingReceipts: z.boolean().default(false),
-
-    outgoingOrders: z.boolean().default(false),
-
-    listColumns: z.array(z.string()).default([]),
-    hiddenColumns: z.array(z.string()).default([]),
-  })
-  .default({
-    enabled: false,
-    simpleMode: true,
-    codePrefix: 'PRD-',
-    codePadLength: 4,
-    priceManagement: false,
-    productPhoto: false,
-    inventory: false,
-    incomingColumn: false,
-    incomingReceipts: false,
-    outgoingOrders: false,
-    listColumns: [],
-    hiddenColumns: [],
-  });
-
-const GoodsReceiptsV2FeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    defaultRangeDays: z.number().int().min(1).max(92).default(14),
-
-    codePrefix: z.string().default('GR-'),
-    codePadLength: z.number().int().min(0).max(12).default(3),
-
-    statusFlow: z.unknown().optional(),
-
-    customFields: z.unknown().optional(),
-
-    listColumns: z.array(z.string()).default([]),
-
-    hiddenColumns: z.array(z.string()).default([]),
-
-    defaultListStatuses: z.array(z.string()).default([]),
-  })
-  .default({
-    enabled: false,
-    defaultRangeDays: 14,
-    codePrefix: 'GR-',
-    codePadLength: 3,
-    defaultListStatuses: [],
-    listColumns: [],
-    hiddenColumns: [],
-  });
-
-const SalesOrdersV2FeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    defaultRangeDays: z.number().int().min(1).max(92).default(14),
-    codePrefix: z.string().default('SO-'),
-    codePadLength: z.number().int().min(0).max(12).default(3),
-    statusFlow: z.unknown().optional(),
-    customFields: z.unknown().optional(),
-    listColumns: z.array(z.string()).default([]),
-    hiddenColumns: z.array(z.string()).default([]),
-    defaultListStatuses: z.array(z.string()).default([]),
-
-    paymentTracking: z.boolean().default(false),
-
-    autoCompleteOnFullDelivery: z.boolean().default(false),
-  })
-  .default({
-    enabled: false,
-    defaultRangeDays: 14,
-    codePrefix: 'SO-',
-    codePadLength: 3,
-    defaultListStatuses: [],
-    listColumns: [],
-    hiddenColumns: [],
-    paymentTracking: false,
-    autoCompleteOnFullDelivery: false,
-  });
-
-const DeliveryNotesV2FeaturesSchema = z
-  .object({
-    enabled: z.boolean().default(false),
-    defaultRangeDays: z.number().int().min(1).max(92).default(14),
-    codePrefix: z.string().default('DN-'),
-    codePadLength: z.number().int().min(0).max(12).default(3),
-    statusFlow: z.unknown().optional(),
-    customFields: z.unknown().optional(),
-    listColumns: z.array(z.string()).default([]),
-    hiddenColumns: z.array(z.string()).default([]),
-    defaultListStatuses: z.array(z.string()).default([]),
-
-    deliveryPhotoRequired: z.boolean().default(true),
-  })
-  .default({
-    enabled: false,
-    defaultRangeDays: 14,
-    codePrefix: 'DN-',
-    codePadLength: 3,
-    defaultListStatuses: [],
-    listColumns: [],
-    hiddenColumns: [],
-    deliveryPhotoRequired: true,
-  });
-
 const LookupFeaturesSchema = z
   .object({
     enabled: z.boolean().default(false),
@@ -344,8 +166,6 @@ const ProductFeaturesSchema = z
     priceManagement: z.boolean().default(false),
     bulkImport: z.boolean().default(false),
 
-    technicalSpecs: z.boolean().default(true),
-    barcode: z.boolean().default(true),
     images: z.boolean().default(true),
 
     hideFromInventoryList: z.boolean().default(false),
@@ -356,8 +176,6 @@ const ProductFeaturesSchema = z
     codePadLength: 4,
     priceManagement: false,
     bulkImport: false,
-    technicalSpecs: true,
-    barcode: true,
     images: true,
     hideFromInventoryList: false,
   });
@@ -407,13 +225,8 @@ const DeliveryRequestStatusOptionSchema = OptionSchema.extend({
   capabilities: z.array(StatusCapabilityBindingSchema).default([]),
 });
 
-const TagOptionSchema = OptionSchema.extend({
-  color: z.string(),
-});
-
 export type SalesOrderStatusOption = z.infer<typeof SalesOrderStatusOptionSchema>;
 export type DeliveryRequestStatusOption = z.infer<typeof DeliveryRequestStatusOptionSchema>;
-export type TagOption = z.infer<typeof TagOptionSchema>;
 export type TransportOrderStatusOptionConfig = z.infer<typeof TransportOrderStatusOptionSchema>;
 
 const SalesOrderFeaturesSchema = z
@@ -425,7 +238,6 @@ const SalesOrderFeaturesSchema = z
 
     statusTransitions: z.record(z.string(), z.array(z.string())).default({}),
     deliveryMethodOptions: z.array(OptionSchema).default([]),
-    tagOptions: z.array(TagOptionSchema).default([]),
 
     deliveryPackageSizeOptions: z.array(z.string()).default([]),
 
@@ -458,7 +270,6 @@ const SalesOrderFeaturesSchema = z
     statusOptions: [],
     statusTransitions: {},
     deliveryMethodOptions: [],
-    tagOptions: [],
     deliveryPackageSizeOptions: [],
     defaultListStatuses: [],
     picDepartments: [],
@@ -645,29 +456,13 @@ const DisplaySettingsSchema = z
     dateTimeFormat: 'HH:mm DD/MM/YYYY',
   });
 
-const COMMON_FEATURE_DEFAULTS = {
-  darkMode: false,
-  languageSwitcher: true,
-  enablePdfSharing: false,
-  enableStats: false,
-  notifyNewVersion: false,
-  tableDensity: 'comfortable',
-} as const;
+const COMMON_FEATURE_DEFAULTS = { enableStats: false } as const;
 
 const FeaturesSchema = z
   .object({
     common: z
       .object({
-        darkMode: z.boolean().default(false),
-        languageSwitcher: z.boolean().default(true),
-
-        enablePdfSharing: z.boolean().default(false),
-
         enableStats: z.boolean().default(false),
-
-        notifyNewVersion: z.boolean().default(false),
-
-        tableDensity: z.enum(['comfortable', 'compact']).default('comfortable'),
       })
       /**
        * **Its own default, like every sibling block has.** The object-level
@@ -688,12 +483,6 @@ const FeaturesSchema = z
     products: ProductFeaturesSchema,
     customers: CustomerFeaturesSchema,
     vendors: VendorFeaturesSchema,
-    vendorsV2: VendorsV2FeaturesSchema,
-    customersV2: CustomersV2FeaturesSchema,
-    productsV2: ProductsV2FeaturesSchema,
-    goodsReceiptsV2: GoodsReceiptsV2FeaturesSchema,
-    salesOrdersV2: SalesOrdersV2FeaturesSchema,
-    deliveryNotesV2: DeliveryNotesV2FeaturesSchema,
     salesOrders: SalesOrderFeaturesSchema,
     quotations: QuotationFeaturesSchema,
     deliveryRequests: DeliveryRequestFeaturesSchema,
@@ -725,12 +514,6 @@ const FeaturesSchema = z
     oilTanks: ModuleFeaturesSchema.parse({}),
     customers: CustomerFeaturesSchema.parse({}),
     vendors: VendorFeaturesSchema.parse({}),
-    vendorsV2: VendorsV2FeaturesSchema.parse({}),
-    customersV2: CustomersV2FeaturesSchema.parse({}),
-    productsV2: ProductsV2FeaturesSchema.parse({}),
-    goodsReceiptsV2: GoodsReceiptsV2FeaturesSchema.parse({}),
-    salesOrdersV2: SalesOrdersV2FeaturesSchema.parse({}),
-    deliveryNotesV2: DeliveryNotesV2FeaturesSchema.parse({}),
     salesOrders: SalesOrderFeaturesSchema.parse({}),
     quotations: QuotationFeaturesSchema.parse({}),
     deliveryRequests: DeliveryRequestFeaturesSchema.parse({}),
@@ -790,7 +573,6 @@ export const CMngtAppConfigSchema = CredoAppConfigSchema.extend({
   permissions: PartialPermissionsSchema,
 
   navigation: CMngtNavigationConfigSchema,
-  navigationV2: CMngtNavigationV2Schema.optional(),
 });
 
 export const defaultAppConfig = CMngtAppConfigSchema.parse({

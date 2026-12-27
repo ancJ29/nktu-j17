@@ -29,17 +29,13 @@ export const PERMISSION_MODULES = [
     actions: [
       { key: 'canTransitionStatus', label: 'Change status' },
       { key: 'canCancel', label: 'Cancel' },
-
       { key: 'canManagePayment', label: 'Record payments' },
     ],
   },
   {
     key: 'deliveryRequest',
     label: 'Delivery Note',
-    actions: [
-      { key: 'canConfirmDelivered', label: 'Confirm delivered' },
-      { key: 'canCancel', label: 'Cancel' },
-    ],
+    actions: [],
   },
   {
     key: 'goodsReceipt',

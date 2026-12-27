@@ -12,7 +12,7 @@ import {
   Text,
   Tooltip,
 } from '@mantine/core';
-import { IconPlus, IconRefresh, IconSettings, IconTrash, IconUsers } from '@tabler/icons-react';
+import { IconRefresh, IconSettings, IconTrash, IconUsers } from '@tabler/icons-react';
 import type { CredoSmeClientConfig } from '@credo/connectors/types';
 import { SectionCard } from '@/components/SectionCard';
 
@@ -21,7 +21,6 @@ export function ClientsTable({
   loading,
   loadError,
   onRefresh,
-  onAdd,
   onConfigure,
   onDelete,
 }: {
@@ -29,7 +28,6 @@ export function ClientsTable({
   loading: boolean;
   loadError: string | null;
   onRefresh: () => void;
-  onAdd: () => void;
   onConfigure: (client: CredoSmeClientConfig) => void;
   onDelete: (client: CredoSmeClientConfig) => void;
 }) {
@@ -40,9 +38,6 @@ export function ClientsTable({
       padding="md"
       actions={
         <Group gap="xs" wrap="nowrap">
-          <Button size="compact-sm" leftSection={<IconPlus size={14} />} onClick={onAdd}>
-            Add client
-          </Button>
           <Tooltip label="Refresh" withArrow>
             <ActionIcon variant="subtle" onClick={onRefresh} loading={loading}>
               <IconRefresh size={16} />

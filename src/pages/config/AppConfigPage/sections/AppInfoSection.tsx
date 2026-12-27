@@ -7,29 +7,17 @@ import type { AppInfo } from '../types';
 export const AppInfoSection = memo(function AppInfoSection({
   app,
   version,
-  languageSwitcher,
-  enablePdfSharing,
   enableStats,
-  notifyNewVersion,
   onChange,
   onVersionChange,
-  onLanguageSwitcherChange,
-  onEnablePdfSharingChange,
   onEnableStatsChange,
-  onNotifyNewVersionChange,
 }: {
   app: AppInfo;
   version: string;
-  languageSwitcher: boolean;
-  enablePdfSharing: boolean;
   enableStats: boolean;
-  notifyNewVersion: boolean;
   onChange: (app: AppInfo) => void;
   onVersionChange: (v: string) => void;
-  onLanguageSwitcherChange: (v: boolean) => void;
-  onEnablePdfSharingChange: (v: boolean) => void;
   onEnableStatsChange: (v: boolean) => void;
-  onNotifyNewVersionChange: (v: boolean) => void;
 }) {
   return (
     <Stack gap="sm">
@@ -135,48 +123,6 @@ export const AppInfoSection = memo(function AppInfoSection({
         justify="space-between"
         p="xs"
         style={{ borderRadius: 'var(--mantine-radius-sm)' }}
-        bg={languageSwitcher ? undefined : 'var(--mantine-color-default-hover)'}
-        wrap="nowrap"
-      >
-        <Box style={{ flex: 1, minWidth: 0 }}>
-          <Text fz="sm" fw={500}>
-            Language Switcher
-          </Text>
-          <Text fz="xs" c="dimmed">
-            Show language switcher in the header
-          </Text>
-        </Box>
-        <Switch
-          checked={languageSwitcher}
-          onChange={(e) => onLanguageSwitcherChange(e.currentTarget.checked)}
-          style={{ flexShrink: 0 }}
-        />
-      </Group>
-      <Group
-        justify="space-between"
-        p="xs"
-        style={{ borderRadius: 'var(--mantine-radius-sm)' }}
-        bg={enablePdfSharing ? undefined : 'var(--mantine-color-default-hover)'}
-        wrap="nowrap"
-      >
-        <Box style={{ flex: 1, minWidth: 0 }}>
-          <Text fz="sm" fw={500}>
-            Share PDF
-          </Text>
-          <Text fz="xs" c="dimmed">
-            Show the &quot;Share PDF&quot; button on quotations (native share sheet / download)
-          </Text>
-        </Box>
-        <Switch
-          checked={enablePdfSharing}
-          onChange={(e) => onEnablePdfSharingChange(e.currentTarget.checked)}
-          style={{ flexShrink: 0 }}
-        />
-      </Group>
-      <Group
-        justify="space-between"
-        p="xs"
-        style={{ borderRadius: 'var(--mantine-radius-sm)' }}
         bg={enableStats ? undefined : 'var(--mantine-color-default-hover)'}
         wrap="nowrap"
       >
@@ -191,28 +137,6 @@ export const AppInfoSection = memo(function AppInfoSection({
         <Switch
           checked={enableStats}
           onChange={(e) => onEnableStatsChange(e.currentTarget.checked)}
-          style={{ flexShrink: 0 }}
-        />
-      </Group>
-      <Group
-        justify="space-between"
-        p="xs"
-        style={{ borderRadius: 'var(--mantine-radius-sm)' }}
-        bg={notifyNewVersion ? undefined : 'var(--mantine-color-default-hover)'}
-        wrap="nowrap"
-      >
-        <Box style={{ flex: 1, minWidth: 0 }}>
-          <Text fz="sm" fw={500}>
-            New Version Notice
-          </Text>
-          <Text fz="xs" c="dimmed">
-            Announce a newly deployed version with a toast. Off (the default) does not stop the
-            update — the app just updates silently instead of asking.
-          </Text>
-        </Box>
-        <Switch
-          checked={notifyNewVersion}
-          onChange={(e) => onNotifyNewVersionChange(e.currentTarget.checked)}
           style={{ flexShrink: 0 }}
         />
       </Group>

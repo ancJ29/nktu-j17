@@ -77,7 +77,7 @@ Unlike v2, this connector **does** read `shared/config.ts`:
 
 - `urls['activityLogger']` — the nginx gateway in front of the v1 service.
 - `targets['activityLogger']` — its `x-target` routing value
-  (`activity-logger` / `-stg` / `-ridge`). Restored on 2026-08-18 with this
+  (`activity-logger` / `-stg`). Restored on 2026-08-18 with this
   rollback: without it the gateway falls through to its default upstream and
   answers something that is not this service.
 

@@ -245,27 +245,6 @@ export type RegisterClientResponse<TExtra = Record<string, unknown>> = BaseMutat
   clientConfig: ClientConfig<TExtra>;
 };
 
-export type ProvisionClientRequest<TExtra = Record<string, unknown>> = BaseMutationRequest & {
-  clientServiceCode: string;
-  clientName: string;
-  description?: string;
-  contactEmail?: string;
-  domains: string[];
-  rootEmail: string;
-
-  rootPassword?: string;
-
-  ssoAdminAccessKey: string;
-  extra?: TExtra;
-};
-export type ProvisionClientResponse<TExtra = Record<string, unknown>> = BaseMutationResponse & {
-  clientConfig: ClientConfig<TExtra>;
-  ssoServiceCode: string;
-  operatorAccessKey: string;
-  rootEmail: string;
-  rootPassword: string;
-};
-
 export type ListClientsResponse<TExtra = Record<string, unknown>> = {
   success: boolean;
   clients: ClientConfig<TExtra>[];
@@ -393,77 +372,6 @@ export type DeleteOperationLogResponse = {
   message: string;
 };
 
-export type GenericRecord<TExtra = Record<string, unknown>> = {
-  id: string;
-
-  recordType: string;
-
-  targetId?: string;
-
-  targetCode?: string;
-
-  recordDate: DateTimeInput;
-  extra: TExtra;
-  createdAt: DateTimeInput;
-  updatedAt: DateTimeInput;
-  version: string;
-};
-
-export type QueryGenericRecordsRequest = {
-  recordType: string;
-  fromPeriod?: string;
-  toPeriod?: string;
-};
-export type QueryGenericRecordsResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  records: GenericRecord<TExtra>[];
-};
-
-export type QueryGenericRecordsSyncRequest = PartitionedQuerySyncRequest & {
-  recordType: string;
-};
-export type QueryGenericRecordsSyncResponse<TExtra = Record<string, unknown>> =
-  PartitionedQuerySyncResponse<GenericRecord<TExtra>>;
-
-export type CreateGenericRecordRequest<TExtra = Record<string, unknown>> = {
-  recordType: string;
-  targetId?: string;
-  targetCode?: string;
-  recordDate: DateTimeInput;
-  extra?: TExtra;
-};
-export type CreateGenericRecordResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  record: GenericRecord<TExtra>;
-};
-
-export type UpdateGenericRecordRequest<TExtra = Record<string, unknown>> = {
-  id: string;
-
-  recordType: string;
-  period: string;
-  version: string;
-  recordDate?: DateTimeInput;
-  targetCode?: string;
-  extra?: TExtra;
-};
-export type UpdateGenericRecordResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  record: GenericRecord<TExtra>;
-};
-
-export type DeleteGenericRecordRequest = {
-  id: string;
-
-  recordType: string;
-  period: string;
-  version: string;
-};
-export type DeleteGenericRecordResponse = {
-  success: boolean;
-  message: string;
-};
-
 export type ProductInventory<TExtra = Record<string, unknown>> = {
   id: string;
   itemCode: string;
@@ -541,100 +449,19 @@ export type UpdateProductInventoryResponse<TExtra = Record<string, unknown>> =
 export type DeleteProductInventoryRequest = BaseItemMutationRequest;
 export type DeleteProductInventoryResponse = BaseDeleteResponse;
 
-export type LookupItem<TExtra = Record<string, unknown>> = {
-  id: string;
-  category: string;
-  value: string;
-  label: string;
-  sortOrder: number;
-  isActive: boolean;
-  extra: TExtra;
-  createdAt: DateTimeInput;
-  updatedAt: DateTimeInput;
-  version: string;
-};
-
-export type GetAllLookupsRequest = {
-  hash?: string;
-};
-export type GetAllLookupsResponse<TExtra = Record<string, unknown>> =
-  | { success: true; changed: true; lookups: LookupItem<TExtra>[]; hash?: string | undefined }
-  | { success: true; changed: false; hash?: string | undefined };
-
-export type SearchLookupsRequest = BaseSearchRequest & {
-  category?: string;
-};
-export type SearchLookupsResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  lookups: LookupItem<TExtra>[];
-};
-
-export type GetLookupsByCategoryRequest = {
-  category: string;
-};
-export type GetLookupsByCategoryResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  lookups: LookupItem<TExtra>[];
-};
-
-export type GetLookupByIdRequest = {
-  id: string;
-};
-export type GetLookupByIdResponse<TExtra = Record<string, unknown>> = {
-  success: boolean;
-  lookup: LookupItem<TExtra>;
-};
-
-export type CreateLookupRequest<TExtra = Record<string, unknown>> = BaseMutationRequest & {
-  category: string;
-  value: string;
-  label: string;
-  sortOrder?: number;
-  extra?: TExtra;
-};
-export type CreateLookupResponse<TExtra = Record<string, unknown>> = BaseMutationResponse & {
-  lookup: LookupItem<TExtra>;
-};
-
-export type ImportBatchLookupsRequest<TExtra = Record<string, unknown>> = BaseImportBatchRequest<
-  CreateLookupRequest<TExtra>
->;
-export type ImportBatchLookupsResponse<TExtra = Record<string, unknown>> = BaseImportBatchResponse<
-  LookupItem<TExtra>
->;
-
-export type UpdateLookupRequest<TExtra = Record<string, unknown>> = BaseItemMutationRequest & {
-  value?: string;
-  label?: string;
-  sortOrder?: number;
-  isActive?: boolean;
-  extra?: TExtra;
-};
-export type UpdateLookupResponse<TExtra = Record<string, unknown>> = BaseMutationResponse & {
-  lookup: LookupItem<TExtra>;
-};
-
-export type DeleteLookupRequest = BaseItemMutationRequest;
-export type DeleteLookupResponse<TExtra = Record<string, unknown>> = BaseDeleteResponse & {
-  lookup: LookupItem<TExtra>;
-};
-
 export type MasterDataHashes = {
   employees?: string;
   products?: string;
-  lookups?: string;
 };
 
 export type MasterDataEntities = {
   employees?: Employee[];
   products?: Product[];
-  lookups?: LookupItem[];
 };
 
 export type GetAllMasterDataRequest = {
   employeesHash?: string;
   productsHash?: string;
-  lookupsHash?: string;
 };
 
 export type GetAllMasterDataResponse =

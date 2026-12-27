@@ -103,8 +103,7 @@
     "customerCount": "{{count}} khách hàng",
     "more": "Thêm",
     "selectDateRange": "Chọn khoảng thời gian",
-    "statusCount": "{{count}} trạng thái",
-    "vendorCount": "{{count}} nhà cung cấp"
+    "statusCount": "{{count}} trạng thái"
   },
   "form": {
     "isActiveLabel": "Hoạt động",
@@ -115,11 +114,9 @@
     "address": "Địa chỉ",
     "addresses": "Địa chỉ",
     "assignedTo": "Người phụ trách",
-    "barcode": "Mã vạch",
     "basicInfo": "Thông tin cơ bản",
     "category": "Danh mục",
     "code": "Mã",
-    "contact": "Liên lạc",
     "copied": "Đã sao chép",
     "createdAt": "Ngày tạo",
     "customer": "Khách hàng",
@@ -127,7 +124,6 @@
     "deliveryAddress": "Địa chỉ giao hàng",
     "department": "Phòng ban",
     "description": "Mô tả",
-    "email": "Email",
     "home": "Trang chủ",
     "inventory": "Tồn kho",
     "language": "Ngôn ngữ",
@@ -136,7 +132,6 @@
     "name": "Tên",
     "onHand": "Tồn kho",
     "phone": "Điện thoại",
-    "position": "Chức vụ",
     "primaryContact": "Liên hệ chính",
     "product": "Sản phẩm",
     "productInventory": "Tồn kho sản phẩm",
@@ -158,19 +153,12 @@
     "message": "Không tìm thấy dữ liệu bạn đang tìm kiếm. Có thể đã bị xóa hoặc không tồn tại.",
     "title": "Không tìm thấy dữ liệu"
   },
-  "pickers": {
-    "inactive": "(ngừng hoạt động)"
-  },
   "secondaryStatus": {
     "all": "Tất cả",
     "filterPlaceholder": "Lọc theo trạng thái",
     "mustOrder": "Cần nhập",
     "ok": "OK",
     "outOfStock": "Hết hàng"
-  },
-  "transitions": {
-    "noPermission": "Bạn không có quyền chuyển trạng thái ở bước này.",
-    "onlyDepartments": "Chỉ {{departments}} mới chuyển được trạng thái ở bước này."
   },
   "validation": {
     "codeNoWhitespace": "Mã không được chứa khoảng trắng",

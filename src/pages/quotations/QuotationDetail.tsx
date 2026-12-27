@@ -27,7 +27,6 @@ import {
   IconLock,
   IconPrinter,
   IconSend,
-  IconShare,
   IconShoppingCartPlus,
   IconTrash,
 } from '@tabler/icons-react';
@@ -54,7 +53,6 @@ import { formatDateTime } from '@/utils/dateFormat';
 import {
   getPricingVatRate,
   hasImagesForProducts,
-  isPdfSharingEnabled,
   isQuotationTierPricingEnabled,
   perms,
 } from '@/utils/permission';
@@ -67,7 +65,6 @@ import {
   type QuotationOrientation,
   type QuotationPaperSize,
 } from './quotationPrint';
-import { shareQuotationPdf } from './quotationPdf';
 import { readVietnameseMoney } from '@/utils/vietnameseNumberToWords';
 import { QuotationLinesTable } from './QuotationLinesTable';
 import { quotationBundle, useQuotationStore } from './useQuotationStore';
@@ -89,8 +86,6 @@ const canViewAll = perms.quotation.canViewAll();
 const canViewSelf = perms.quotation.canViewSelf();
 
 const canCreateSalesOrder = perms.salesOrder.canCreate();
-
-const canSharePdf = isPdfSharingEnabled();
 
 const showPriceTiers = isQuotationTierPricingEnabled();
 
@@ -118,7 +113,6 @@ export function QuotationDetail() {
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [sharing, setSharing] = useState(false);
   const [sendModalOpened, { open: openSendModal, close: closeSendModal }] = useDisclosure(false);
   const [confirmModalOpened, { open: openConfirmModal, close: closeConfirmModal }] =
     useDisclosure(false);
@@ -390,31 +384,6 @@ export function QuotationDetail() {
     }
   }, [quotation, buildNoteData, paperSize, orientation, closePrintModal, t]);
 
-  const handleShare = useCallback(async () => {
-    const st = quotation?.extra.status ?? 'draft';
-    if (!quotation || (st !== 'sent' && st !== 'confirmed' && st !== 'converted')) return;
-    setSharing(true);
-    try {
-      const result = await shareQuotationPdf(buildNoteData(), { paperSize, orientation });
-      closePrintModal();
-      if (result === 'downloaded') {
-        notifications.show({
-          color: 'blue',
-          message: t('quotations.share.downloadedFallback'),
-          autoClose: 6000,
-        });
-      }
-    } catch {
-      notifications.show({
-        color: 'red',
-        message: t('quotations.share.error'),
-        autoClose: 8000,
-      });
-    } finally {
-      setSharing(false);
-    }
-  }, [quotation, buildNoteData, paperSize, orientation, closePrintModal, t]);
-
   const handleGenerateSalesOrder = useCallback(() => {
     if (!quotation) return;
     navigate(ROUTES.SALES_ORDERS.NEW, {
@@ -476,17 +445,6 @@ export function QuotationDetail() {
                   onClick={openPrintModal}
                 >
                   {t('quotations.actions.exportPdf')}
-                </Button>
-              )}
-              {canSharePdf && (isIssued || isConverted) && (
-                <Button
-                  variant="light"
-                  color="teal"
-                  size="compact-sm"
-                  leftSection={<IconShare size={14} />}
-                  onClick={openPrintModal}
-                >
-                  {t('quotations.actions.sharePdf')}
                 </Button>
               )}
               {isIssued && generateSalesOrderButton}
@@ -664,17 +622,6 @@ export function QuotationDetail() {
                   {t('quotations.actions.exportPdf')}
                 </Button>
               )}
-              {isMobile && canSharePdf && (isIssued || isConverted) && (
-                <Button
-                  variant="light"
-                  color="teal"
-                  leftSection={<IconShare size={16} />}
-                  fullWidth
-                  onClick={openPrintModal}
-                >
-                  {t('quotations.actions.sharePdf')}
-                </Button>
-              )}
               {/* No mobile "generate sales order": it routes to the SO form,
                   which is desktop-only (mobile deep-links get bounced to the SO
                   list) — a dead-end CTA per the no-create/edit-on-mobile rule.
@@ -831,7 +778,7 @@ export function QuotationDetail() {
             onChange={(e) => setIncludeVat(e.currentTarget.checked)}
           />
           <Group justify="flex-end" gap="sm">
-            <Button variant="default" size="sm" onClick={closePrintModal} disabled={sharing}>
+            <Button variant="default" size="sm" onClick={closePrintModal}>
               {t('common.actions.cancel')}
             </Button>
             <Button
@@ -839,21 +786,9 @@ export function QuotationDetail() {
               variant="light"
               leftSection={<IconPrinter size={14} />}
               onClick={handlePrint}
-              disabled={sharing}
             >
               {t('quotations.actions.exportPdf')}
             </Button>
-            {canSharePdf && (
-              <Button
-                size="sm"
-                color="teal"
-                leftSection={<IconShare size={14} />}
-                onClick={handleShare}
-                loading={sharing}
-              >
-                {t('quotations.actions.sharePdf')}
-              </Button>
-            )}
           </Group>
         </Stack>
       </Modal>

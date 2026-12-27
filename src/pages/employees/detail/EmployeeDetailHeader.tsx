@@ -1,5 +1,4 @@
-import { ActionIcon, Box, Group, Stack, Title, Tooltip } from '@mantine/core';
-import { IconCamera } from '@tabler/icons-react';
+import { Group, Stack, Title } from '@mantine/core';
 import { CodeLabel, ColorBadge } from '@credo/base-ui/components';
 import { useTranslation } from 'react-i18next';
 
@@ -8,77 +7,29 @@ import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import { TimestampLine } from '@/components/TimestampLine';
 import type { Employee } from '@/types';
 import { device } from '@credo/base-ui/utils';
-import { hasDepartmentForEmployees, hasPositionForEmployees } from '@/utils/permission';
+import { hasDepartmentForEmployees } from '@/utils/permission';
 
 const isMobile = device.isMobile;
 const hasDepartment = hasDepartmentForEmployees();
-const hasPosition = hasPositionForEmployees();
 
 type EmployeeDetailHeaderProps = {
   readonly employee: Employee;
-  readonly profileImageUrl: string | undefined;
-  readonly canEditProfileImage: boolean;
-  readonly onOpenProfileImage: () => void;
   readonly resolveDepartment: (value: string) => string;
-  readonly resolvePosition: (value: string) => string;
 };
 
-export function EmployeeDetailHeader({
-  employee,
-  profileImageUrl,
-  canEditProfileImage,
-  onOpenProfileImage,
-  resolveDepartment,
-  resolvePosition,
-}: EmployeeDetailHeaderProps) {
+export function EmployeeDetailHeader({ employee, resolveDepartment }: EmployeeDetailHeaderProps) {
   const { t } = useTranslation();
 
-  const avatar = (
+  const employeeIcon = (
     <EmployeeAvatar
-      imageUrl={profileImageUrl}
       name={employee.name}
       size={isMobile ? 56 : 72}
       initialSize={isMobile ? '24px' : '30px'}
     />
   );
 
-  const employeeIcon = canEditProfileImage ? (
-    <Tooltip label={t('employees.detail.profileImageChange')} withArrow>
-      <Box
-        role="button"
-        tabIndex={0}
-        onClick={onOpenProfileImage}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onOpenProfileImage();
-          }
-        }}
-        pos="relative"
-        style={{ cursor: 'pointer', display: 'inline-block', flexShrink: 0 }}
-      >
-        {avatar}
-        <ActionIcon
-          component="span"
-          size="sm"
-          radius="xl"
-          variant="filled"
-          aria-hidden
-          pos="absolute"
-          style={{ bottom: -4, right: -4, pointerEvents: 'none' }}
-        >
-          <IconCamera size={12} />
-        </ActionIcon>
-      </Box>
-    </Tooltip>
-  ) : (
-    avatar
-  );
-
   const departmentLabel =
     hasDepartment && employee.department ? resolveDepartment(employee.department) : null;
-  const positionLabel =
-    hasPosition && employee.position ? resolvePosition(employee.position) : null;
 
   const badges = (
     <Group gap={6} wrap="wrap" mt={isMobile ? undefined : 2}>
@@ -89,7 +40,6 @@ export function EmployeeDetailHeader({
         size="sm"
       />
       <ColorBadge label={departmentLabel} />
-      <ColorBadge label={positionLabel} />
     </Group>
   );
 

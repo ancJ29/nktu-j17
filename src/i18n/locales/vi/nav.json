@@ -1,15 +1,9 @@
 {
-  "customersV2": "Khách hàng",
-  "deliveryNotesV2": "Phiếu giao hàng",
   "employeeOrg": "Cơ cấu tổ chức",
-  "goodsReceiptsV2": "Phiếu nhập kho",
   "lookupsV2": "Danh mục",
   "partners": "Khách hàng / NCC",
   "payments": "Đối chiếu công nợ",
   "productCatalog": "Danh mục hàng hóa",
-  "productsV2": "Sản phẩm",
   "report": "Báo cáo",
-  "salesOrdersV2": "Đơn hàng",
-  "vendorsV2": "Nhà cung cấp",
   "warehouse": "Kho"
 }

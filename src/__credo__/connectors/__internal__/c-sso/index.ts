@@ -5,10 +5,6 @@ import { targets, urls } from '../shared/config';
 import { registerStagePrefix } from '../shared/transport-state';
 import { C_SSO_ROUTES } from './routes';
 import type {
-  AddConfigRecordRequest,
-  AddConfigRecordResponse,
-  AddServiceRequest,
-  AddServiceResponse,
   DeleteServiceRequest,
   DeleteServiceResponse,
   DisableServiceRequest,
@@ -54,6 +50,7 @@ const ADMIN_ROUTES = C_SSO_ROUTES.SUB_ROUTES.ADMIN;
 const getBaseUrl = () => storages.baseUrl;
 
 const withAuth = (token: string) => ({
+  target: storages.target,
   authToken: token,
   trustedServiceKey: storages.trustedServiceKey,
 });
@@ -151,30 +148,6 @@ export const cSsoConnector = {
     }),
 
   getPublicKey: () => ssoApi<GetPublicKeyResponse>(SSO_ROUTES.GET_PUBLIC_KEY),
-
-  addService: ({ serviceCode, name, description, operatorAccessKey }: AddServiceRequest) =>
-    adminApi<AddServiceResponse>(ADMIN_ROUTES.ADD_SERVICE, {
-      body: { serviceCode, name, description, operatorAccessKey },
-    }),
-
-  addConfigRecord: ({
-    serviceCode,
-    allowRegister,
-    allowLogin,
-    allowMagicLink,
-    allowForgotPassword,
-    allowResetPassword,
-  }: AddConfigRecordRequest) =>
-    adminApi<AddConfigRecordResponse>(ADMIN_ROUTES.ADD_CONFIG_RECORD, {
-      body: {
-        serviceCode,
-        allowRegister,
-        allowLogin,
-        allowMagicLink,
-        allowForgotPassword,
-        allowResetPassword,
-      },
-    }),
 
   operatorAddUser: (
     operatorAccessKey: string,

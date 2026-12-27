@@ -42,7 +42,6 @@ export { DeliveryRequestStatusOptionEditor } from './editors/DeliveryRequestStat
 export { PermissionOverlayEditor } from './editors/PermissionOverlayEditor';
 export { SalesOrderConfigInvariantAlert } from './editors/SalesOrderConfigInvariantAlert';
 export { SalesOrderStatusOptionEditor } from './editors/SalesOrderStatusOptionEditor';
-export { SalesOrderTagOptionEditor } from './editors/SalesOrderTagOptionEditor';
 export { StatusAllowedDepartmentsMatrixEditor } from './editors/StatusAllowedDepartmentsMatrixEditor';
 export { StatusTransitionMatrixEditor } from './editors/StatusTransitionMatrixEditor';
 export { CustomerReportTypeEditor } from './editors/CustomerReportTypeEditor';

@@ -14,7 +14,6 @@ import { createCustomerShortNameResolver } from '@/utils/customerDisplay';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import {
   isDeliveryRequestWarehouseStaffAllowed,
-  tableDensity,
   type ResolvedStatusOption,
 } from '@/utils/permission';
 import {
@@ -192,7 +191,6 @@ export function DeliveryRequestDataTable({
       resizableColumns={resizableColumns}
       withIndex
       noActions
-      density={tableDensity()}
       maxHeight="calc(100vh - 250px)"
       viewportRef={viewportRef}
       data={requests as (DeliveryRequest & Record<string, unknown>)[]}

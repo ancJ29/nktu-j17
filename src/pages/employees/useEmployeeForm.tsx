@@ -11,7 +11,6 @@ import {
   createEmployee,
   fetchEmployeeById,
   importBatchEmployees,
-  supportsBulkImport,
   useEmployeeStore,
 } from '@/stores/useEmployeeStore';
 import { useTruckAssetStore } from '@/stores/useTruckAssetStore';
@@ -20,13 +19,7 @@ import { isListVersionConflict } from '@/utils/listVersionConflict';
 import { device } from '@credo/base-ui/utils';
 import { useInitFormFromFetch } from '@/hooks';
 
-import {
-  hasBulkImportForEmployees,
-  hasDepartmentForEmployees,
-  hasEmailForEmployees,
-  hasPositionForEmployees,
-  perms,
-} from '@/utils/permission';
+import { hasBulkImportForEmployees, hasDepartmentForEmployees, perms } from '@/utils/permission';
 import type { Employee, EmployeeExtra } from '@/types';
 import {
   ExcelParseError,
@@ -41,9 +34,7 @@ import { generatePassword, randomString } from '@credo/kits/string';
 import { logActivity } from '@/utils/activityLogger';
 import { deepDiff } from '@/utils/deepDiff';
 
-const hasBulkImport = hasBulkImportForEmployees() && supportsBulkImport;
-const hasEmail = hasEmailForEmployees();
-const hasPosition = hasPositionForEmployees();
+const hasBulkImport = hasBulkImportForEmployees();
 const hasDepartment = hasDepartmentForEmployees();
 const isMobile = device.isMobile;
 const canEdit = perms.employee.canEdit();
@@ -133,7 +124,7 @@ export function useEmployeeForm(): EmployeeFormParts {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { departmentOptions, positionOptions } = useEmployeeFieldOptions();
+  const { departmentOptions } = useEmployeeFieldOptions();
   const isEdit = !!id;
   const forceRefresh = useEmployeeStore((s) => s.forceRefresh);
   const totalEmployees = useEmployeeStore((s) => s.items.length);
@@ -394,10 +385,7 @@ export function useEmployeeForm(): EmployeeFormParts {
     try {
       generateEmployeeExcelTemplate({
         language: i18n.language,
-        hasEmail,
-        hasPosition,
         hasDepartment,
-        positions: positionOptions.map((o) => o.label),
         departments: departmentOptions.map((o) => o.label),
       });
       notifications.show({
@@ -412,7 +400,7 @@ export function useEmployeeForm(): EmployeeFormParts {
     } finally {
       setIsDownloading(false);
     }
-  }, [t, i18n.language, positionOptions, departmentOptions]);
+  }, [t, i18n.language, departmentOptions]);
 
   const handleFileSelect = useCallback((selectedFile: File) => {
     fileRef.current = selectedFile;
@@ -462,7 +450,7 @@ export function useEmployeeForm(): EmployeeFormParts {
           code,
           email: emp.email?.trim() || email,
           phone: emp.phone || '',
-          position: resolveOptionValue(emp.position, positionOptions),
+          position: emp.position?.trim() ?? '',
           department: resolveOptionValue(emp.department, departmentOptions),
           extra,
         };
@@ -529,7 +517,7 @@ export function useEmployeeForm(): EmployeeFormParts {
     } finally {
       setIsBulkLoading(false);
     }
-  }, [t, forceRefresh, navigate, totalEmployees, departmentOptions, positionOptions]);
+  }, [t, forceRefresh, navigate, totalEmployees, departmentOptions]);
 
   const validateFileType = useCallback((f: File) => {
     const validTypes = [

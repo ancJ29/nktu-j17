@@ -13,7 +13,6 @@ import { notifications } from '@mantine/notifications';
 import type { Employee } from '@/types';
 import {
   hasAllowLoginForEmployees,
-  hasAvatarForEmployees,
   hasLoginViaQRCode,
   isDriverDepartment,
   hasDriverProfileForEmployees,
@@ -40,7 +39,6 @@ import {
   EmployeeTimesheetTab,
 } from './EmployeeInfoCards';
 import { EmployeeLoginTokenModal } from '../EmployeeLoginTokenModal';
-import { EmployeeProfileImageModal } from '../EmployeeProfileImageModal';
 import { PermissionsPanel } from '@/pages/profile/PermissionsPanel';
 import { useEmployeeDangerZone } from '../useEmployeeDangerZone';
 import { useEmployeeFieldOptions } from '../useEmployeeFieldOptions';
@@ -53,7 +51,6 @@ import { Form } from '@/components/Form';
 
 const hasQRLogin = hasLoginViaQRCode();
 const hasAllowLogin = hasAllowLoginForEmployees();
-const hasAvatar = hasAvatarForEmployees();
 const isMobile = device.isMobile;
 const canEdit = perms.employee.canEdit();
 const canIssueMagicLink = perms.employee.canIssueMagicLink();
@@ -106,13 +103,11 @@ export function useEmployeeDetail(): EmployeeDetailParts {
 
   const canModifyPerms =
     permRight.canModify && mayEditEmployee(permDelegate, id, getPermissionDelegates());
-  const { resolveDepartment, resolvePosition } = useEmployeeFieldOptions();
+  const { resolveDepartment } = useEmployeeFieldOptions();
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<string | null>('details');
   const [loginTokenOpened, { open: openLoginToken, close: closeLoginToken }] = useDisclosure(false);
-  const [profileImageOpened, { open: openProfileImage, close: closeProfileImage }] =
-    useDisclosure(false);
 
   const [endSessionsOpened, { open: openEndSessions, close: closeEndSessions }] =
     useDisclosure(false);
@@ -274,19 +269,7 @@ export function useEmployeeDetail(): EmployeeDetailParts {
 
   if (loading || !employee) return { ready: false, loading };
 
-  const profileImageUrl = hasAvatar ? employee.extra?.profileImage : undefined;
-  const canEditProfileImage = hasAvatar && canEdit && !isMobile;
-
-  const header = (
-    <EmployeeDetailHeader
-      employee={employee}
-      profileImageUrl={profileImageUrl}
-      canEditProfileImage={canEditProfileImage}
-      onOpenProfileImage={openProfileImage}
-      resolveDepartment={resolveDepartment}
-      resolvePosition={resolvePosition}
-    />
-  );
+  const header = <EmployeeDetailHeader employee={employee} resolveDepartment={resolveDepartment} />;
 
   const personalCard = (
     <EmployeePersonalCard
@@ -294,7 +277,6 @@ export function useEmployeeDetail(): EmployeeDetailParts {
       isRootUser={isRootUser}
       inlineEditLabels={inlineEditLabels}
       resolveDepartment={resolveDepartment}
-      resolvePosition={resolvePosition}
       onEmailSave={handleEmailSave}
     />
   );
@@ -477,13 +459,6 @@ export function useEmployeeDetail(): EmployeeDetailParts {
         opened={loginTokenOpened}
         onClose={closeLoginToken}
         employee={employee}
-      />
-
-      <EmployeeProfileImageModal
-        opened={profileImageOpened}
-        onClose={closeProfileImage}
-        employee={employee}
-        onUpdated={setEmployee}
       />
     </>
   );

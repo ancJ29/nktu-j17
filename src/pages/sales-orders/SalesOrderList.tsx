@@ -117,7 +117,7 @@ const warehouseStaffAllowed = isWarehouseStaffAllowed();
 const warehouseStaffEmployeeFilter = makeEmployeeDepartmentFilter(
   getSalesOrderWarehouseStaffDepartments(),
 );
-const { statusOptions, resolveStatus, resolveDeliveryMethod, tagOptions } = salesOrderFieldOptions;
+const { statusOptions, resolveStatus, resolveDeliveryMethod } = salesOrderFieldOptions;
 
 export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) {
   const { t, i18n } = useTranslation();
@@ -536,7 +536,6 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
         resolveDeliveryMethod,
         employeeNames,
         getCustomerByCode,
-        tagOptions,
         pricingEnabled: showPrice,
         warehouseStaffEnabled: warehouseStaffAllowed,
       });
@@ -1046,7 +1045,6 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
           resolveStatus={resolveStatus}
           resolveDeliveryMethod={resolveDeliveryMethod}
           employees={employees}
-          tagOptions={tagOptions}
           showCheatMarker={isRootUser}
           vacuousCompletionIds={vacuousCompletionIds}
           view={viewMode}
@@ -1066,7 +1064,6 @@ export function SalesOrderList({ variant }: { variant: SalesOrderListVariant }) 
             resolveStatus={resolveStatus}
             resolveDeliveryMethod={resolveDeliveryMethod}
             employees={employees}
-            tagOptions={tagOptions}
             showCheatMarker={isRootUser}
             vacuousCompletionIds={vacuousCompletionIds}
             sortField={filters.sortField}

@@ -43,17 +43,6 @@
     },
     "contactsCardTitle": "Liên hệ",
     "personalPhone": "SĐT Cá Nhân",
-    "profileImageChange": "Đổi ảnh đại diện",
-    "profileImageCropHint": "Kéo để di chuyển, lăn chuột hoặc dùng nút để phóng to/thu nhỏ.",
-    "profileImageDragOrClick": "Kéo ảnh vào đây, hoặc bấm để chọn",
-    "profileImageDropHere": "Thả để tải lên",
-    "profileImageHint": "JPG, PNG, WebP, GIF. Tối đa {{max}}MB.",
-    "profileImageRemove": "Xoá",
-    "profileImageRemoveSuccess": "Đã xoá ảnh đại diện",
-    "profileImageReselect": "Chọn ảnh khác",
-    "profileImageUpload": "Tải lên",
-    "profileImageUploadError": "Không thể tải ảnh đại diện",
-    "profileImageUploadSuccess": "Đã cập nhật ảnh đại diện",
     "quickActions": "Thao tác nhanh",
     "recentActivities": "Hoạt động gần đây",
     "timesheet": "Bảng chấm công",
@@ -96,15 +85,11 @@
     "startDate": "Ngày vào làm"
   },
   "filterDepartmentAll": "Tất cả các Bộ phận",
-  "filterPositionAll": "Tất cả Chức vụ",
   "form": {
     "codePlaceholder": "Mã nhân viên",
     "createButton": "Tạo nhân viên",
-    "emailPlaceholder": "Email nhân viên",
-    "emailRootOnly": "Chỉ tài khoản root mới có thể thay đổi email đăng nhập.",
     "nameLabel": "Họ tên",
     "namePlaceholder": "Tên nhân viên",
-    "positionPlaceholder": "Chức vụ",
     "updateButton": "Cập nhật nhân viên"
   },
   "loginToken": {
@@ -124,7 +109,6 @@
   },
   "noEmployees": "Không tìm thấy nhân viên",
   "notFound": {
-    "message": "Nhân viên này không còn tồn tại hoặc đã bị xoá.",
     "title": "Không tìm thấy nhân viên"
   },
   "notifications": {

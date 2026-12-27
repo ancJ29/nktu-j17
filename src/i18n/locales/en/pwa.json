@@ -1,16 +1,11 @@
 {
   "appAvailableOffline": "App is now available offline!",
-  "clickToUpdate": "Click here to update now.",
   "install": "Install",
   "installDescription": "Install this app on your device for a better experience",
   "installTitle": "Install C-Mngt App",
   "maybeLater": "Maybe later",
-  "newVersionAvailable": "New Version Available",
   "offlineReady": "Ready to work offline",
-  "reloadAutomatically": "The app will reload automatically.",
-  "reloadIn3Seconds": "The app will reload in 3 seconds.",
   "safari": {
-    "closeCompletelyInstructions": "Close Safari completely (swipe up then swipe app away), then reopen from home screen.",
     "dontShowAgain": "Don't show again",
     "installDescription": "Add C-Mngt to your home screen for quick access and offline use",
     "installTitle": "Install C-Mngt App",
@@ -25,6 +20,5 @@
       "step3": "The app will be added to your Dock for easy access"
     },
     "remindLater": "Remind me later"
-  },
-  "updating": "Updating..."
+  }
 }

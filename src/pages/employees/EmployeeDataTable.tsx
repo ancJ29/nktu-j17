@@ -7,29 +7,18 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/constants/routes';
 import { ActiveBadge } from '@/components/badges';
-import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import type { Employee } from '@/types';
 
 import { DataTable, PhoneNumber } from '@credo/base-ui/components';
-import {
-  hasAvatarForEmployees,
-  hasDepartmentForEmployees,
-  hasEmailForEmployees,
-  hasPositionForEmployees,
-  tableDensity,
-} from '@/utils/permission';
+import { hasDepartmentForEmployees } from '@/utils/permission';
 import { useColumnWidths } from '@/hooks/useColumnWidths';
 
-const hasEmail = hasEmailForEmployees();
-const hasPosition = hasPositionForEmployees();
 const hasDepartment = hasDepartmentForEmployees();
-const hasAvatar = hasAvatarForEmployees();
 
 type EmployeeDataTableProps = {
   readonly employees: Employee[];
   readonly isLoading?: boolean;
   readonly resolveDepartment?: (value: string | undefined | null) => string;
-  readonly resolvePosition?: (value: string | undefined | null) => string;
 
   readonly viewportRef?: React.Ref<HTMLDivElement>;
   readonly hasMore?: boolean;
@@ -41,7 +30,6 @@ export function EmployeeDataTable({
   employees,
   isLoading,
   resolveDepartment,
-  resolvePosition,
   viewportRef,
   hasMore,
   onLoadMore,
@@ -60,48 +48,12 @@ export function EmployeeDataTable({
           width: '250px',
           render: (emp: Employee) => (
             <Group gap="xs" wrap="nowrap" align="center">
-              {hasAvatar && (
-                <EmployeeAvatar
-                  name={emp.name}
-                  imageUrl={emp.extra?.profileImage}
-                  size={28}
-                  initialSize="11px"
-                />
-              )}
               <Text fz="md" fw={500} lh={1.25}>
                 {emp.name}
               </Text>
             </Group>
           ),
         },
-        ...(hasEmail
-          ? [
-              {
-                key: 'email',
-                header: t('common.labels.email'),
-                render: (emp: Employee) =>
-                  emp.email ? (
-                    <Text size="sm">{emp.email}</Text>
-                  ) : (
-                    <Text size="sm" c="dimmed">
-                      -
-                    </Text>
-                  ),
-              },
-            ]
-          : []),
-        ...(hasPosition
-          ? [
-              {
-                key: 'position',
-                header: t('common.labels.position'),
-                render: resolvePosition
-                  ? (emp: Employee) => <Text size="sm">{resolvePosition(emp.position)}</Text>
-                  : undefined,
-                accessor: resolvePosition ? undefined : ('position' as keyof Employee),
-              },
-            ]
-          : []),
         ...(hasDepartment
           ? [
               {
@@ -183,7 +135,7 @@ export function EmployeeDataTable({
         render: (emp: Employee) => React.ReactNode;
         ta?: 'left' | 'center' | 'right';
       }[],
-    [t, resolveDepartment, resolvePosition],
+    [t, resolveDepartment],
   );
 
   const handleRowClick = (emp: Employee) => {
@@ -195,7 +147,6 @@ export function EmployeeDataTable({
       resizableColumns={resizableColumns}
       withIndex
       noActions
-      density={tableDensity()}
       maxHeight="calc(100vh - 250px)"
       data={employees as (Employee & Record<string, unknown>)[]}
       columns={columns}

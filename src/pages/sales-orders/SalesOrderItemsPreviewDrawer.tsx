@@ -36,7 +36,7 @@ import { salesOrderFieldOptions } from './useSalesOrderFieldOptions';
 const isMobile = device.isMobile;
 const deliveryEnabled = isDeliveryRequestsEnabled();
 const warehouseStaffAllowed = isWarehouseStaffAllowed();
-const { resolveStatus, resolveDeliveryMethod, tagOptions } = salesOrderFieldOptions;
+const { resolveStatus, resolveDeliveryMethod } = salesOrderFieldOptions;
 
 type SalesOrderItemsPreviewDrawerProps = {
   readonly order: SalesOrder | null;
@@ -107,7 +107,6 @@ export function SalesOrderItemsPreviewDrawer({
                     extra={extra}
                     resolveStatus={resolveStatus}
                     resolveDeliveryMethod={resolveDeliveryMethod}
-                    tagOptions={tagOptions}
                     variant={statusBadgeVariant}
                   />
                 </DetailField>

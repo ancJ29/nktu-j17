@@ -1,5 +1,11 @@
 import type { RecordEnvelope, RecordMeta, StorageAdapter } from './types.js';
-import { loadEnvelope, loadItems, saveItems, saveItemsWithMeta } from './record-helpers.js';
+import {
+  loadEnvelope,
+  loadItems,
+  loadItemsByKeys,
+  saveItems,
+  saveItemsWithMeta,
+} from './record-helpers.js';
 
 /** Formatter for UTC+7 (Asia/Ho_Chi_Minh) dates in YYYY-MM-DD format */
 const dateFormatter = new Intl.DateTimeFormat('en-CA', {
@@ -108,7 +114,7 @@ export function extractPeriodFromId(id: string): string | null {
   return dateFormatter.format(d);
 }
 
-/** Query across multiple date partitions in parallel */
+/** Query across multiple date partitions, in the periods' order */
 export async function queryPartitions<T>(
   storage: StorageAdapter,
   serviceCode: string,
@@ -116,10 +122,8 @@ export async function queryPartitions<T>(
   scope: string,
   periods: string[],
 ): Promise<T[]> {
-  const results = await Promise.all(
-    periods.map((period) => loadPartition<T>(storage, serviceCode, prefix, scope, period)),
-  );
-  return results.flat();
+  const keys = periods.map((period) => buildPartitionKey(prefix, scope, period));
+  return (await loadItemsByKeys<T>(storage, serviceCode, keys)).flat();
 }
 
 /**

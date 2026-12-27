@@ -297,13 +297,6 @@ export function buildDeliveryNoteHtml(
   return buildDoc(data, options, PRINT_SCRIPT);
 }
 
-export function buildDeliveryNoteStaticHtml(
-  data: DeliveryNoteData,
-  options: DeliveryNotePrintOptions = DEFAULT_PRINT_OPTIONS,
-): string {
-  return buildDoc(data, options, '');
-}
-
 export function printSalesOrderDeliveryNote(
   data: DeliveryNoteData,
   options: DeliveryNotePrintOptions = DEFAULT_PRINT_OPTIONS,

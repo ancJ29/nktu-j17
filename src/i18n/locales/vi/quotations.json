@@ -6,8 +6,7 @@
     "generateSalesOrder": "Tạo đơn hàng",
     "markConfirmed": "Khách đã chốt",
     "markReady": "Đánh dấu sẵn sàng",
-    "new": "Báo giá mới",
-    "sharePdf": "Chia sẻ PDF"
+    "new": "Báo giá mới"
   },
   "cancelConfirm": {
     "message": "Hủy báo giá này? Báo giá sẽ bị khóa, không thể chỉnh sửa hay đánh dấu sẵn sàng.",
@@ -107,10 +106,6 @@
   "sendConfirm": {
     "message": "Đánh dấu báo giá sẵn sàng gửi khách. Vẫn có thể chỉnh sửa cho đến khi khách chốt. Tiếp tục?",
     "title": "Đánh dấu báo giá này sẵn sàng?"
-  },
-  "share": {
-    "downloadedFallback": "Trình duyệt này không hỗ trợ chia sẻ — đã tải PDF về máy.",
-    "error": "Không thể tạo PDF. Vui lòng thử lại."
   },
   "status": {
     "cancelled": "Đã hủy",

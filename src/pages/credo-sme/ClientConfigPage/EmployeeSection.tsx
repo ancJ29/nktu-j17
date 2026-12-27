@@ -42,8 +42,8 @@ export function EmployeeSection({
       </SimpleGrid>
 
       <Text size="xs" c="dimmed">
-        Departments and positions have their own sections. Driver departments are not edited here —
-        they name department values, so they keep whatever the c-mngt App Config page set.
+        Departments have their own section. Driver departments are not edited here — they name
+        department values, so they keep whatever the c-mngt App Config page set.
       </Text>
     </Stack>
   );

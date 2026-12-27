@@ -14,7 +14,6 @@ const STATUS_ONLY: SalesOrderStatusBadgeVariant = {
   showDeliveryKindBadge: false,
   deliveryMethodBadge: 'none',
   showBillingBadges: false,
-  showTags: false,
 };
 
 type Props = {

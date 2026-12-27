@@ -30,7 +30,6 @@ export type {
   CMngtSalesOrderFeatures,
   CMngtSalesOrderStage,
   CMngtSalesOrderStatusOption,
-  CMngtSalesOrderTagOption,
   CMngtStatusCapabilityBinding,
   CMngtTransportOrderFeatures,
   CMngtTransportOrderStatusOption,

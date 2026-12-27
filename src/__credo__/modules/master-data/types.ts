@@ -1,6 +1,6 @@
 import type { RecordMeta } from '../core/types.js';
 
-export const ENTITY_PREFIXES = ['employees', 'products', 'lookups'] as const;
+export const ENTITY_PREFIXES = ['employees', 'products'] as const;
 
 export type EntityName = (typeof ENTITY_PREFIXES)[number];
 

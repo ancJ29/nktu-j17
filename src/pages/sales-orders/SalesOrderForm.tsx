@@ -252,7 +252,7 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
 
   const copyFrom = !isEdit ? extractCopyFromState(location.state) : undefined;
   const forceRefresh = useSalesOrderStore((s) => s.forceRefresh);
-  const { deliveryMethodOptions, tagOptions } = salesOrderFieldOptions;
+  const { deliveryMethodOptions } = salesOrderFieldOptions;
 
   const customers = useCustomerStore((s) => s.items);
   const products = useProductStore((s) => s.items);
@@ -2024,18 +2024,6 @@ export function SalesOrderForm({ variant }: { variant: SalesOrderFormVariant }) 
                 </>
               );
             })()}
-
-            {/* Tags */}
-            {tagOptions.length > 0 && (
-              <MultiSelect
-                label={t('salesOrders.form.tagsLabel')}
-                placeholder={t('salesOrders.form.tagsPlaceholder')}
-                data={tagOptions}
-                searchable
-                clearable
-                {...form.getInputProps('tags')}
-              />
-            )}
 
             {/* Urgent + Internal-delivery flags */}
             <SimpleGrid

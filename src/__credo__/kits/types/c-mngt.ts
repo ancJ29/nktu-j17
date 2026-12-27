@@ -24,13 +24,9 @@ export type CMngtEmployeeFeatures = {
   enabled: boolean;
 
   selfManage?: boolean;
-  email: boolean;
-  position: boolean;
   department: boolean;
   allowLogin: boolean;
   bulkImport: boolean;
-
-  avatar: boolean;
 
   startDate: boolean;
 
@@ -46,7 +42,8 @@ export type CMngtEmployeeFeatures = {
 
   codePadLength: number;
   departmentOptions: DepartmentOption[];
-  positionOptions: ConfigOption[];
+
+  positionOptions?: ConfigOption[];
 };
 
 export type CMngtLayoutConfig = {
@@ -100,10 +97,6 @@ export type CMngtProductFeatures = {
 
   bulkImport: boolean;
 
-  technicalSpecs: boolean;
-
-  barcode: boolean;
-
   images: boolean;
 };
 
@@ -143,10 +136,6 @@ export type CMngtSalesOrderStatusOption = ConfigOption & {
   allowedDepartments?: string[];
 };
 
-export type CMngtSalesOrderTagOption = ConfigOption & {
-  color: string;
-};
-
 export type CMngtSalesOrderFeatures = {
   enabled: boolean;
 
@@ -157,7 +146,6 @@ export type CMngtSalesOrderFeatures = {
 
   statusTransitions?: Record<string, string[]>;
   deliveryMethodOptions?: ConfigOption[];
-  tagOptions?: CMngtSalesOrderTagOption[];
 
   deliveryPackageSizeOptions?: string[];
 
@@ -281,14 +269,7 @@ export type CMngtDisplaySettings = {
 export type CMngtAppConfig = AppConfig & {
   features: {
     common: {
-      darkMode: boolean;
-      languageSwitcher: boolean;
-      enablePdfSharing: boolean;
       enableStats: boolean;
-
-      notifyNewVersion?: boolean;
-
-      tableDensity?: 'comfortable' | 'compact';
     };
     employees: CMngtEmployeeFeatures;
     permissionManagement: CMngtPermissionManagementFeatures;

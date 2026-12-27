@@ -68,15 +68,6 @@ export type {
   ProductInventoryModuleConfig,
 } from './product-inventory/index.js';
 
-export { createLookupModule } from './lookup/index.js';
-export type {
-  LookupItem,
-  CreateLookupInput,
-  UpdateLookupInput,
-  LookupFilter,
-  LookupModuleConfig,
-} from './lookup/index.js';
-
 export { createOperationLogModule } from './operation-logs/index.js';
 export type {
   OperationLog,
@@ -85,15 +76,6 @@ export type {
   OperationLogFilter,
   OperationLogModuleConfig,
 } from './operation-logs/index.js';
-
-export { createGenericRecordModule } from './generic-records/index.js';
-export type {
-  GenericRecord,
-  CreateGenericRecordInput,
-  UpdateGenericRecordInput,
-  GenericRecordQueryFilter,
-  GenericRecordModuleConfig,
-} from './generic-records/index.js';
 
 export {
   createSingleModeRecordsModule,

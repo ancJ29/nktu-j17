@@ -18,13 +18,12 @@ import {
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
-import type { CredoNavigationItem, Language } from '../../types';
+import type { CredoNavigationItem } from '../../types';
 import { getThemeColor } from '../../utils/color';
 import { BuildInformation } from '../common/BuildInformation';
 import { Icon } from '../common/Icon';
 import { LoadingFallback } from '../common/LoadingFallback';
 import { IconName } from '../types';
-import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { AppBrandName } from './AppBrandName';
 import './PCAppLayout.css';
 
@@ -54,7 +53,6 @@ type UserInfo = {
 type UserMenuLink = { to: string; label: string; icon: IconName };
 
 type PCAppLayoutLabels = {
-  languageTooltip: string;
   menuProfile: string;
   menuSettings: string;
   menuLogout: string;
@@ -74,11 +72,6 @@ type PCAppLayoutProps = {
   logoSrc: string;
   user?: UserInfo;
   mainColor: string;
-  languageSwitcher: {
-    languages: Language[];
-    currentLanguage: string;
-    onLanguageChange: (code: string) => void;
-  };
   labels: PCAppLayoutLabels;
   buildInfo: { version: string; buildHash: string; buildTimestamp: string };
   logoutPath: string;
@@ -92,7 +85,6 @@ type PCAppLayoutProps = {
   children: ReactNode;
   navbarWidth?: number;
   displayIconWhenCollapsed?: boolean;
-  showLanguageSwitcher?: boolean;
 
   onRefresh?: () => void;
   showRefreshConfig?: boolean;
@@ -126,7 +118,6 @@ export function PCAppLayout({
   logoSrc,
   user,
   mainColor,
-  languageSwitcher,
   labels,
   buildInfo,
   logoutPath,
@@ -139,7 +130,6 @@ export function PCAppLayout({
   children,
   navbarWidth = NAVBAR_WIDTH,
   displayIconWhenCollapsed = false,
-  showLanguageSwitcher = true,
   onRefresh,
   showRefreshConfig = true,
   onRefreshConfig,
@@ -297,17 +287,8 @@ export function PCAppLayout({
             </UnstyledButton>
           </Group>
 
-          {/* Right Side: Language Switcher + Theme Toggle + User Menu */}
+          {/* Right Side: User menu */}
           <Group gap="xs">
-            {showLanguageSwitcher && (
-              <LanguageSwitcher
-                languages={languageSwitcher.languages}
-                currentLanguage={languageSwitcher.currentLanguage}
-                onLanguageChange={languageSwitcher.onLanguageChange}
-                tooltipLabel={labels.languageTooltip}
-                lightIcon={!isLightHeader}
-              />
-            )}
             {/* 200 px, wider only when a label needs it: a wrapped item reads as two. */}
             <Menu
               position="bottom-end"

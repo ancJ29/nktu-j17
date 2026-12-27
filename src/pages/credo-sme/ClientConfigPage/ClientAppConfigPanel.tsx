@@ -21,22 +21,15 @@ import {
   IconDeviceFloppy,
   IconLock,
   IconLayoutSidebar,
-  IconMenu2,
   IconPalette,
   IconPhoto,
   IconRefresh,
   IconSettings,
   IconShieldLock,
-  IconTruck,
   IconUsers,
   IconCategory2,
-  IconShoppingCart,
-  IconTruckDelivery,
-  IconPackage,
   IconBuilding,
-  IconId,
   IconHistory,
-  IconPackageImport,
   IconSignature,
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -54,12 +47,9 @@ import {
   applyOptions,
   readDepartmentOptions,
   readLanguageCodes,
-  readPositionOptions,
   type DepartmentOption,
-  type PositionOption,
 } from './optionFields';
 import { DepartmentsSection } from './DepartmentsSection';
-import { PositionsSection } from './PositionsSection';
 import {
   applyPermissions,
   clampDepartmentOverlays,
@@ -82,50 +72,10 @@ import {
 } from './appIdentityFields';
 import { AppIdentitySection } from './AppIdentitySection';
 import { applyTheme, readTheme, resolvePalette, type ThemeForm } from './themeFields';
-import {
-  applyNavigation,
-  readLegacyPc,
-  readNavigation,
-  type NavigationForm,
-} from './navigationFields';
-import { NavigationSection } from './NavigationSection';
 import { applyLayout, readLayout, type LayoutForm } from './layoutFields';
 import { LayoutSection } from './LayoutSection';
 import { ThemeSection } from './ThemeSection';
 import { PanelHeader } from './PanelHeader';
-import { applyVendorsV2, readVendorsV2, type VendorsV2Form } from './vendorFields';
-import { VendorsSection } from './VendorsSection';
-import { applyCustomersV2, readCustomersV2, type CustomersV2Form } from './customerFields';
-import { CustomersSection } from './CustomersSection';
-import { applyProductsV2, readProductsV2, type ProductsV2Form } from './productFields';
-import { ProductsSection } from './ProductsSection';
-import {
-  applyGoodsReceiptsV2,
-  readGoodsReceiptsV2,
-  readStatusFlowDraft,
-  customFieldIssues,
-  statusFlowIssues,
-  type GoodsReceiptsV2Form,
-} from './goodsReceiptFields';
-import { GoodsReceiptsSection } from './GoodsReceiptsSection';
-import {
-  applySalesOrdersV2,
-  readSalesOrdersV2,
-  readStatusFlowDraft as readSalesOrderFlowDraft,
-  customFieldIssues as salesOrderFieldIssues,
-  statusFlowIssues as salesOrderFlowIssues,
-  type SalesOrdersV2Form,
-} from './salesOrderFields';
-import { SalesOrdersV2Section } from './SalesOrdersV2Section';
-import {
-  applyDeliveryNotesV2,
-  readDeliveryNotesV2,
-  readStatusFlowDraft as readDeliveryNoteFlowDraft,
-  customFieldIssues as deliveryNoteFieldIssues,
-  statusFlowIssues as deliveryNoteFlowIssues,
-  type DeliveryNotesV2Form,
-} from './deliveryNoteFields';
-import { DeliveryNotesV2Section } from './DeliveryNotesV2Section';
 import { applyLookupV2, readLookupV2, type LookupsV2Form } from './lookupFields';
 import { LookupsSection } from './LookupsSection';
 
@@ -133,17 +83,9 @@ const SECTION_KEYS = [
   'identity',
   'branding',
   'theme',
-  'navigation',
   'layout',
   'employees',
   'departments',
-  'positions',
-  'vendors',
-  'customers',
-  'products',
-  'goodsReceipts',
-  'salesOrders',
-  'deliveryNotes',
   'lookups',
   'activityLog',
   'permissions',
@@ -171,22 +113,7 @@ export function ClientAppConfigPanel({
   const [logos, setLogos] = useState<Record<LogoField, string>>(() => emptyLogos());
   const [identity, setIdentity] = useState<AppIdentityForm>(() => readAppIdentity(null));
   const [theme, setTheme] = useState<ThemeForm>(() => readTheme(null));
-  const [navigation, setNavigation] = useState<NavigationForm>(() => readNavigation(null));
   const [layout, setLayout] = useState<LayoutForm>(() => readLayout(null));
-
-  const [legacyPc, setLegacyPc] = useState(() => readLegacyPc(null));
-  const [vendorsV2, setVendorsV2] = useState<VendorsV2Form>(() => readVendorsV2(null));
-  const [customersV2, setCustomersV2] = useState<CustomersV2Form>(() => readCustomersV2(null));
-  const [productsV2, setProductsV2] = useState<ProductsV2Form>(() => readProductsV2(null));
-  const [goodsReceiptsV2, setGoodsReceiptsV2] = useState<GoodsReceiptsV2Form>(() =>
-    readGoodsReceiptsV2(null),
-  );
-  const [deliveryNotesV2, setDeliveryNotesV2] = useState<DeliveryNotesV2Form>(() =>
-    readDeliveryNotesV2(null),
-  );
-  const [salesOrdersV2, setSalesOrdersV2] = useState<SalesOrdersV2Form>(() =>
-    readSalesOrdersV2(null),
-  );
   const [lookupV2, setLookupV2] = useState<LookupsV2Form>(() => readLookupV2(null));
   const [employees, setEmployees] = useState<EmployeeForm>(() => readEmployees(null));
   const [permissions, setPermissions] = useState<PermissionForm>(() => readPermissions(null));
@@ -194,7 +121,6 @@ export function ClientAppConfigPanel({
     readPermissionMode(null),
   );
   const [departmentOptions, setDepartmentOptions] = useState<DepartmentOption[]>([]);
-  const [positionOptions, setPositionOptions] = useState<PositionOption[]>([]);
 
   const [langCodes, setLangCodes] = useState<string[]>(() => readLanguageCodes(null));
   const [activityLog, setActivityLog] = useState(false);
@@ -222,21 +148,12 @@ export function ClientAppConfigPanel({
       setLogos(readLogos(config));
       setIdentity(readAppIdentity(config));
       setTheme(readTheme(config));
-      setNavigation(readNavigation(config));
       setLayout(readLayout(config));
-      setLegacyPc(readLegacyPc(config));
-      setVendorsV2(readVendorsV2(config));
-      setCustomersV2(readCustomersV2(config));
-      setProductsV2(readProductsV2(config));
-      setGoodsReceiptsV2(readGoodsReceiptsV2(config));
-      setSalesOrdersV2(readSalesOrdersV2(config));
-      setDeliveryNotesV2(readDeliveryNotesV2(config));
       setLookupV2(readLookupV2(config));
       setEmployees(readEmployees(config));
       setPermissions(readPermissions(config));
       setPermissionMode(readPermissionMode(config));
       setDepartmentOptions(readDepartmentOptions(config));
-      setPositionOptions(readPositionOptions(config));
       setLangCodes(readLanguageCodes(config));
       setActivityLog(readActivityLog(config));
       setLoaded(true);
@@ -260,36 +177,13 @@ export function ClientAppConfigPanel({
 
             app: applyAppIdentity(applyLogos(stored?.app, logos, client.clientName), identity),
             themeConfig: applyTheme(stored?.themeConfig, theme),
-            navigationV2: applyNavigation(stored?.navigationV2, navigation),
             layout: applyLayout(stored?.layout, layout),
 
             features: applyPermissionMode(
               applyActivityLog(
                 applyOptions(
-                  applyEmployees(
-                    applyLookupV2(
-                      applyDeliveryNotesV2(
-                        applySalesOrdersV2(
-                          applyGoodsReceiptsV2(
-                            applyProductsV2(
-                              applyCustomersV2(
-                                applyVendorsV2(stored?.features, vendorsV2),
-                                customersV2,
-                              ),
-                              productsV2,
-                            ),
-                            goodsReceiptsV2,
-                          ),
-                          salesOrdersV2,
-                        ),
-                        deliveryNotesV2,
-                      ),
-                      lookupV2,
-                    ),
-                    employees,
-                  ),
+                  applyEmployees(applyLookupV2(stored?.features, lookupV2), employees),
                   departmentOptions,
-                  positionOptions,
                 ),
                 activityLog,
               ),
@@ -304,20 +198,12 @@ export function ClientAppConfigPanel({
       logos,
       identity,
       theme,
-      navigation,
       layout,
-      vendorsV2,
-      customersV2,
-      productsV2,
-      goodsReceiptsV2,
-      salesOrdersV2,
-      deliveryNotesV2,
       lookupV2,
       employees,
       permissions,
       permissionMode,
       departmentOptions,
-      positionOptions,
       activityLog,
       client.clientName,
     ],
@@ -326,15 +212,10 @@ export function ClientAppConfigPanel({
   const [openSections, setOpenSections] = useState<Set<SectionKey>>(() => new Set());
 
   const showDepartments = employees.flags.department || departmentOptions.length > 0;
-  const showPositions = employees.flags.position || positionOptions.length > 0;
 
   const visibleKeys = useMemo(
-    () =>
-      SECTION_KEYS.filter(
-        (key) =>
-          (key !== 'departments' || showDepartments) && (key !== 'positions' || showPositions),
-      ),
-    [showDepartments, showPositions],
+    () => SECTION_KEYS.filter((key) => key !== 'departments' || showDepartments),
+    [showDepartments],
   );
   const allOpen = visibleKeys.every((key) => openSections.has(key));
 
@@ -358,21 +239,12 @@ export function ClientAppConfigPanel({
     setLogos(readLogos(next));
     setIdentity(readAppIdentity(next));
     setTheme(readTheme(next));
-    setNavigation(readNavigation(next));
     setLayout(readLayout(next));
-    setLegacyPc(readLegacyPc(next));
-    setVendorsV2(readVendorsV2(next));
-    setCustomersV2(readCustomersV2(next));
-    setProductsV2(readProductsV2(next));
-    setGoodsReceiptsV2(readGoodsReceiptsV2(next));
-    setSalesOrdersV2(readSalesOrdersV2(next));
-    setDeliveryNotesV2(readDeliveryNotesV2(next));
     setLookupV2(readLookupV2(next));
     setEmployees(readEmployees(next));
     setPermissions(readPermissions(next));
     setPermissionMode(readPermissionMode(next));
     setDepartmentOptions(readDepartmentOptions(next));
-    setPositionOptions(readPositionOptions(next));
     setLangCodes(readLanguageCodes(next));
     setActivityLog(readActivityLog(next));
     notifications.show({
@@ -393,37 +265,6 @@ export function ClientAppConfigPanel({
         message: identityErrors.join('; '),
       });
       return;
-    }
-
-    const departmentValues = departmentOptions.map((option) => option.value);
-    for (const [module, issues] of [
-      ['Goods receipt', statusFlowIssues(goodsReceiptsV2, departmentValues)],
-      ['Sales order', salesOrderFlowIssues(salesOrdersV2, departmentValues)],
-      ['Delivery note', deliveryNoteFlowIssues(deliveryNotesV2, departmentValues)],
-    ] as const) {
-      if (issues.errors.length > 0) {
-        notifications.show({
-          color: 'red',
-          title: `${module} status flow config is invalid`,
-          message: issues.errors.join('; '),
-        });
-        return;
-      }
-    }
-
-    for (const [module, issues] of [
-      ['Goods receipt', customFieldIssues(goodsReceiptsV2, departmentValues)],
-      ['Sales order', salesOrderFieldIssues(salesOrdersV2, departmentValues)],
-      ['Delivery note', deliveryNoteFieldIssues(deliveryNotesV2, departmentValues)],
-    ] as const) {
-      if (issues.errors.length > 0) {
-        notifications.show({
-          color: 'red',
-          title: `${module} custom field config is invalid`,
-          message: issues.errors.join('; '),
-        });
-        return;
-      }
     }
 
     const clamped = clampDepartmentOverlays(pending.features?.employees?.departmentOptions ?? []);
@@ -478,7 +319,7 @@ export function ClientAppConfigPanel({
     } finally {
       setSaving(false);
     }
-  }, [pending, code, identity, goodsReceiptsV2, salesOrdersV2, deliveryNotesV2, departmentOptions]);
+  }, [pending, code, identity]);
 
   useHotkeys([['mod+S', () => void handleSave()]]);
 
@@ -611,22 +452,6 @@ export function ClientAppConfigPanel({
           </CollapsibleSection>
 
           <CollapsibleSection
-            icon={<IconMenu2 size={18} />}
-            title="Navigation (desktop)"
-            description="The v2 PC menu and who sees each item. Absent means this client stays on the legacy navigation."
-            opened={openSections.has('navigation')}
-            onToggle={() => toggleSection('navigation')}
-          >
-            <NavigationSection
-              value={navigation}
-              legacyPc={legacyPc}
-              departmentOptions={departmentOptions}
-              permissions={permissions}
-              onChange={setNavigation}
-            />
-          </CollapsibleSection>
-
-          <CollapsibleSection
             icon={<IconLayoutSidebar size={18} />}
             title="Layout"
             description="Navbar width and the two chrome styles. Anything left at the app's own answer is not stored."
@@ -639,7 +464,7 @@ export function ClientAppConfigPanel({
           <CollapsibleSection
             icon={<IconLock size={18} />}
             title="Permissions"
-            description="The CLIENT layer for the modules credo-sme enforces. The same grid sets each department's restrictions, further down."
+            description="The CLIENT layer for the modules listed here. The same grid sets each department's restrictions, further down."
             opened={openSections.has('permissions')}
             onToggle={() => toggleSection('permissions')}
           >
@@ -654,7 +479,7 @@ export function ClientAppConfigPanel({
           <CollapsibleSection
             icon={<IconUsers size={18} />}
             title="Employees"
-            description="Module flags and the auto-code format. Departments and positions stay on the c-mngt page."
+            description="Module flags and the auto-code format. Departments stay on the c-mngt page."
             opened={openSections.has('employees')}
             onToggle={() => toggleSection('employees')}
           >
@@ -678,113 +503,6 @@ export function ClientAppConfigPanel({
               />
             </CollapsibleSection>
           )}
-
-          {showPositions && (
-            <CollapsibleSection
-              icon={<IconId size={18} />}
-              title="Positions"
-              description="Values and labels. Positions carry no permissions — there is no such layer."
-              opened={openSections.has('positions')}
-              onToggle={() => toggleSection('positions')}
-            >
-              <PositionsSection
-                options={positionOptions}
-                langCodes={langCodes}
-                orphaned={!employees.flags.position}
-                onChange={setPositionOptions}
-              />
-            </CollapsibleSection>
-          )}
-
-          <CollapsibleSection
-            icon={<IconTruck size={18} />}
-            title="Vendors (v2)"
-            description="Serve the vendor pages from credo-sme, over their own register — alongside the existing ones, never instead of them."
-            opened={openSections.has('vendors')}
-            onToggle={() => toggleSection('vendors')}
-          >
-            <VendorsSection value={vendorsV2} onChange={setVendorsV2} />
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            icon={<IconShoppingCart size={18} />}
-            title="Customers (v2)"
-            description="Its own register and its own flag — the customer pages this client runs today are untouched."
-            opened={openSections.has('customers')}
-            onToggle={() => toggleSection('customers')}
-          >
-            <CustomersSection value={customersV2} onChange={setCustomersV2} />
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            icon={<IconPackage size={18} />}
-            title="Products (v2)"
-            description="Its own register and its own flag — the product pages this client runs today are untouched."
-            opened={openSections.has('products')}
-            onToggle={() => toggleSection('products')}
-          >
-            <ProductsSection value={productsV2} onChange={setProductsV2} />
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            icon={<IconShoppingCart size={18} />}
-            title="Sales orders (v2)"
-            description="Outbound orders on credo-sme — its own register. Confirming one LOCKS v2 stock; the delivery note is what deducts it."
-            opened={openSections.has('salesOrders')}
-            onToggle={() => toggleSection('salesOrders')}
-          >
-            <SalesOrdersV2Section
-              value={salesOrdersV2}
-              onChange={setSalesOrdersV2}
-              departmentOptions={departmentOptions.map((option) => ({
-                value: option.value,
-                label: Object.values(option.label ?? {}).find(Boolean) ?? option.value,
-              }))}
-              storedFlowUnreadable={
-                readSalesOrderFlowDraft(stored?.features?.salesOrdersV2?.statusFlow).unreadable
-              }
-            />
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            icon={<IconTruckDelivery size={18} />}
-            title="Delivery notes (v2)"
-            description="What ships an order — its own register. A note DEDUCTS v2 stock, and never gives it back."
-            opened={openSections.has('deliveryNotes')}
-            onToggle={() => toggleSection('deliveryNotes')}
-          >
-            <DeliveryNotesV2Section
-              value={deliveryNotesV2}
-              onChange={setDeliveryNotesV2}
-              departmentOptions={departmentOptions.map((option) => ({
-                value: option.value,
-                label: Object.values(option.label ?? {}).find(Boolean) ?? option.value,
-              }))}
-              storedFlowUnreadable={
-                readDeliveryNoteFlowDraft(stored?.features?.deliveryNotesV2?.statusFlow).unreadable
-              }
-            />
-          </CollapsibleSection>
-
-          <CollapsibleSection
-            icon={<IconPackageImport size={18} />}
-            title="Goods receipts (v2)"
-            description="Inbound stock on credo-sme — its own register, and it posts to the v2 inventory rather than the one the current pages write."
-            opened={openSections.has('goodsReceipts')}
-            onToggle={() => toggleSection('goodsReceipts')}
-          >
-            <GoodsReceiptsSection
-              value={goodsReceiptsV2}
-              onChange={setGoodsReceiptsV2}
-              departmentOptions={departmentOptions.map((option) => ({
-                value: option.value,
-                label: Object.values(option.label ?? {}).find(Boolean) ?? option.value,
-              }))}
-              storedFlowUnreadable={
-                readStatusFlowDraft(stored?.features?.goodsReceiptsV2?.statusFlow).unreadable
-              }
-            />
-          </CollapsibleSection>
 
           <CollapsibleSection
             icon={<IconCategory2 size={18} />}

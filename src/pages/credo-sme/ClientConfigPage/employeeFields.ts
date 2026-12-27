@@ -7,13 +7,9 @@ type EmployeeFlags = NonNullable<NonNullable<CredoAppConfig['features']>['employ
 type FlagKey =
   | 'enabled'
   | 'selfManage'
-  | 'v2'
   | 'allowLogin'
-  | 'email'
-  | 'position'
   | 'department'
   | 'bulkImport'
-  | 'avatar'
   | 'startDate'
   | 'address'
   | 'dateOfBirth'
@@ -30,16 +26,9 @@ export const EMPLOYEE_FLAGS = [
   {
     key: 'selfManage',
     label: 'Client self-managed org',
-    hint: 'Let the client edit its own departments, positions and department overlays in-app instead of only here.',
-  },
-  {
-    key: 'v2',
-    label: 'Employees on credo-sme (v2)',
-    hint: 'Seeded ON for newly provisioned clients. The v2 register opens EMPTY — turning this on for a client that already has staff hides every one of them until their rows are migrated. Takes up to a minute to apply (the permission answer is cached per user).',
+    hint: 'Let the client edit its own departments and department overlays in-app instead of only here.',
   },
   { key: 'allowLogin', label: 'Allow login', hint: 'Employees can sign in to the app.' },
-  { key: 'email', label: 'Email', hint: 'Show the email column and field.' },
-  { key: 'position', label: 'Position', hint: 'Show the position column and field.' },
   {
     key: 'department',
     label: 'Department',
@@ -49,11 +38,6 @@ export const EMPLOYEE_FLAGS = [
     key: 'bulkImport',
     label: 'Bulk import',
     hint: 'Allow importing employees from a spreadsheet.',
-  },
-  {
-    key: 'avatar',
-    label: 'Profile image',
-    hint: 'Allow an avatar upload on the detail page (PC only).',
   },
   { key: 'startDate', label: 'Start date', hint: 'Show the working start date field.' },
   { key: 'address', label: 'Address', hint: 'Show the address field.' },

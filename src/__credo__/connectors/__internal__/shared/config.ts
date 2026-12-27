@@ -14,12 +14,6 @@ export const configs: Record<string, Record<string, string>> = {
     cMngt: 'https://inst-10618c.api-bridge.work/$default',
     cStorage: 'https://inst-10618c.api-bridge.work',
   },
-  '10618c': {
-    credoSso: 'https://inst-10618c.api-bridge.work/$default',
-    cCredoSme: 'https://inst-10618c.api-bridge.work/$default',
-    cMngt: 'https://inst-10618c.api-bridge.work/$default',
-    cStorage: 'https://inst-10618c.api-bridge.work',
-  },
 };
 
 export const targetConfigs: Record<string, Record<string, string>> = {
@@ -35,12 +29,6 @@ export const targetConfigs: Record<string, Record<string, string>> = {
     cCredoSme: 'credo-sme-stg',
     cMngt: 'c-mngt-stg',
     cStorage: 'c-storage-stg',
-  },
-  '10618c': {
-    credoSso: 'credo-sso-ridge',
-    cCredoSme: 'credo-sme-ridge',
-    cMngt: 'c-mngt-ridge',
-    cStorage: 'c-storage-ridge',
   },
 };
 

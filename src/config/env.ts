@@ -24,13 +24,14 @@ export const isDev = import.meta.env.DEV;
 
 export const API_GROUP_STORAGE_KEY = 'e4f039f79';
 
-export const appApiGroup =
+export let appApiGroup =
   localStorage.getItem(API_GROUP_STORAGE_KEY) ||
   (import.meta.env.VITE_APP_API_GROUP as string) ||
   '';
 
 export function setAppApiGroup(apiGroup: string) {
   localStorage.setItem(API_GROUP_STORAGE_KEY, apiGroup);
+  appApiGroup = apiGroup;
 }
 
 export const appActivityLoggerUrl = (import.meta.env.VITE_APP_ACTIVITY_LOGGER_URL as string) ?? '';

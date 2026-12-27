@@ -4,7 +4,7 @@ import { useIsRoot } from '@/hooks/useIsRoot';
 import { perms } from '@/utils/permission';
 import { isReportReader } from './reportReader';
 
-export const REPORTS_AVAILABLE = byClient({ nktu: true, acme: true }, false);
+export const REPORTS_AVAILABLE = byClient({ nktu: true }, false);
 
 const canViewReport = perms.report.canView();
 

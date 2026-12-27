@@ -51,7 +51,6 @@ export const SCHEMA_DEFAULT_SALES_ORDER_FEATURES: CMngtSalesOrderFeatures = {
   codePrefix: 'SO-',
   codePadLength: 4,
   statusOptions: [],
-  tagOptions: [],
 };
 export const SCHEMA_DEFAULT_DELIVERY_REQUEST_FEATURES: CMngtDeliveryRequestFeatures = {
   enabled: false,

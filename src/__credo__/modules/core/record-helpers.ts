@@ -14,6 +14,24 @@ export async function loadItems<T>(
   return envelope?.items ?? [];
 }
 
+const MAX_KEYS_PER_READ = 100;
+
+export async function loadItemsByKeys<T>(
+  storage: StorageAdapter,
+  serviceCode: string,
+  keys: string[],
+): Promise<T[][]> {
+  const lists: T[][] = [];
+  for (let start = 0; start < keys.length; start += MAX_KEYS_PER_READ) {
+    const envelopes = await storage.getRecordsByKeys<RecordEnvelope<T>>(
+      serviceCode,
+      keys.slice(start, start + MAX_KEYS_PER_READ),
+    );
+    for (const envelope of envelopes) lists.push(envelope?.items ?? []);
+  }
+  return lists;
+}
+
 export async function loadEnvelope<T>(
   storage: StorageAdapter,
   serviceCode: string,

@@ -5,7 +5,6 @@ const clientCode = resolveClientCode();
 
 const HomePageNKTU = lazy(() => import('./by-clients/nktu/HomePage'));
 const HomePageDungUy = lazy(() => import('./by-clients/dung-uy/HomePage'));
-const HomePageAcme = lazy(() => import('./by-clients/acme/HomePage'));
 const HomePageDefault = lazy(() => import('./by-clients/default/HomePage'));
 
 export default function HomePage() {
@@ -14,9 +13,6 @@ export default function HomePage() {
   }
   if (clientCode === 'dung-uy') {
     return <HomePageDungUy />;
-  }
-  if (clientCode === 'acme') {
-    return <HomePageAcme />;
   }
   return <HomePageDefault />;
 }

@@ -17,7 +17,7 @@ import { ROUTES } from '@/constants/routes';
 import { RecordRefLine } from '@/components/RecordRefLine';
 import { formatDate, formatDateTime } from '@/utils/dateFormat';
 import type { SalesOrder, Employee } from '@/types';
-import type { ResolvedStatusOption, ResolvedTagOption } from '@/utils/permission';
+import type { ResolvedStatusOption } from '@/utils/permission';
 import { useMemo } from 'react';
 import { SalesOrderStatusBadgeBase } from '@/components/sales-orders/SalesOrderStatusBadgeBase';
 import type { SalesOrderStatusBadgeVariant } from '@/components/sales-orders/salesOrderStatusBadgeVariant';
@@ -58,7 +58,6 @@ type SalesOrderCardListProps = {
   readonly resolveStatus: (value: string | undefined | null) => ResolvedStatusOption;
   readonly resolveDeliveryMethod: (value: string | undefined | null) => string;
   readonly employees: Employee[];
-  readonly tagOptions: ResolvedTagOption[];
 
   readonly onShowItems?: (order: SalesOrder) => void;
 
@@ -102,7 +101,6 @@ export function SalesOrderCardList({
   resolveStatus,
   resolveDeliveryMethod,
   employees,
-  tagOptions,
   onShowItems,
   view,
   onToggleBillingExempt,
@@ -341,7 +339,6 @@ export function SalesOrderCardList({
                   extra={extra}
                   resolveStatus={resolveStatus}
                   resolveDeliveryMethod={resolveDeliveryMethod}
-                  tagOptions={tagOptions}
                   size="sm"
                   variant={statusBadgeVariant}
                 />

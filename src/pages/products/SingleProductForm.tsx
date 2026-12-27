@@ -15,12 +15,10 @@ import {
   Textarea,
 } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import JsBarcode from 'jsbarcode';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import { lookupLabelOf, useLookupV2Labels, useLookupV2Options } from '@/hooks';
 import {
   IconAdjustmentsHorizontal,
-  IconBarcode,
   IconBoxMultiple,
   IconBuildingWarehouse,
   IconCategory,
@@ -39,7 +37,6 @@ import { isProductSet } from '@/utils/productSet';
 import type { ProductFormVariant } from './productFormVariant';
 import { appConfig } from '@/config';
 import {
-  hasBarcodeForProducts,
   hasHideFromInventoryListForProducts,
   isGoodsReceiptPrintEnabled,
   perms,
@@ -64,6 +61,7 @@ export type ProductFormValues = {
   nameEn: string;
 
   sku: string;
+
   barcode: string;
   basePrice: number;
 
@@ -85,7 +83,6 @@ export type ProductFormValues = {
   setMode: 'bundle' | 'breakdown';
 };
 
-const barcodeEnabled = hasBarcodeForProducts();
 const hideFromInventoryListEnabled = hasHideFromInventoryListForProducts();
 const purchaseOrderPrintEnabled = isGoodsReceiptPrintEnabled();
 
@@ -356,34 +353,6 @@ function SetCompositionEditor({
   );
 }
 
-function BarcodePreview({ value }: { value: string }) {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [valid, setValid] = useState(true);
-
-  useEffect(() => {
-    if (!svgRef.current || !value.trim()) {
-      setValid(false);
-      return;
-    }
-    try {
-      JsBarcode(svgRef.current, value.trim(), {
-        format: 'CODE128',
-        height: 50,
-        displayValue: false,
-        margin: 0,
-      });
-
-      setValid(true);
-    } catch {
-      setValid(false);
-    }
-  }, [value]);
-
-  if (!value.trim() || !valid) return null;
-
-  return <svg ref={svgRef} style={{ maxWidth: '100%' }} />;
-}
-
 function AttributesField({ form }: { form: UseFormReturnType<ProductFormValues> }) {
   const { t } = useTranslation();
   const attrs = form.values.attributes;
@@ -651,20 +620,6 @@ export function SingleProductForm({
     </SectionCard>
   );
 
-  const barcodeCard = barcodeEnabled ? (
-    <SectionCard icon={<IconBarcode size={14} />} title={t('common.labels.barcode')}>
-      <Stack gap="md">
-        <TextInput
-          placeholder={t('products.form.barcodePlaceholder')}
-          leftSection={<IconBarcode size={14} />}
-          styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
-          {...form.getInputProps('barcode')}
-        />
-        <BarcodePreview value={form.values.barcode} />
-      </Stack>
-    </SectionCard>
-  ) : null;
-
   const noInventory = form.values.noInventory;
 
   const showNoInventoryToggle = variant.showNoInventoryToggle || noInventory;
@@ -753,7 +708,6 @@ export function SingleProductForm({
               {primaryCard}
               {descriptionCard}
               {classificationCard}
-              {barcodeCard}
             </Stack>
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 5 }}>

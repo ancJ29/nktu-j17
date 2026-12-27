@@ -103,8 +103,7 @@
     "customerCount": "{{count}} customers",
     "more": "More",
     "selectDateRange": "Select date range",
-    "statusCount": "{{count}} statuses",
-    "vendorCount": "{{count}} vendors"
+    "statusCount": "{{count}} statuses"
   },
   "form": {
     "isActiveLabel": "Active",
@@ -115,11 +114,9 @@
     "address": "Address",
     "addresses": "Addresses",
     "assignedTo": "Assigned to",
-    "barcode": "Barcode",
     "basicInfo": "Basic Information",
     "category": "Category",
     "code": "Code",
-    "contact": "Contact",
     "copied": "Copied",
     "createdAt": "Created",
     "customer": "Customers",
@@ -127,7 +124,6 @@
     "deliveryAddress": "Delivery Address",
     "department": "Department",
     "description": "Description",
-    "email": "Email",
     "home": "Home",
     "inventory": "Inventory",
     "language": "Language",
@@ -136,7 +132,6 @@
     "name": "Name",
     "onHand": "On hand",
     "phone": "Phone",
-    "position": "Position",
     "primaryContact": "Primary contact",
     "product": "Product",
     "productInventory": "Product Inventory",
@@ -158,19 +153,12 @@
     "message": "The record you're looking for doesn't exist or may have been removed.",
     "title": "Record not found"
   },
-  "pickers": {
-    "inactive": "(inactive)"
-  },
   "secondaryStatus": {
     "all": "All",
     "filterPlaceholder": "Filter by status",
     "mustOrder": "Must order",
     "ok": "OK",
     "outOfStock": "Out of stock"
-  },
-  "transitions": {
-    "noPermission": "You do not have permission to change the status from here.",
-    "onlyDepartments": "Only {{departments}} can change the status from here."
   },
   "validation": {
     "codeNoWhitespace": "Code cannot contain whitespace",

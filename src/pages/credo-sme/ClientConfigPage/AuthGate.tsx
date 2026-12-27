@@ -43,7 +43,7 @@ export function AuthGate({ onAuthed }: { onAuthed: (accessKey: string) => void }
           </Title>
           <Text size="sm" c="dimmed">
             Enter the credo-sme admin access key to continue. Kept in sessionStorage and wiped on
-            tab close. The SSO admin key is asked for when you add or delete a client.
+            tab close. The SSO admin key is asked for when you delete a client.
           </Text>
         </div>
       </Group>

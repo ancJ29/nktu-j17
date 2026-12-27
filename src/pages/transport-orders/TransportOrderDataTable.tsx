@@ -12,26 +12,15 @@ import { useShipmentTypeLabel } from './shipmentType';
 import { orderPlanAt, orderPlanDate } from './planDate';
 import { TransportRouteCell } from './TransportRouteCell';
 import { TransportDriverCell } from './TransportDriverCell';
-import { tableDensity } from '@/utils/permission';
 import { useColumnWidths } from '@/hooks/useColumnWidths';
 
 const COLUMN_WIDTHS = {
-  comfortable: {
-    planDate: '135px',
-    customer: '150px',
-    shipmentType: '110px',
-    driver: '185px',
-    containerBill: '155px',
-    status: '165px',
-  },
-  compact: {
-    planDate: '110px',
-    customer: '130px',
-    shipmentType: '85px',
-    driver: '155px',
-    containerBill: '135px',
-    status: '150px',
-  },
+  planDate: '135px',
+  customer: '150px',
+  shipmentType: '110px',
+  driver: '185px',
+  containerBill: '155px',
+  status: '165px',
 } as const;
 
 export function TransportOrderDataTable({
@@ -52,9 +41,6 @@ export function TransportOrderDataTable({
   const resizableColumns = useColumnWidths('transport-orders');
   const navigate = useNavigate();
   const shipmentTypeLabel = useShipmentTypeLabel();
-
-  const density = tableDensity();
-  const widths = COLUMN_WIDTHS[density];
 
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const toggleExpanded = useCallback((id: string) => {
@@ -77,7 +63,7 @@ export function TransportOrderDataTable({
             onChange={onSortChange}
           />
         ),
-        width: widths.planDate,
+        width: COLUMN_WIDTHS.planDate,
         render: (item: TransportOrder) => {
           const time = formatTime(orderPlanAt(item));
           return (
@@ -102,7 +88,7 @@ export function TransportOrderDataTable({
       {
         key: 'customer',
         header: t('common.labels.customer'),
-        width: widths.customer,
+        width: COLUMN_WIDTHS.customer,
         render: (item: TransportOrder) => (
           <Text fz="sm" lineClamp={2}>
             {item.customerName || '—'}
@@ -112,7 +98,7 @@ export function TransportOrderDataTable({
       {
         key: 'shipmentType',
         header: t('transportOrders.form.shipmentType'),
-        width: widths.shipmentType,
+        width: COLUMN_WIDTHS.shipmentType,
 
         render: (item: TransportOrder) =>
           item.shipmentType ? (
@@ -122,13 +108,13 @@ export function TransportOrderDataTable({
       {
         key: 'driver',
         header: t('transportOrders.columns.driver'),
-        width: widths.driver,
+        width: COLUMN_WIDTHS.driver,
         render: (item: TransportOrder) => <TransportDriverCell order={item} />,
       },
       {
         key: 'containerBill',
         header: t('transportOrders.columns.containerBill'),
-        width: widths.containerBill,
+        width: COLUMN_WIDTHS.containerBill,
         render: (item: TransportOrder) => (
           <Stack gap={2}>
             <Text fz="sm" ff="monospace" fw="bold" lineClamp={1}>
@@ -164,7 +150,7 @@ export function TransportOrderDataTable({
         header: t('__new__.01-common.labels.status'),
         ta: 'center' as const,
 
-        width: widths.status,
+        width: COLUMN_WIDTHS.status,
         render: (item: TransportOrder) => {
           const status = findStatus(item.status);
           return (
@@ -184,16 +170,7 @@ export function TransportOrderDataTable({
       },
     ],
 
-    [
-      t,
-      i18n.language,
-      sortField,
-      onSortChange,
-      shipmentTypeLabel,
-      widths,
-      expandedIds,
-      toggleExpanded,
-    ],
+    [t, i18n.language, sortField, onSortChange, shipmentTypeLabel, expandedIds, toggleExpanded],
   );
 
   const handleRowClick = (item: TransportOrder) => {
@@ -205,7 +182,6 @@ export function TransportOrderDataTable({
       resizableColumns={resizableColumns}
       withIndex
       noActions
-      density={density}
       maxHeight="calc(100vh - 250px)"
       viewportRef={viewportRef}
       data={orders as (TransportOrder & Record<string, unknown>)[]}

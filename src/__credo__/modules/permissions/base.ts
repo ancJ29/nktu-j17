@@ -81,9 +81,6 @@ export const BASE_PERMISSIONS: Permissions = {
       canManagePhotos: false,
       canReorder: false,
 
-      canConfirmDelivered: false,
-      canCancel: false,
-
       canAssignWarehouseStaff: false,
     },
     query: {

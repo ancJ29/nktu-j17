@@ -32,12 +32,9 @@ const REQUIRED_EMPLOYEE_FIELDS: ReadonlyArray<keyof BulkEmployee> = ['name'];
 
 export type EmployeeTemplateOptions = {
   language?: string;
-  hasEmail?: boolean;
-  hasPosition?: boolean;
   hasDepartment?: boolean;
 
   departments?: string[];
-  positions?: string[];
 };
 
 export const parseEmployeeExcelFile = async (file: File): Promise<BulkEmployee[]> => {
@@ -153,10 +150,8 @@ export const parseEmployeeExcelFile = async (file: File): Promise<BulkEmployee[]
 type SampleRow = {
   name: string;
   code: string;
-  email: string;
   phone: string;
   personalPhone: string;
-  position: string;
   department: string;
 };
 
@@ -164,28 +159,22 @@ const SAMPLE_ROWS_VI: SampleRow[] = [
   {
     name: 'Nguyễn Văn An',
     code: 'NV001',
-    email: 'an.nguyen@example.com',
     phone: '0901234567',
     personalPhone: '0911111111',
-    position: 'Quản lý',
     department: 'Kinh doanh',
   },
   {
     name: 'Trần Thị Bình',
     code: 'NV002',
-    email: 'binh.tran@example.com',
     phone: '0987654321',
     personalPhone: '0922222222',
-    position: 'Nhân viên',
     department: 'Marketing',
   },
   {
     name: 'Lê Văn Chi',
     code: 'NV003',
-    email: 'chi.le@example.com',
     phone: '0912345678',
     personalPhone: '0933333333',
-    position: 'Chuyên viên',
     department: 'Kỹ thuật',
   },
 ];
@@ -194,28 +183,22 @@ const SAMPLE_ROWS_EN: SampleRow[] = [
   {
     name: 'John Doe',
     code: 'EMP001',
-    email: 'john.doe@example.com',
     phone: '555-1234',
     personalPhone: '555-1111',
-    position: 'Manager',
     department: 'Sales',
   },
   {
     name: 'Jane Smith',
     code: 'EMP002',
-    email: 'jane.smith@example.com',
     phone: '555-5678',
     personalPhone: '555-2222',
-    position: 'Staff',
     department: 'Marketing',
   },
   {
     name: 'Mike Johnson',
     code: 'EMP003',
-    email: 'mike.johnson@example.com',
     phone: '555-9012',
     personalPhone: '555-3333',
-    position: 'Senior',
     department: 'Engineering',
   },
 ];
@@ -227,7 +210,6 @@ export type BulkProduct = {
 
   unit?: string;
   sku?: string;
-  barcode?: string;
   description?: string;
 
   category?: string;
@@ -274,8 +256,6 @@ export type ProductTemplateOptions = {
   language?: string;
 
   hasPrice?: boolean;
-
-  hasBarcode?: boolean;
 
   hasHideFromInventoryList?: boolean;
 
@@ -326,7 +306,6 @@ export const parseProductExcelFile = async (file: File): Promise<BulkProduct[]> 
           code: 'code',
           unit: 'unit',
           sku: 'sku',
-          barcode: 'barcode',
           description: 'description',
           category: 'category',
           price: 'price',
@@ -346,7 +325,6 @@ export const parseProductExcelFile = async (file: File): Promise<BulkProduct[]> 
           mã: 'code',
           'mã sản phẩm': 'code',
           'đơn vị': 'unit',
-          'mã vạch': 'barcode',
           'mô tả': 'description',
           'danh mục': 'category',
           giá: 'price',
@@ -449,7 +427,6 @@ type ProductSampleRow = {
   name: string;
   unit: string;
   sku: string;
-  barcode: string;
   description: string;
   category: string;
   price: string;
@@ -467,7 +444,6 @@ const PRODUCT_SAMPLE_ROWS_VI: ProductSampleRow[] = [
     name: 'Cà phê đen đá',
     unit: 'ly',
     sku: 'SKU-COFFEE-01',
-    barcode: '8936000000101',
     description: 'Cà phê pha phin truyền thống',
     category: 'Đồ uống',
     price: '25000',
@@ -481,7 +457,6 @@ const PRODUCT_SAMPLE_ROWS_VI: ProductSampleRow[] = [
     name: 'Bánh mì thịt nguội',
     unit: 'cái',
     sku: 'SKU-SANDWICH-02',
-    barcode: '8936000000102',
     description: 'Bánh mì giòn với thịt nguội và rau',
     category: 'Thức ăn',
     price: '35000',
@@ -495,7 +470,6 @@ const PRODUCT_SAMPLE_ROWS_VI: ProductSampleRow[] = [
     name: 'Nước suối Lavie 500ml',
     unit: 'chai',
     sku: 'SKU-WATER-03',
-    barcode: '8936000000103',
     description: 'Nước khoáng thiên nhiên',
     category: 'Đồ uống',
     price: '10000',
@@ -512,7 +486,6 @@ const PRODUCT_SAMPLE_ROWS_EN: ProductSampleRow[] = [
     name: 'Black Iced Coffee',
     unit: 'cup',
     sku: 'SKU-COFFEE-01',
-    barcode: '0123456789012',
     description: 'Traditional Vietnamese filter coffee',
     category: 'Beverages',
     price: '25000',
@@ -526,7 +499,6 @@ const PRODUCT_SAMPLE_ROWS_EN: ProductSampleRow[] = [
     name: 'Ham Sandwich',
     unit: 'piece',
     sku: 'SKU-SANDWICH-02',
-    barcode: '0123456789013',
     description: 'Crusty bread with ham and vegetables',
     category: 'Food',
     price: '35000',
@@ -540,7 +512,6 @@ const PRODUCT_SAMPLE_ROWS_EN: ProductSampleRow[] = [
     name: 'Bottled Water 500ml',
     unit: 'bottle',
     sku: 'SKU-WATER-03',
-    barcode: '0123456789014',
     description: 'Natural mineral water',
     category: 'Beverages',
     price: '10000',
@@ -555,7 +526,6 @@ const PRODUCT_SAMPLE_ROWS_EN: ProductSampleRow[] = [
 export const generateProductExcelTemplate = ({
   language,
   hasPrice = true,
-  hasBarcode = true,
   hasHideFromInventoryList = false,
   products,
   categoryLabels,
@@ -573,7 +543,6 @@ export const generateProductExcelTemplate = ({
         name: 'Tên sản phẩm',
         unit: 'Đơn vị',
         sku: 'SKU',
-        barcode: 'Mã vạch',
         description: 'Mô tả',
         category: 'Danh mục',
         price: 'Giá bán',
@@ -587,7 +556,6 @@ export const generateProductExcelTemplate = ({
         name: 'Name',
         unit: 'Unit',
         sku: 'SKU',
-        barcode: 'Barcode',
         description: 'Description',
         category: 'Category',
         price: 'Price',
@@ -603,7 +571,6 @@ export const generateProductExcelTemplate = ({
     { key: 'unit', header: labels.unit, width: 10 },
 
     { key: 'sku', header: labels.sku, width: 18 },
-    ...(hasBarcode ? [{ key: 'barcode' as const, header: labels.barcode, width: 16 }] : []),
     { key: 'description', header: labels.description, width: 36 },
     { key: 'category', header: labels.category, width: 18 },
     ...(hasPrice
@@ -642,7 +609,6 @@ export const generateProductExcelTemplate = ({
         name: p.name,
         unit: resolveLabel(p.unit, unitLabels),
         sku: e.sku ?? '',
-        barcode: e.barcode ?? '',
         description: p.description ?? '',
         category: resolveLabel(e.category, categoryLabels),
         price: typeof p.price === 'number' && p.price > 0 ? String(p.price) : '',
@@ -1457,11 +1423,8 @@ export const generateSalesOrderItemsByNameTemplate = ({
 
 export const generateEmployeeExcelTemplate = ({
   language,
-  hasEmail = true,
-  hasPosition = true,
   hasDepartment = true,
   departments,
-  positions,
 }: EmployeeTemplateOptions = {}) => {
   const isVietnamese = language === 'vi';
 
@@ -1472,29 +1435,23 @@ export const generateEmployeeExcelTemplate = ({
     ? {
         name: 'Họ tên',
         code: 'Mã nhân viên',
-        email: 'Email',
         phone: 'Điện thoại',
         personalPhone: 'SĐT cá nhân',
-        position: 'Chức vụ',
         department: 'Phòng ban',
       }
     : {
         name: 'Name',
         code: 'Code',
-        email: 'Email',
         phone: 'Phone',
         personalPhone: 'Personal Phone',
-        position: 'Position',
         department: 'Department',
       };
 
   const columns: Column[] = [
     { key: 'name', header: labels.name, width: 20 },
     { key: 'code', header: labels.code, width: 15 },
-    ...(hasEmail ? [{ key: 'email' as const, header: labels.email, width: 25 }] : []),
     { key: 'phone', header: labels.phone, width: 15 },
     { key: 'personalPhone', header: labels.personalPhone, width: 15 },
-    ...(hasPosition ? [{ key: 'position' as const, header: labels.position, width: 15 }] : []),
     ...(hasDepartment
       ? [{ key: 'department' as const, header: labels.department, width: 15 }]
       : []),
@@ -1503,7 +1460,6 @@ export const generateEmployeeExcelTemplate = ({
   const sampleSource = isVietnamese ? SAMPLE_ROWS_VI : SAMPLE_ROWS_EN;
   const sampleRows = sampleSource.map((row, i) => ({
     ...row,
-    position: positions?.[i] ?? row.position,
     department: departments?.[i] ?? row.department,
   }));
 

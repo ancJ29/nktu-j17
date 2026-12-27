@@ -12,10 +12,8 @@ export const C_MNGT_ROUTES = {
     DELIVERY_REQUEST: '/delivery-requests',
     GOODS_RECEIPT: '/goods-receipts',
     PRODUCT_INVENTORY: '/product-inventory',
-    LOOKUP: '/lookups',
     OPERATION_LOG: '/operation-logs',
     ACTIVITY: '/activities',
-    GENERIC_RECORD: '/generic-records',
     SINGLE_RECORDS: '/single-records',
     PARTITIONED_RECORDS: '/partitioned-records',
     AUTH: '/auth',
@@ -43,7 +41,6 @@ export const C_MNGT_ROUTES = {
     },
     ADMIN_CLIENT: {
       REGISTER: { PATH: '', METHOD: 'POST' },
-      PROVISION: { PATH: '/provision', METHOD: 'POST' },
       LIST: { PATH: '', METHOD: 'GET' },
       ENABLE: { PATH: '/:clientServiceCode/enable', METHOD: 'POST' },
       DISABLE: { PATH: '/:clientServiceCode/disable', METHOD: 'POST' },
@@ -100,30 +97,12 @@ export const C_MNGT_ROUTES = {
       DELETE: { PATH: '/:id', METHOD: 'DELETE' },
       IMPORT_BATCH: { PATH: '/import-batch', METHOD: 'POST' },
     },
-    LOOKUP: {
-      GET_ALL: { PATH: '', METHOD: 'GET' },
-      SEARCH: { PATH: '/search', METHOD: 'GET' },
-      GET_BY_ID: { PATH: '/:id', METHOD: 'GET' },
-      GET_BY_CATEGORY: { PATH: '/by-category/:category', METHOD: 'GET' },
-      CREATE: { PATH: '', METHOD: 'POST' },
-      UPDATE: { PATH: '/:id', METHOD: 'PATCH' },
-      DELETE: { PATH: '/:id', METHOD: 'DELETE' },
-      IMPORT_BATCH: { PATH: '/import-batch', METHOD: 'POST' },
-    },
 
     ACTIVITY: {
       LOG_ACTIVITIES: { PATH: '', METHOD: 'POST' },
     },
     OPERATION_LOG: {
       GET_BY_TARGET: { PATH: '/by-target/:targetId/:period', METHOD: 'GET' },
-      CREATE: { PATH: '', METHOD: 'POST' },
-      UPDATE: { PATH: '/:id', METHOD: 'PATCH' },
-      DELETE: { PATH: '/:id', METHOD: 'DELETE' },
-    },
-    GENERIC_RECORD: {
-      QUERY: { PATH: '/query', METHOD: 'GET' },
-
-      QUERY_SYNC: { PATH: '/query-sync', METHOD: 'POST' },
       CREATE: { PATH: '', METHOD: 'POST' },
       UPDATE: { PATH: '/:id', METHOD: 'PATCH' },
       DELETE: { PATH: '/:id', METHOD: 'DELETE' },

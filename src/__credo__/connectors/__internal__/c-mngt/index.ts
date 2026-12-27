@@ -55,8 +55,6 @@ import type {
   GetClientByServiceCodeRequest,
   GetClientByServiceCodeResponse,
   ListClientsResponse,
-  ProvisionClientRequest,
-  ProvisionClientResponse,
   RegisterClientRequest,
   RegisterClientResponse,
   RemoveClientRequest,
@@ -115,22 +113,6 @@ import type {
   DeleteProductInventoryResponse,
   ImportBatchProductInventoryRequest,
   ImportBatchProductInventoryResponse,
-  GetAllLookupsRequest,
-  GetAllLookupsResponse,
-  SearchLookupsRequest,
-  SearchLookupsResponse,
-  GetLookupsByCategoryRequest,
-  GetLookupsByCategoryResponse,
-  GetLookupByIdRequest,
-  GetLookupByIdResponse,
-  CreateLookupRequest,
-  CreateLookupResponse,
-  UpdateLookupRequest,
-  UpdateLookupResponse,
-  DeleteLookupRequest,
-  DeleteLookupResponse,
-  ImportBatchLookupsRequest,
-  ImportBatchLookupsResponse,
   GetOperationLogsByTargetRequest,
   GetOperationLogsByTargetResponse,
   CreateOperationLogRequest,
@@ -141,16 +123,6 @@ import type {
   DeleteOperationLogResponse,
   LogActivitiesRequest,
   LogActivitiesResponse,
-  QueryGenericRecordsRequest,
-  QueryGenericRecordsResponse,
-  QueryGenericRecordsSyncRequest,
-  QueryGenericRecordsSyncResponse,
-  CreateGenericRecordRequest,
-  CreateGenericRecordResponse,
-  UpdateGenericRecordRequest,
-  UpdateGenericRecordResponse,
-  DeleteGenericRecordRequest,
-  DeleteGenericRecordResponse,
   GetAllSingleRecordsRequest,
   GetAllSingleRecordsResponse,
   GetSingleRecordByIdRequest,
@@ -202,10 +174,8 @@ const SALES_ORDER_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.SALES_ORDER;
 const DELIVERY_REQUEST_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.DELIVERY_REQUEST;
 const GOODS_RECEIPT_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.GOODS_RECEIPT;
 const PRODUCT_INVENTORY_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.PRODUCT_INVENTORY;
-const LOOKUP_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.LOOKUP;
 const OPERATION_LOG_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.OPERATION_LOG;
 const ACTIVITY_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.ACTIVITY;
-const GENERIC_RECORD_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.GENERIC_RECORD;
 const SINGLE_RECORDS_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.SINGLE_RECORDS;
 const PARTITIONED_RECORDS_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.PARTITIONED_RECORDS;
 const ADMIN_CLIENT_ROUTES = C_MNGT_ROUTES.SUB_ROUTES.ADMIN_CLIENT;
@@ -284,12 +254,6 @@ const productInventoryApi = createApiGroup({
   getBaseUrl,
 });
 
-const lookupApi = createApiGroup({
-  storages,
-  prefix: C_MNGT_ROUTES.PREFIXES.LOOKUP,
-  getBaseUrl,
-});
-
 const activityApi = createApiGroup({
   storages,
   prefix: C_MNGT_ROUTES.PREFIXES.ACTIVITY,
@@ -299,12 +263,6 @@ const activityApi = createApiGroup({
 const operationLogApi = createApiGroup({
   storages,
   prefix: C_MNGT_ROUTES.PREFIXES.OPERATION_LOG,
-  getBaseUrl,
-});
-
-const genericRecordApi = createApiGroup({
-  storages,
-  prefix: C_MNGT_ROUTES.PREFIXES.GENERIC_RECORD,
   getBaseUrl,
 });
 
@@ -531,7 +489,6 @@ export const cMngtConnector = {
     const queryParams: Record<string, string> = {};
     if (params?.employeesHash) queryParams['employeesHash'] = params.employeesHash;
     if (params?.productsHash) queryParams['productsHash'] = params.productsHash;
-    if (params?.lookupsHash) queryParams['lookupsHash'] = params.lookupsHash;
 
     return masterDataApi<GetAllMasterDataResponse>(MASTER_DATA_ROUTES.GET_ALL, {
       ...(Object.keys(queryParams).length > 0 && { queryParams }),
@@ -546,11 +503,6 @@ export const cMngtConnector = {
 
   registerClient: <TExtra = Record<string, unknown>>(request: RegisterClientRequest<TExtra>) =>
     adminClientApi<RegisterClientResponse<TExtra>>(ADMIN_CLIENT_ROUTES.REGISTER, {
-      body: request,
-    }),
-
-  provisionClient: <TExtra = Record<string, unknown>>(request: ProvisionClientRequest<TExtra>) =>
-    adminClientApi<ProvisionClientResponse<TExtra>>(ADMIN_CLIENT_ROUTES.PROVISION, {
       body: request,
     }),
 
@@ -822,68 +774,6 @@ export const cMngtConnector = {
       },
     ),
 
-  getAllLookups: <TExtra = Record<string, unknown>>(params?: GetAllLookupsRequest) =>
-    lookupApi<GetAllLookupsResponse<TExtra>>(LOOKUP_ROUTES.GET_ALL, {
-      ...(params?.hash && { queryParams: { hash: params.hash } }),
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  searchLookups: <TExtra = Record<string, unknown>>({
-    category,
-    isActive,
-    search,
-  }: SearchLookupsRequest) =>
-    lookupApi<SearchLookupsResponse<TExtra>>(LOOKUP_ROUTES.SEARCH, {
-      queryParams: {
-        ...(category !== undefined && { category }),
-        ...(isActive !== undefined && { isActive: String(isActive) }),
-        ...(search !== undefined && { search }),
-      },
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  getLookupsByCategory: <TExtra = Record<string, unknown>>({
-    category,
-  }: GetLookupsByCategoryRequest) =>
-    lookupApi<GetLookupsByCategoryResponse<TExtra>>(LOOKUP_ROUTES.GET_BY_CATEGORY, {
-      params: { category },
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  getLookupById: <TExtra = Record<string, unknown>>({ id }: GetLookupByIdRequest) =>
-    lookupApi<GetLookupByIdResponse<TExtra>>(LOOKUP_ROUTES.GET_BY_ID, {
-      params: { id },
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  createLookup: <TExtra = Record<string, unknown>>(request: CreateLookupRequest<TExtra>) =>
-    lookupApi<CreateLookupResponse<TExtra>>(LOOKUP_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  updateLookup: <TExtra = Record<string, unknown>>({ id, ...body }: UpdateLookupRequest<TExtra>) =>
-    lookupApi<UpdateLookupResponse<TExtra>>(LOOKUP_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  deleteLookup: ({ id, ...body }: DeleteLookupRequest) =>
-    lookupApi<DeleteLookupResponse>(LOOKUP_ROUTES.DELETE, {
-      params: { id },
-      body,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  importBatchLookups: <TExtra = Record<string, unknown>>(
-    request: ImportBatchLookupsRequest<TExtra>,
-  ) =>
-    lookupApi<ImportBatchLookupsResponse<TExtra>>(LOOKUP_ROUTES.IMPORT_BATCH, {
-      body: request,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
   logActivities: (request: LogActivitiesRequest) =>
     activityApi<LogActivitiesResponse>(ACTIVITY_ROUTES.LOG_ACTIVITIES, {
       body: request,
@@ -919,53 +809,6 @@ export const cMngtConnector = {
 
   deleteOperationLog: ({ id, ...body }: DeleteOperationLogRequest) =>
     operationLogApi<DeleteOperationLogResponse>(OPERATION_LOG_ROUTES.DELETE, {
-      params: { id },
-      body,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  queryGenericRecords: <TExtra = Record<string, unknown>>({
-    recordType,
-    fromPeriod,
-    toPeriod,
-  }: QueryGenericRecordsRequest) =>
-    genericRecordApi<QueryGenericRecordsResponse<TExtra>>(GENERIC_RECORD_ROUTES.QUERY, {
-      queryParams: {
-        recordType,
-        ...(fromPeriod !== undefined && { fromPeriod }),
-        ...(toPeriod !== undefined && { toPeriod }),
-      },
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  queryGenericRecordsSync: <TExtra = Record<string, unknown>>(
-    request: QueryGenericRecordsSyncRequest,
-  ) =>
-    genericRecordApi<QueryGenericRecordsSyncResponse<TExtra>>(GENERIC_RECORD_ROUTES.QUERY_SYNC, {
-      body: request,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  createGenericRecord: <TExtra = Record<string, unknown>>(
-    request: CreateGenericRecordRequest<TExtra>,
-  ) =>
-    genericRecordApi<CreateGenericRecordResponse<TExtra>>(GENERIC_RECORD_ROUTES.CREATE, {
-      body: request,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  updateGenericRecord: <TExtra = Record<string, unknown>>({
-    id,
-    ...body
-  }: UpdateGenericRecordRequest<TExtra>) =>
-    genericRecordApi<UpdateGenericRecordResponse<TExtra>>(GENERIC_RECORD_ROUTES.UPDATE, {
-      params: { id },
-      body,
-      extraHeaders: { 'x-client-code': storages.clientCode },
-    }),
-
-  deleteGenericRecord: ({ id, ...body }: DeleteGenericRecordRequest) =>
-    genericRecordApi<DeleteGenericRecordResponse>(GENERIC_RECORD_ROUTES.DELETE, {
       params: { id },
       body,
       extraHeaders: { 'x-client-code': storages.clientCode },

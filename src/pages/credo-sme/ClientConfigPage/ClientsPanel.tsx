@@ -6,7 +6,6 @@ import { useLocation, useNavigate } from 'react-router';
 import { credoSmeConnector } from '@credo/connectors/connector';
 import type { CredoSmeClientConfig } from '@credo/connectors/types';
 import { ConfirmModal } from '@/components/ConfirmModal';
-import { AddClientModal } from './AddClientModal';
 import { ClientAppConfigPanel } from './ClientAppConfigPanel';
 import { ClientsTable } from './ClientsTable';
 import { PanelHeader } from './PanelHeader';
@@ -23,7 +22,6 @@ export function ClientsPanel() {
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [addOpen, setAddOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<CredoSmeClientConfig | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [ssoAdminKey, setSsoAdminKey] = useState<string>(() => readSecret(SSO_ADMIN_KEY_STORAGE));
@@ -127,17 +125,8 @@ export function ClientsPanel() {
         loading={loading}
         loadError={loadError}
         onRefresh={() => void load()}
-        onAdd={() => setAddOpen(true)}
         onConfigure={(client) => selectClient(client.clientServiceCode)}
         onDelete={setPendingDelete}
-      />
-
-      <AddClientModal
-        opened={addOpen}
-        onClose={() => setAddOpen(false)}
-        ssoAdminKey={ssoAdminKey}
-        onSsoAdminKeyChange={setSsoAdminKey}
-        onProvisioned={() => void load()}
       />
 
       <ConfirmModal

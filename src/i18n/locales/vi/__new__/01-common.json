@@ -22,7 +22,6 @@
   },
   "labels": {
     "active": "Hoạt động",
-    "googleMapUrl": "Đường dẫn Google Maps",
     "inactive": "Ngừng",
     "note": "Ghi chú",
     "orderDate": "Ngày đặt hàng",
@@ -32,9 +31,6 @@
     "loadingMore": "Đang tải thêm {{chunk}} / {{total}}…",
     "resizeColumn": "Kéo để đổi độ rộng cột, nhấp đúp để trả về mặc định",
     "stats": "Thống kê"
-  },
-  "placeholders": {
-    "googleMapUrl": "Dán đường dẫn Google Maps (không bắt buộc)"
   },
   "validation": {
     "invalidDateTime": "Ngày giờ không hợp lệ — ví dụ {{example}}"

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import {
   createOptionLabelResolver,
   getDepartmentOptions,
-  getPositionOptions,
   resolveOptions,
 } from '@/utils/permission';
 
@@ -15,12 +14,9 @@ export function useEmployeeFieldOptions() {
   return useMemo(() => {
     void lang;
     const departmentOptions = resolveOptions(getDepartmentOptions());
-    const positionOptions = resolveOptions(getPositionOptions());
     return {
       departmentOptions,
-      positionOptions,
       resolveDepartment: createOptionLabelResolver(departmentOptions),
-      resolvePosition: createOptionLabelResolver(positionOptions),
     };
   }, [lang]);
 }

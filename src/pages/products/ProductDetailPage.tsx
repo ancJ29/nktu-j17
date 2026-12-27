@@ -20,21 +20,18 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core';
-import { useClipboard, useDisclosure } from '@mantine/hooks';
+import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
   IconAlertTriangle,
   IconArrowLeft,
   IconBan,
-  IconBarcode,
   IconBoxMultiple,
   IconBuildingStore,
   IconBuildingWarehouse,
   IconCategory,
   IconChartBar,
-  IconCheck,
   IconCircleCheck,
-  IconCopy,
   IconEdit,
   IconFileDescription,
   IconHistory,
@@ -44,8 +41,7 @@ import {
   IconPlus,
   IconTrash,
 } from '@tabler/icons-react';
-import JsBarcode from 'jsbarcode';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ROUTES } from '@/constants/routes';
@@ -72,10 +68,8 @@ import { toggleProductHiddenFromInventoryList } from '@/utils/productInventoryVi
 import { lookupLabelOf, useLookupV2Labels, useLookupV2Options } from '@/hooks';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import {
-  hasBarcodeForProducts,
   hasHideFromInventoryListForProducts,
   hasImagesForProducts,
-  hasTechnicalSpecsForProducts,
   isActivityLoggingEnabled,
   isGoodsReceiptPrintEnabled,
   isPriceManagementEnabled,
@@ -116,8 +110,6 @@ const inventoryEnabled = isProductInventoryEnabled();
 const activityTabVisible = !isMobile && isActivityLoggingEnabled();
 
 const stockLogTabVisible = perms.productStockLog.canView();
-const technicalSpecsEnabled = hasTechnicalSpecsForProducts();
-const barcodeEnabled = hasBarcodeForProducts();
 const imagesEnabled = hasImagesForProducts();
 const hideFromInventoryListEnabled = hasHideFromInventoryListForProducts();
 const purchaseOrderPrintEnabled = isGoodsReceiptPrintEnabled();
@@ -163,19 +155,6 @@ function useCardEdit<T>() {
   return { editing, draft, setDraft, saving, begin, cancel, save };
 }
 
-function SpecRow({ label, value }: { readonly label: string; readonly value: React.ReactNode }) {
-  return (
-    <Group justify="space-between" wrap="wrap" align="baseline" gap="md">
-      <Text size="sm" c="dimmed">
-        {label}
-      </Text>
-      <Text size="sm" fw={500} ta="right">
-        {value}
-      </Text>
-    </Group>
-  );
-}
-
 export function ProductDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -204,7 +183,6 @@ export function ProductDetailPage() {
   const salesTabVisible = useCanAccessReports();
 
   const descEdit = useCardEdit<string>();
-  const specsEdit = useCardEdit<Array<{ key: string; value: string }>>();
   const warehouseMemoEdit = useCardEdit<string>();
   const poNamesEdit = useCardEdit<PurchaseOrderNames>();
   const vendorCodesEdit = useCardEdit<ProductVendorCode[]>();
@@ -510,7 +488,6 @@ export function ProductDetailPage() {
     handleEnterInventory();
   }, [closeInventoryPrompt, handleEnterInventory]);
 
-  const barcodeSvgRef = useRef<SVGSVGElement | null>(null);
   const extra: ProductExtra = product?.extra ?? {};
   const altNames = extra.alternativeNames ?? [];
 
@@ -534,28 +511,6 @@ export function ProductDetailPage() {
         ))}
       </Text>
     ) : null;
-
-  useEffect(() => {
-    if (!barcodeSvgRef.current) return;
-    const raw = extra?.barcode?.trim() ?? '';
-    if (!raw) return;
-    try {
-      JsBarcode(barcodeSvgRef.current, raw, {
-        width: 2,
-        height: 64,
-        margin: 6,
-        displayValue: true,
-        font: 'var(--mantine-font-family-monospace)',
-        fontSize: 13,
-        textMargin: 4,
-        background: 'transparent',
-      });
-    } catch {
-      // invalid barcode — hide silently
-    }
-  }, [extra.barcode]);
-
-  const barcodeClipboard = useClipboard({ timeout: 1500 });
 
   const me = useMyEmployee();
 
@@ -801,99 +756,6 @@ export function ProductDetailPage() {
     </SectionCard>
   );
 
-  const storedSpecs: Array<{ key: string; value: string }> = Array.isArray(extra.techSpecs)
-    ? extra.techSpecs
-    : [];
-
-  const updateSpecRow = (idx: number, patch: Partial<{ key: string; value: string }>) => {
-    if (!specsEdit.draft) return;
-    specsEdit.setDraft(specsEdit.draft.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
-  };
-
-  const removeSpecRow = (idx: number) => {
-    if (!specsEdit.draft) return;
-    specsEdit.setDraft(specsEdit.draft.filter((_, i) => i !== idx));
-  };
-
-  const addSpecRow = () => {
-    if (!specsEdit.draft) return;
-    specsEdit.setDraft([...specsEdit.draft, { key: '', value: '' }]);
-  };
-
-  const techSpecsBody =
-    specsEdit.editing && specsEdit.draft ? (
-      <Stack gap={4}>
-        {specsEdit.draft.map((row, idx) => (
-          <Group key={idx} gap="xs" wrap="nowrap" align="flex-start">
-            <TextInput
-              placeholder={t('products.form.attributeKeyPlaceholder')}
-              value={row.key}
-              onChange={(e) => updateSpecRow(idx, { key: e.currentTarget.value })}
-              style={{ flex: 1 }}
-              autoFocus={idx === 0}
-            />
-            <TextInput
-              placeholder={t('products.form.attributeValuePlaceholder')}
-              value={row.value}
-              onChange={(e) => updateSpecRow(idx, { value: e.currentTarget.value })}
-              style={{ flex: 2 }}
-            />
-            <ActionIcon variant="subtle" color="red" size="lg" onClick={() => removeSpecRow(idx)}>
-              <IconTrash size={14} />
-            </ActionIcon>
-          </Group>
-        ))}
-        <Button
-          variant="default"
-          size="compact-sm"
-          leftSection={<IconPlus size={13} />}
-          onClick={addSpecRow}
-          style={{ alignSelf: 'flex-start' }}
-        >
-          {t('products.form.attributeAdd')}
-        </Button>
-      </Stack>
-    ) : storedSpecs.length > 0 ? (
-      <Stack gap={10}>
-        {storedSpecs.map((s, idx) => (
-          <Box key={idx}>
-            {idx > 0 && <Divider variant="dashed" mb={10} />}
-            <SpecRow label={s.key} value={s.value} />
-          </Box>
-        ))}
-      </Stack>
-    ) : (
-      <Text size="sm" c="dimmed" fs="italic">
-        {t('products.detail.techSpecsEmpty')}
-      </Text>
-    );
-
-  const techSpecsCard = technicalSpecsEnabled ? (
-    <SectionCard
-      icon={<IconListDetails size={14} />}
-      title={t('products.detail.techSpecCardTitle')}
-      editable={canEdit && !isMobile}
-      editing={specsEdit.editing}
-      saving={specsEdit.saving}
-      labels={editLabels}
-      onEdit={() => specsEdit.begin(storedSpecs.map((s) => ({ key: s.key, value: s.value })))}
-      onCancel={specsEdit.cancel}
-      onSave={() =>
-        specsEdit.save((next) => {
-          const cleaned = next
-            .map((s) => ({ key: s.key.trim(), value: s.value.trim() }))
-            .filter((s) => s.key && s.value);
-          return patchExtra(
-            { techSpecs: cleaned.length > 0 ? cleaned : undefined },
-            'product.updateTechSpecs',
-          );
-        })
-      }
-    >
-      {techSpecsBody}
-    </SectionCard>
-  ) : null;
-
   const cDraft = classEdit.draft;
   const emptyDash = (
     <Text size="sm" c="dimmed" fs="italic">
@@ -1043,55 +905,6 @@ export function ProductDetailPage() {
     </SectionCard>
   );
 
-  const barcodeSvg = (
-    <Box
-      style={{
-        background: 'var(--mantine-color-white)',
-        padding: 8,
-        borderRadius: 'var(--mantine-radius-sm)',
-        border: '1px solid var(--mantine-color-default-border)',
-        flex: 1,
-        display: 'flex',
-        justifyContent: 'center',
-        minWidth: 0,
-      }}
-    >
-      <svg ref={barcodeSvgRef} />
-    </Box>
-  );
-
-  const barcodeFormatLabel = (
-    <Group gap={8} align="center" wrap="nowrap">
-      <FieldLabel>{t('products.detail.barcodeFormat')}</FieldLabel>
-      <Badge variant="default" size="sm" radius="sm" tt="none">
-        CODE128
-      </Badge>
-    </Group>
-  );
-
-  const copyBarcodeButton = (
-    <Button
-      variant="default"
-      size="compact-sm"
-      leftSection={barcodeClipboard.copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-      onClick={() => extra.barcode && barcodeClipboard.copy(extra.barcode)}
-    >
-      {t('common.actions.copy')}
-    </Button>
-  );
-
-  const barcodeControls = isMobile ? (
-    <Group justify="space-between" align="center" gap="sm" wrap="nowrap">
-      {barcodeFormatLabel}
-      {copyBarcodeButton}
-    </Group>
-  ) : (
-    <Stack gap="xs" align="flex-end" style={{ flexShrink: 0, minWidth: 120 }}>
-      {barcodeFormatLabel}
-      {copyBarcodeButton}
-    </Stack>
-  );
-
   const setItems = extra.setItems ?? [];
   const setCompositionCard = isProductSet(product) ? (
     <SectionCard
@@ -1127,23 +940,6 @@ export function ProductDetailPage() {
       </Stack>
     </SectionCard>
   ) : null;
-
-  const barcodeCard =
-    barcodeEnabled && extra.barcode ? (
-      <SectionCard icon={<IconBarcode size={14} />} title={t('common.labels.barcode')}>
-        {isMobile ? (
-          <Stack gap="sm">
-            {barcodeSvg}
-            {barcodeControls}
-          </Stack>
-        ) : (
-          <Group align="flex-start" wrap="nowrap" gap="lg" justify="space-between">
-            {barcodeSvg}
-            {barcodeControls}
-          </Group>
-        )}
-      </SectionCard>
-    ) : null;
 
   const minInvUpdatedByEmp = minInv
     ? findEmployeeByLoginEmail(employees, minInv.updatedBy)
@@ -1509,9 +1305,7 @@ export function ProductDetailPage() {
         <Stack gap="md">
           {descriptionCard}
           {setCompositionCard}
-          {techSpecsCard}
           {classificationCard}
-          {barcodeCard}
         </Stack>
       </Grid.Col>
       <Grid.Col span={{ base: 12, md: 5 }}>
@@ -1541,9 +1335,7 @@ export function ProductDetailPage() {
       {purchaseOrderNamesCard}
       {vendorCodesCard}
       {setCompositionCard}
-      {techSpecsCard}
       {classificationCard}
-      {barcodeCard}
     </Stack>
   );
 

@@ -1,11 +1,7 @@
 import { useEffect } from 'react';
 import { resolveClientCode } from '@/config/client-code';
 import { createRegisterSync, type SyncedRegister, type SyncedSet } from '@/stores/v2RegisterSync';
-import { useCustomerV2Store } from '@/stores/useCustomerV2Store';
 import { useLookupV2Store } from '@/stores/useLookupV2Store';
-import { useProductInventoryV2Store } from '@/stores/useProductInventoryV2Store';
-import { useProductV2Store } from '@/stores/useProductV2Store';
-import { useVendorV2Store } from '@/stores/useVendorV2Store';
 import { cacheGet, cacheSet } from '@/utils/appCache';
 import { featureFlags } from '@/utils/features';
 
@@ -13,14 +9,7 @@ export const V2_SYNC_INTERVAL_MS = 60_000;
 
 const sync = createRegisterSync(
   {
-    products: { store: () => useProductV2Store, enabled: () => featureFlags.productsV2.enabled },
-    vendors: { store: () => useVendorV2Store, enabled: () => featureFlags.vendorsV2.enabled },
-    customers: { store: () => useCustomerV2Store, enabled: () => featureFlags.customersV2.enabled },
     lookups: { store: () => useLookupV2Store, enabled: () => featureFlags.lookupV2.enabled },
-    productInventory: {
-      store: () => useProductInventoryV2Store,
-      enabled: () => featureFlags.productsV2.enabled && featureFlags.productsV2.inventory,
-    },
   },
   {
     read: () => cacheGet('v2s') as SyncedSet | null | undefined,

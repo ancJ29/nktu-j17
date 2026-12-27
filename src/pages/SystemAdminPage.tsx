@@ -8,9 +8,6 @@ import {
   Card,
   Code,
   Container,
-  CopyButton,
-  Divider,
-  FileButton,
   Group,
   Loader,
   PasswordInput,
@@ -19,39 +16,29 @@ import {
   Table,
   Tabs,
   Text,
-  TextInput,
   Title,
   Tooltip,
 } from '@mantine/core';
 import { AppBrandName } from '@credo/base-ui/components';
-import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
   IconAdjustments,
-  IconBuildingSkyscraper,
-  IconCheck,
   IconClipboardList,
-  IconFileImport,
   IconKey,
   IconLogout,
   IconRefresh,
-  IconRocket,
   IconShieldLock,
   IconTrash,
-  IconUpload,
   IconUsers,
-  IconX,
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { SectionCard } from '@/components/SectionCard';
 import { appBrand, appConfig, themeConfig } from '@/config';
-import { minimalAppConfig } from '@/config/minimal-config';
 import { CMngtAppConfigSchema } from '@/config/schema';
 import { ConfigEditor } from '@/pages/config/AppConfigPage';
 import { cMngtConnector } from '@credo/connectors/connector';
-import type { CMngtProvisionClientResponse as ProvisionClientResponse } from '@credo/connectors/types';
 import { isInternal } from '@/config/env';
 
 type ClientConfig = Awaited<ReturnType<typeof cMngtConnector.listClients>>['clients'][number];
@@ -108,25 +95,6 @@ function hasGateSecret(): boolean {
   return readSecret(GATE_FIELD).trim().length > 0;
 }
 
-type ImportedFileKind = 'base-data' | 'app-config' | 'department' | 'unknown';
-
-type DepartmentOption = { value: string; label: Record<string, string> };
-
-function detectFileKind(data: unknown): ImportedFileKind {
-  if (Array.isArray(data) && data.length > 0) {
-    const first = data[0] as Record<string, unknown> | null;
-    if (first && typeof first === 'object' && 'value' in first && 'label' in first) {
-      return 'department';
-    }
-    return 'unknown';
-  }
-  if (!data || typeof data !== 'object') return 'unknown';
-  const obj = data as Record<string, unknown>;
-  if ('rootEmail' in obj && 'domains' in obj) return 'base-data';
-  if ('app' in obj && 'features' in obj) return 'app-config';
-  return 'unknown';
-}
-
 export function SystemAdminPage() {
   const [authed, setAuthed] = useState<boolean>(hasGateSecret);
 
@@ -156,9 +124,9 @@ export function SystemAdminPage() {
   );
 }
 
-type TabValue = 'provision' | 'clients' | 'app-config' | 'validate';
+type TabValue = 'clients' | 'app-config' | 'validate';
 
-const TAB_VALUES: readonly TabValue[] = ['provision', 'clients', 'app-config', 'validate'];
+const TAB_VALUES: readonly TabValue[] = ['clients', 'app-config', 'validate'];
 
 function isTabValue(v: string | null): v is TabValue {
   return v !== null && (TAB_VALUES as readonly string[]).includes(v);
@@ -168,7 +136,7 @@ function AdminTabs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [tab, setTab] = useState<TabValue>(() => {
     const fromUrl = searchParams.get('tab');
-    return isTabValue(fromUrl) ? fromUrl : 'provision';
+    return isTabValue(fromUrl) ? fromUrl : 'clients';
   });
 
   const [selectedClient, setSelectedClient] = useState<string | null>(
@@ -179,7 +147,7 @@ function AdminTabs() {
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (tab === 'provision') next.delete('tab');
+        if (tab === 'clients') next.delete('tab');
         else next.set('tab', tab);
         if (selectedClient) next.set('client-code', selectedClient);
         else next.delete('client-code');
@@ -200,9 +168,6 @@ function AdminTabs() {
   return (
     <Tabs value={tab} onChange={(v) => v && setTab(v as TabValue)} keepMounted={false} mt="md">
       <Tabs.List>
-        <Tabs.Tab value="provision" leftSection={<IconRocket size={14} />}>
-          Provision
-        </Tabs.Tab>
         <Tabs.Tab value="clients" leftSection={<IconUsers size={14} />}>
           Clients
         </Tabs.Tab>
@@ -213,10 +178,6 @@ function AdminTabs() {
           Validate
         </Tabs.Tab>
       </Tabs.List>
-
-      <Tabs.Panel value="provision" pt="lg">
-        <ProvisionPanel onProvisioned={bumpRefresh} />
-      </Tabs.Panel>
 
       <Tabs.Panel value="clients" pt="lg">
         <ClientsPanel
@@ -350,7 +311,7 @@ function AuthGate({ onAuthed }: { onAuthed: (cMngtAdminAccessKey: string) => voi
           </Title>
           <Text size="sm" c="dimmed">
             Enter the C-Mngt admin access key to continue. Kept in sessionStorage and wiped on tab
-            close. The SSO admin key is asked for when you provision or delete a client.
+            close. The SSO admin key is asked for when you delete a client.
           </Text>
         </div>
       </Group>
@@ -413,558 +374,6 @@ function SsoAdminKeyField({
       spellCheck={false}
       size="sm"
     />
-  );
-}
-
-function ProvisionPanel({ onProvisioned }: { onProvisioned: () => void }) {
-  const [clientServiceCode, setClientServiceCode] = useState('');
-  const [clientName, setClientName] = useState('');
-  const [rootEmail, setRootEmail] = useState('');
-  const [rootPassword, setRootPassword] = useState('');
-  const [domainsText, setDomainsText] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [description, setDescription] = useState('');
-
-  const [running, setRunning] = useState(false);
-  const [lastError, setLastError] = useState<string | null>(null);
-  const [result, setResult] = useState<ProvisionClientResponse | null>(null);
-
-  const [configWarning, setConfigWarning] = useState<string | null>(null);
-
-  const [importedAppConfig, setImportedAppConfig] = useState<Record<string, unknown> | null>(null);
-
-  const [importedDepartments, setImportedDepartments] = useState<DepartmentOption[] | null>(null);
-  const [importedFiles, setImportedFiles] = useState<
-    { name: string; kind: ImportedFileKind; error?: string }[]
-  >([]);
-
-  const [confirmOpen, { open: openConfirm, close: closeConfirm }] = useDisclosure(false);
-
-  const [ssoAdminKey, setSsoAdminKey] = useState<string>(() => readSecret('ssoAdminAccessKey'));
-
-  const applyBaseData = useCallback((data: Record<string, unknown>) => {
-    if (typeof data.code === 'string') setClientServiceCode(data.code);
-    if (typeof data.name === 'string') setClientName(data.name);
-    if (typeof data.rootEmail === 'string') setRootEmail(data.rootEmail);
-    if (typeof data.rootPassword === 'string') setRootPassword(data.rootPassword);
-    if (Array.isArray(data.domains)) {
-      setDomainsText(data.domains.filter((d) => typeof d === 'string').join(', '));
-    }
-    if (typeof data.contactEmail === 'string') setContactEmail(data.contactEmail);
-    if (typeof data.description === 'string') setDescription(data.description);
-  }, []);
-
-  const handleFiles = useCallback(
-    async (files: File[]) => {
-      const accepted: typeof importedFiles = [];
-      for (const file of files) {
-        try {
-          const text = await file.text();
-          const data = JSON.parse(text);
-          const kind = detectFileKind(data);
-          if (kind === 'base-data') {
-            applyBaseData(data as Record<string, unknown>);
-          } else if (kind === 'app-config') {
-            setImportedAppConfig(data as Record<string, unknown>);
-          } else if (kind === 'department') {
-            setImportedDepartments(data as DepartmentOption[]);
-          }
-          accepted.push({ name: file.name, kind });
-        } catch (err) {
-          accepted.push({
-            name: file.name,
-            kind: 'unknown',
-            error: err instanceof Error ? err.message : String(err),
-          });
-        }
-      }
-      setImportedFiles((prev) => [...prev, ...accepted]);
-
-      const recognized = accepted.filter((a) => a.kind !== 'unknown' && !a.error);
-      if (recognized.length > 0) {
-        notifications.show({
-          color: 'teal',
-          message: `Imported ${recognized.length} file(s): ${recognized.map((a) => `${a.name} (${a.kind})`).join(', ')}`,
-        });
-      }
-      const failed = accepted.filter((a) => a.kind === 'unknown' || a.error);
-      for (const f of failed) {
-        notifications.show({
-          color: 'yellow',
-          title: f.name,
-          message: f.error ?? 'Unrecognized JSON shape — skipped.',
-        });
-      }
-    },
-    [applyBaseData],
-  );
-
-  const clearImports = useCallback(() => {
-    setImportedAppConfig(null);
-    setImportedDepartments(null);
-    setImportedFiles([]);
-  }, []);
-
-  const canSubmit =
-    !running &&
-    clientServiceCode.trim().length > 0 &&
-    clientName.trim().length > 0 &&
-    rootEmail.trim().length > 0 &&
-    domainsText.trim().length > 0;
-
-  const handleProvision = useCallback(async () => {
-    closeConfirm();
-    setRunning(true);
-    setLastError(null);
-    setResult(null);
-    setConfigWarning(null);
-
-    const trimmedCode = clientServiceCode.trim();
-    const trimmedName = clientName.trim();
-    const trimmedDescription = description.trim();
-
-    try {
-      const domains = domainsText
-        .split(',')
-        .map((d) => d.trim())
-        .filter(Boolean);
-
-      const res = await cMngtConnector.provisionClient({
-        clientServiceCode: trimmedCode,
-        clientName: trimmedName,
-        description: trimmedDescription || undefined,
-        contactEmail: contactEmail.trim() || undefined,
-        domains,
-        rootEmail: rootEmail.trim(),
-        rootPassword: rootPassword.trim() || undefined,
-
-        ssoAdminAccessKey: ssoAdminKey.trim(),
-      });
-
-      if (!res.success) {
-        const message =
-          (res as { message?: string }).message ?? 'Provision failed (unknown reason)';
-        setLastError(message);
-        notifications.show({ color: 'red', title: 'Provision failed', message });
-        return;
-      }
-
-      setResult(res);
-      notifications.show({
-        color: 'green',
-        title: 'Client provisioned',
-        message: `${res.clientConfig.clientServiceCode} is ready.`,
-      });
-      onProvisioned();
-
-      try {
-        const baseConfig = (importedAppConfig ?? minimalAppConfig) as Record<string, unknown>;
-        const baseApp = (baseConfig.app ?? {}) as Record<string, unknown>;
-        const baseFeatures = (baseConfig.features ?? {}) as Record<string, unknown>;
-        const baseEmployees = (baseFeatures.employees ?? {}) as Record<string, unknown>;
-        const features = importedDepartments
-          ? {
-              ...baseFeatures,
-              employees: { ...baseEmployees, departmentOptions: importedDepartments },
-            }
-          : baseFeatures;
-        const configPayload = {
-          ...baseConfig,
-          version: `1.0.${Date.now().toString(36)}`,
-          app: {
-            ...baseApp,
-            name: trimmedName,
-            ...(trimmedDescription ? { description: trimmedDescription } : {}),
-          },
-          features,
-        };
-        const cfgRes = await cMngtConnector.setAppConfig({
-          clientServiceCode: trimmedCode,
-
-          config: configPayload as unknown as Parameters<
-            typeof cMngtConnector.setAppConfig
-          >[0]['config'],
-        });
-        if (cfgRes.success) {
-          notifications.show({
-            color: 'green',
-            message: 'Default config seeded for the new client.',
-          });
-        } else {
-          const message =
-            (cfgRes as { message?: string }).message ?? 'setAppConfig returned success: false';
-          setConfigWarning(message);
-          notifications.show({
-            color: 'yellow',
-            title: 'Default config not set',
-            message: `${message} — set it manually from AppConfigPage.`,
-          });
-        }
-      } catch (cfgErr) {
-        const message = cfgErr instanceof Error ? cfgErr.message : String(cfgErr);
-        setConfigWarning(message);
-        notifications.show({
-          color: 'yellow',
-          title: 'Default config not set',
-          message: `${message} — set it manually from AppConfigPage.`,
-        });
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      setLastError(message);
-      notifications.show({ color: 'red', title: 'Provision error', message });
-    } finally {
-      setRunning(false);
-    }
-  }, [
-    clientName,
-    clientServiceCode,
-    closeConfirm,
-    contactEmail,
-    description,
-    domainsText,
-    importedAppConfig,
-    importedDepartments,
-    onProvisioned,
-    rootEmail,
-    rootPassword,
-    ssoAdminKey,
-  ]);
-
-  return (
-    <Stack gap="lg">
-      <Group gap="xs" wrap="nowrap">
-        <IconBuildingSkyscraper size={22} style={{ opacity: 0.6 }} />
-        <div>
-          <Title order={3} lh={1.2}>
-            Provision new client
-          </Title>
-          <Text size="sm" c="dimmed">
-            Create a fresh c-mngt client end-to-end via the BFF.
-          </Text>
-        </div>
-      </Group>
-
-      <ImportDropzone
-        files={importedFiles}
-        onFiles={handleFiles}
-        onClear={clearImports}
-        hasAppConfig={!!importedAppConfig}
-        hasDepartments={!!importedDepartments}
-      />
-
-      <SectionCard icon={<IconRocket size={14} />} title="New client" padding="md">
-        <Text size="xs" c="dimmed">
-          One BFF call to <Code>POST /admin/clients/provision</Code> — creates the SSO service,
-          disables public registration, creates the root user, and registers the client.
-        </Text>
-        <Divider />
-
-        <Stack gap="sm">
-          <Group grow align="flex-start">
-            <TextInput
-              label="Client service code"
-              description="Lowercase ID, used as the c-mngt + SSO scope (e.g. acme)"
-              placeholder="acme"
-              value={clientServiceCode}
-              onChange={(e) => setClientServiceCode(e.currentTarget.value)}
-              required
-            />
-            <TextInput
-              label="Client name"
-              placeholder="ACME Corp"
-              value={clientName}
-              onChange={(e) => setClientName(e.currentTarget.value)}
-              required
-            />
-          </Group>
-
-          <Group grow align="flex-start">
-            <TextInput
-              label="Root email"
-              description="Email of the first admin user — they own the client"
-              placeholder="admin@acme.com"
-              value={rootEmail}
-              onChange={(e) => setRootEmail(e.currentTarget.value)}
-              required
-            />
-            <PasswordInput
-              label="Root password (optional)"
-              description="Auto-generated if blank — saved on the response only"
-              placeholder="leave blank to auto-generate"
-              value={rootPassword}
-              onChange={(e) => setRootPassword(e.currentTarget.value)}
-            />
-          </Group>
-
-          <TextInput
-            label="Domains"
-            description="Comma-separated. Used to map domains to this client at runtime."
-            placeholder="acme.com, acme.vn"
-            value={domainsText}
-            onChange={(e) => setDomainsText(e.currentTarget.value)}
-            required
-          />
-
-          <Group grow align="flex-start">
-            <TextInput
-              label="Contact email (optional)"
-              placeholder="contact@acme.com"
-              value={contactEmail}
-              onChange={(e) => setContactEmail(e.currentTarget.value)}
-            />
-            <TextInput
-              label="Description (optional)"
-              placeholder="Operations management for ACME"
-              value={description}
-              onChange={(e) => setDescription(e.currentTarget.value)}
-            />
-          </Group>
-
-          {clientServiceCode.trim() && (
-            <Badge color="gray" variant="light" w="fit-content">
-              SSO service: c-mngt-{clientServiceCode.trim()}
-            </Badge>
-          )}
-
-          <Group justify="flex-end">
-            <Button
-              onClick={openConfirm}
-              disabled={!canSubmit}
-              loading={running}
-              leftSection={<IconRocket size={16} />}
-            >
-              Provision client
-            </Button>
-          </Group>
-        </Stack>
-
-        {lastError && (
-          <Alert color="red" variant="light" mt="md">
-            {lastError}
-          </Alert>
-        )}
-
-        {result && <ResultPanel result={result} configWarning={configWarning} />}
-      </SectionCard>
-
-      <ConfirmModal
-        opened={confirmOpen}
-        onClose={closeConfirm}
-        onConfirm={handleProvision}
-        title="Provision client?"
-        message={`Create client "${clientServiceCode.trim()}" with root user "${rootEmail.trim()}". This call creates real SSO + c-mngt records — make sure the inputs are correct.`}
-        confirmLabel="Provision"
-        confirmColor="teal"
-        loading={running}
-        confirmDisabled={!ssoAdminKey.trim()}
-      >
-        <SsoAdminKeyField value={ssoAdminKey} onChange={setSsoAdminKey} action="provision" />
-      </ConfirmModal>
-    </Stack>
-  );
-}
-
-const KIND_BADGE_COLOR: Record<ImportedFileKind, string> = {
-  'base-data': 'blue',
-  'app-config': 'teal',
-  department: 'cyan',
-  unknown: 'gray',
-};
-
-function ImportDropzone({
-  files,
-  onFiles,
-  onClear,
-  hasAppConfig,
-  hasDepartments,
-}: {
-  files: { name: string; kind: ImportedFileKind; error?: string }[];
-  onFiles: (files: File[]) => void;
-  onClear: () => void;
-  hasAppConfig: boolean;
-  hasDepartments: boolean;
-}) {
-  const [dragOver, setDragOver] = useState(false);
-
-  const filterJson = (list: FileList | File[] | null): File[] => {
-    if (!list) return [];
-    return Array.from(list).filter(
-      (f) => f.name.toLowerCase().endsWith('.json') || f.type === 'application/json',
-    );
-  };
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setDragOver(false);
-      const accepted = filterJson(e.dataTransfer.files);
-      if (accepted.length === 0) {
-        notifications.show({ color: 'yellow', message: 'Only .json files are accepted.' });
-        return;
-      }
-      onFiles(accepted);
-    },
-    [onFiles],
-  );
-
-  return (
-    <SectionCard
-      icon={<IconFileImport size={14} />}
-      title="Import data"
-      padding="md"
-      actions={
-        files.length > 0 ? (
-          <Button
-            size="compact-xs"
-            variant="subtle"
-            color="gray"
-            leftSection={<IconX size={12} />}
-            onClick={onClear}
-          >
-            Clear
-          </Button>
-        ) : undefined
-      }
-    >
-      <Text size="xs" c="dimmed">
-        Drop a <Code>base-data.json</Code> to fill the form, an <Code>app-config.json</Code> to seed
-        the new client&apos;s initial config (replaces the built-in default), and/or a{' '}
-        <Code>department.json</Code> to populate <Code>features.employees.departmentOptions</Code>.
-        Multiple files at once are fine.
-      </Text>
-
-      <Box
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (!dragOver) setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={handleDrop}
-        p="lg"
-        style={{
-          border: `2px dashed var(--mantine-color-${dragOver ? 'teal' : 'gray'}-4)`,
-          borderRadius: 8,
-          background: dragOver ? 'var(--mantine-color-teal-0)' : 'transparent',
-          transition: 'background 100ms, border-color 100ms',
-          textAlign: 'center',
-        }}
-      >
-        <Stack gap="xs" align="center">
-          <IconUpload size={28} style={{ opacity: 0.5 }} />
-          <Text size="sm" c="dimmed">
-            Drag &amp; drop <Code>.json</Code> file(s) here
-          </Text>
-          <FileButton
-            onChange={(picked) => {
-              const accepted = filterJson(
-                picked ? (Array.isArray(picked) ? picked : [picked]) : [],
-              );
-              if (accepted.length > 0) onFiles(accepted);
-            }}
-            accept="application/json,.json"
-            multiple
-          >
-            {(props) => (
-              <Button {...props} size="compact-sm" variant="default">
-                or pick file(s)
-              </Button>
-            )}
-          </FileButton>
-        </Stack>
-      </Box>
-
-      {files.length > 0 && (
-        <Stack gap={4} mt="sm">
-          {files.map((f, i) => (
-            <Group key={`${f.name}-${i}`} gap="xs" wrap="nowrap">
-              <Badge size="xs" color={KIND_BADGE_COLOR[f.kind]} variant="light">
-                {f.kind}
-              </Badge>
-              <Text size="xs" style={{ flex: 1, wordBreak: 'break-all' }}>
-                {f.name}
-              </Text>
-              {f.error && (
-                <Text size="xs" c="red">
-                  {f.error}
-                </Text>
-              )}
-            </Group>
-          ))}
-          {hasAppConfig && (
-            <Text size="xs" c="dimmed" mt={4}>
-              <strong>Note:</strong> the imported app-config will replace the built-in default when
-              the client is provisioned.
-            </Text>
-          )}
-          {hasDepartments && (
-            <Text size="xs" c="dimmed">
-              <strong>Note:</strong> imported departments will be merged into{' '}
-              <Code>features.employees.departmentOptions</Code> on provision.
-            </Text>
-          )}
-        </Stack>
-      )}
-    </SectionCard>
-  );
-}
-
-function ResultPanel({
-  result,
-  configWarning,
-}: {
-  result: ProvisionClientResponse;
-  configWarning: string | null;
-}) {
-  const rows: { label: string; value: string; sensitive?: boolean }[] = [
-    { label: 'Client service code', value: result.clientConfig.clientServiceCode },
-    { label: 'SSO service code', value: result.ssoServiceCode },
-    { label: 'Operator access key', value: result.operatorAccessKey, sensitive: true },
-    { label: 'Root email', value: result.rootEmail },
-    { label: 'Root password', value: result.rootPassword, sensitive: true },
-  ];
-
-  return (
-    <Card withBorder padding="sm" mt="md" bg="var(--mantine-color-green-0)">
-      <Group gap="xs" mb="xs" wrap="nowrap">
-        <IconCheck size={18} color="var(--mantine-color-green-7)" />
-        <Text size="sm" fw={600}>
-          Client provisioned
-          {configWarning ? null : ' · default config seeded'}
-        </Text>
-      </Group>
-      <Alert color="orange" variant="light" mb="sm">
-        Save the operator access key and root password now — they are NOT retrievable later.
-      </Alert>
-      {configWarning && (
-        <Alert color="yellow" variant="light" mb="sm" title="Default config not set">
-          {configWarning} — open AppConfigPage as the new client&apos;s admin and save a config
-          there.
-        </Alert>
-      )}
-      <Stack gap={4}>
-        {rows.map((row) => (
-          <Group key={row.label} gap="xs" wrap="nowrap">
-            <Text size="xs" fw={500} w={170} style={{ flexShrink: 0 }}>
-              {row.label}:
-            </Text>
-            <Code style={{ fontSize: 12, wordBreak: 'break-all', flex: 1 }}>{row.value}</Code>
-            <CopyButton value={row.value}>
-              {({ copied, copy }) => (
-                <Button
-                  size="compact-xs"
-                  variant="subtle"
-                  color={copied ? 'teal' : 'gray'}
-                  onClick={copy}
-                >
-                  {copied ? 'Copied' : 'Copy'}
-                </Button>
-              )}
-            </CopyButton>
-          </Group>
-        ))}
-      </Stack>
-    </Card>
   );
 }
 
@@ -1088,7 +497,7 @@ function ClientsPanel({
 
         {clients && clients.length === 0 && !loadError && (
           <Text size="sm" c="dimmed" ta="center" py="md">
-            No clients yet. Use the Provision tab to create one.
+            No clients yet.
           </Text>
         )}
 
@@ -1429,7 +838,7 @@ function ValidatePanel({ refreshSignal }: { refreshSignal: number }) {
 
       {clients && clients.length === 0 && (
         <Text size="sm" c="dimmed">
-          No clients yet — provision one first.
+          No clients yet.
         </Text>
       )}
 

@@ -1,11 +1,4 @@
-import {
-  appBrand,
-  appConfig,
-  featureFlags,
-  forceRefreshConfig,
-  navViewerRules,
-  themeConfig,
-} from '@/config';
+import { appBrand, appConfig, forceRefreshConfig, themeConfig } from '@/config';
 import { ROUTES } from '@/constants/routes';
 import { useCurrentEmployee, useLanguageSync, useNavbarSync } from '@/hooks';
 import { isSignedIn, useAuthStore } from '@/stores/useAuthStore';
@@ -14,16 +7,14 @@ import {
   getHeaderVariant,
   getNavbarVariant,
   getNavbarWidth,
-  hasAvatarForEmployees,
 } from '@/utils/permission';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
-import { sharedUserStorage, SharedStorageKey } from '@/utils/storage';
 import { cacheFlush } from '@/utils/appCache';
 import { EmployeeReadyGate } from './EmployeeReadyGate';
 import { IconName, LoadingFallback, PCAppLayout as PCAppLayoutUI } from '@credo/base-ui/components';
 import type { CredoNavigationItem } from '@credo/base-ui/types';
 import type { NavigationItem } from '@/types';
-import { stripNavItemsForViewer, stripRootOnlyNavItems } from '@/config/navigation';
+import { stripRootOnlyNavItems } from '@/config/navigation';
 import { Container, Indicator } from '@mantine/core';
 import { Suspense, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,8 +26,6 @@ import { useChangeMyPassword } from '@/hooks/useChangeMyPassword';
 import { useCanOpenDepartmentPermissions } from '@/hooks/useCanOpenDepartmentPermissions';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 
-const hasAvatar = hasAvatarForEmployees();
-
 const headerVariant = getHeaderVariant();
 const logoSrc =
   headerVariant === 'light'
@@ -44,48 +33,32 @@ const logoSrc =
     : appConfig.app.logoDarkBgUrl || appConfig.app.logoUrl || '/logo-white.svg';
 
 export function PCAppLayout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, loadProfile, isProfileLoaded } = useAuthStore();
 
   const signedIn = isSignedIn();
 
   const employee = useMyEmployee();
   const name = employee?.name || user?.name || '';
-  const profileImage = hasAvatar ? employee?.extra?.profileImage : undefined;
 
   useLanguageSync({ isProfileLoaded });
   const { isRoot } = useCurrentEmployee({ isProfileLoaded, email: user?.email });
   const { navbarOpened, toggleNavbar } = useNavbarSync({ isProfileLoaded });
 
   const pcNavigation = useMemo(
-    () =>
-      stripNavItemsForViewer(
-        stripRootOnlyNavItems(appConfig.navigation.pc, isRoot),
-        { department: employee?.department, employeeId: employee?.id },
-        navViewerRules,
-      ),
-    [isRoot, employee?.department, employee?.id],
+    () => stripRootOnlyNavItems(appConfig.navigation.pc, isRoot),
+    [isRoot],
   );
 
   const avatarNode = useMemo(() => {
-    const inner = <EmployeeAvatar name={name} imageUrl={profileImage} />;
+    const inner = <EmployeeAvatar name={name} />;
     if (!isRoot) return inner;
     return (
       <Indicator label="Root" size={16} color="red" position="bottom-end" offset={2} withBorder>
         {inner}
       </Indicator>
     );
-  }, [isRoot, name, profileImage]);
-
-  const handleLanguageChange = useCallback(
-    async (languageCode: string) => {
-      sharedUserStorage.set(SharedStorageKey.LANGUAGE, languageCode);
-      await i18n.changeLanguage(languageCode);
-      cacheFlush();
-      reloadPage('language change');
-    },
-    [i18n],
-  );
+  }, [isRoot, name]);
 
   const getNavLabel = useCallback(
     (item: NavigationItem) => (item.labelKey ? t(item.labelKey, item.label) : item.label),
@@ -135,12 +108,6 @@ export function PCAppLayout() {
       logoSrc={logoSrc}
       user={user ? { name: user.name } : undefined}
       mainColor={themeConfig.mainColor}
-      languageSwitcher={{
-        languages: appConfig.languages,
-        currentLanguage: i18n.language,
-        onLanguageChange: handleLanguageChange,
-      }}
-      showLanguageSwitcher={featureFlags.common.languageSwitcher}
       onRefresh={handleRefresh}
       showRefreshConfig={showRefreshConfig}
       onRefreshConfig={() => {
@@ -153,7 +120,6 @@ export function PCAppLayout() {
       onChangePassword={isRoot ? changePassword.open : undefined}
       userMenuLinks={userMenuLinks}
       labels={{
-        languageTooltip: t('common.labels.language'),
         menuProfile: t('menu.profile'),
         menuSettings: t('menu.settings'),
         menuLogout: t('menu.logout'),

@@ -22,7 +22,6 @@
   },
   "labels": {
     "active": "Active",
-    "googleMapUrl": "Google Maps URL",
     "inactive": "Inactive",
     "note": "Note (optional)",
     "orderDate": "Order Date",
@@ -32,9 +31,6 @@
     "loadingMore": "Loading {{chunk}} more of {{total}}…",
     "resizeColumn": "Drag to resize the column; double-click to restore its width",
     "stats": "Stats"
-  },
-  "placeholders": {
-    "googleMapUrl": "Paste a Google Maps link (optional)"
   },
   "validation": {
     "invalidDateTime": "Unrecognised date/time — e.g. {{example}}"

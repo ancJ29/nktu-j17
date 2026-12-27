@@ -1,7 +1,5 @@
 {
   "account": "Account",
-  "language": "Language",
-  "languageDesc": "Choose your preferred display language",
   "perm": {
     "actionsGroup": "Actions",
     "canCreate": "Add",
@@ -16,7 +14,6 @@
       "canAssignWarehouseStaff": "Assign Warehouse Staff",
       "canBulkImport": "Bulk Import via Excel",
       "canCancel": "Cancel",
-      "canConfirmDelivered": "Confirm Delivered",
       "canConfirmReceived": "Confirm Received",
       "canEditDeliveryPackageSize": "Edit Delivery Package Size",
       "canEditItemWarehouseFields": "Edit Warehouse Line Fields",

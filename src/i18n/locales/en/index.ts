@@ -8,19 +8,15 @@ import common from './common.json';
 import configuration from './configuration.json';
 import costNorms from './costNorms.json';
 import customers from './customers.json';
-import customersV2 from './customersV2.json';
 import delivery from './delivery.json';
-import deliveryNotesV2 from './deliveryNotesV2.json';
 import deliveryRequests from './deliveryRequests.json';
 import driverStatus from './driverStatus.json';
 import employees from './employees.json';
 import error from './error.json';
 import fuelReport from './fuelReport.json';
 import goodsReceipts from './goodsReceipts.json';
-import goodsReceiptsV2 from './goodsReceiptsV2.json';
 import home from './home.json';
 import inventory from './inventory.json';
-import inventoryV2 from './inventoryV2.json';
 import lookups from './lookups.json';
 import menu from './menu.json';
 import nav from './nav.json';
@@ -31,18 +27,15 @@ import payments from './payments.json';
 import photos from './photos.json';
 import productInventory from './productInventory.json';
 import products from './products.json';
-import productsV2 from './productsV2.json';
 import profile from './profile.json';
 import purchaseOrders from './purchaseOrders.json';
 import pwa from './pwa.json';
 import quotations from './quotations.json';
 import report from './report.json';
 import salesOrders from './salesOrders.json';
-import salesOrdersV2 from './salesOrdersV2.json';
 import transportOrders from './transportOrders.json';
 import transportRoutes from './transportRoutes.json';
 import vendors from './vendors.json';
-import vendorsV2 from './vendorsV2.json';
 
 export default {
   __new__,
@@ -55,19 +48,15 @@ export default {
   configuration,
   costNorms,
   customers,
-  customersV2,
   delivery,
-  deliveryNotesV2,
   deliveryRequests,
   driverStatus,
   employees,
   error,
   fuelReport,
   goodsReceipts,
-  goodsReceiptsV2,
   home,
   inventory,
-  inventoryV2,
   lookups,
   menu,
   nav,
@@ -78,16 +67,13 @@ export default {
   photos,
   productInventory,
   products,
-  productsV2,
   profile,
   purchaseOrders,
   pwa,
   quotations,
   report,
   salesOrders,
-  salesOrdersV2,
   transportOrders,
   transportRoutes,
   vendors,
-  vendorsV2,
 };

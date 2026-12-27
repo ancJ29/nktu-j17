@@ -18,15 +18,11 @@ import {
   hasAddressForEmployees,
   hasDateOfBirthForEmployees,
   hasDepartmentForEmployees,
-  hasEmailForEmployees,
-  hasPositionForEmployees,
   hasStartDateForEmployees,
   perms,
 } from '@/utils/permission';
 
-const hasEmail = hasEmailForEmployees();
 const hasDepartment = hasDepartmentForEmployees();
-const hasPosition = hasPositionForEmployees();
 const hasStartDate = hasStartDateForEmployees();
 const hasAddress = hasAddressForEmployees();
 const hasDateOfBirth = hasDateOfBirthForEmployees();
@@ -45,7 +41,6 @@ type PersonalCardProps = {
   readonly isRootUser: boolean;
   readonly inlineEditLabels: InlineEditLabels;
   readonly resolveDepartment: (value: string) => string;
-  readonly resolvePosition: (value: string) => string;
   readonly onEmailSave: (next: string) => Promise<void>;
 };
 
@@ -54,7 +49,6 @@ export function EmployeePersonalCard({
   isRootUser,
   inlineEditLabels,
   resolveDepartment,
-  resolvePosition,
   onEmailSave,
 }: PersonalCardProps) {
   const { t } = useTranslation();
@@ -90,21 +84,6 @@ export function EmployeePersonalCard({
           )}
         </DetailField>
       </SimpleGrid>
-      {hasEmail && (
-        <DetailField label={t('common.labels.email')}>
-          {isRootUser ? (
-            <InlineTextField
-              value={employee.email ?? ''}
-              onSave={onEmailSave}
-              canEdit={!isMobile}
-              labels={inlineEditLabels}
-              type="email"
-            />
-          ) : (
-            employee.email
-          )}
-        </DetailField>
-      )}
       {isRootUser && (
         <DetailField label={t('__new__.07-entities.employees.dangerZone.loginIdentifier')}>
           {isMobile && loginIdentifier ? (
@@ -123,18 +102,11 @@ export function EmployeePersonalCard({
           )}
         </DetailField>
       )}
-      {(hasDepartment || hasPosition) && (
+      {hasDepartment && (
         <SimpleGrid cols={2} spacing="md">
-          {hasDepartment && (
-            <DetailField label={t('common.labels.department')}>
-              {employee.department ? resolveDepartment(employee.department) : null}
-            </DetailField>
-          )}
-          {hasPosition && (
-            <DetailField label={t('common.labels.position')}>
-              {resolvePosition(employee.position)}
-            </DetailField>
-          )}
+          <DetailField label={t('common.labels.department')}>
+            {employee.department ? resolveDepartment(employee.department) : null}
+          </DetailField>
         </SimpleGrid>
       )}
       {(hasStartDate || hasDateOfBirth) && (

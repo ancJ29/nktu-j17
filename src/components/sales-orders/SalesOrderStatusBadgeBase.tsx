@@ -6,7 +6,6 @@ import {
   isPricingManagementEnabled,
   perms,
   type ResolvedStatusOption,
-  type ResolvedTagOption,
 } from '@/utils/permission';
 import { device } from '@credo/base-ui/utils';
 import { getCancellationTargetStatusValue } from '@/pages/sales-orders/transitionEngine';
@@ -30,8 +29,6 @@ type SalesOrderStatusBadgeBaseProps = {
   readonly resolveStatus: (value: string | undefined | null) => ResolvedStatusOption;
   readonly resolveDeliveryMethod: (value: string | undefined | null) => string;
   readonly variant: SalesOrderStatusBadgeVariant;
-
-  readonly tagOptions?: ResolvedTagOption[];
   readonly size?: 'xs' | 'sm' | 'md';
 };
 
@@ -40,7 +37,6 @@ export function SalesOrderStatusBadgeBase({
   resolveStatus,
   resolveDeliveryMethod,
   variant,
-  tagOptions = [],
   size = 'sm',
 }: SalesOrderStatusBadgeBaseProps) {
   const { t } = useTranslation();
@@ -123,22 +119,6 @@ export function SalesOrderStatusBadgeBase({
           {t('salesOrders.billing.invoicedBadge')}
         </Badge>
       )}
-      {variant.showTags &&
-        extra.tags?.map((tag, idx) => {
-          const opt = tagOptions.find((o) => o.value === tag);
-          if (!opt) return null;
-          return (
-            <Badge
-              styles={WHOLE_BADGE}
-              key={`${tag}-${idx}`}
-              color={opt.color}
-              variant="filled"
-              size={size}
-            >
-              {opt.label}
-            </Badge>
-          );
-        })}
     </>
   );
 

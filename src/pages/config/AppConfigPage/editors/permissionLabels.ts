@@ -37,7 +37,6 @@ export const PERM_LABELS: Record<string, string> = {
 
 export const PERM_FLAG_LABELS: Record<string, string> = {
   canCancel: 'Cancel',
-  canConfirmDelivered: 'Confirm Delivered',
   canConfirmReceived: 'Confirm Received',
   canExport: 'Export to Excel',
   canIssueMagicLink: 'Issue Magic Link',

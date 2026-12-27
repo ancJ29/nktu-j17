@@ -9,7 +9,7 @@ import { DataTable } from '@credo/base-ui/components';
 import type { DataTableColumnFilterConfig } from '@credo/base-ui/hooks';
 import { RecordRefLine } from '@/components/RecordRefLine';
 import { formatDate, formatDayMonth } from '@/utils/dateFormat';
-import { isPricingManagementEnabled, perms, tableDensity } from '@/utils/permission';
+import { isPricingManagementEnabled, perms } from '@/utils/permission';
 import { findPurchaseOrderStatus } from './purchaseOrderStatuses';
 import { ArrivalText } from './ArrivalText';
 import { NO_CLAMP, PurchaseOrderPaymentState } from './PurchaseOrderPaymentState';
@@ -276,7 +276,6 @@ export function PurchaseOrderDataTable({
       resizableColumns={resizableColumns}
       withIndex
       noActions
-      density={tableDensity()}
       maxHeight="calc(100vh - 250px)"
       viewportRef={viewportRef}
       data={orders as (PurchaseOrder & Record<string, unknown>)[]}

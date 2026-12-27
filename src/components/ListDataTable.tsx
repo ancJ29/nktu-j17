@@ -2,7 +2,6 @@ import type { Ref } from 'react';
 import { useNavigate } from 'react-router';
 import { DataTable, type DataTableColumn } from '@credo/base-ui/components';
 import { useColumnWidths } from '@/hooks/useColumnWidths';
-import { tableDensity } from '@/utils/permission';
 
 type Row = { id: string };
 
@@ -58,7 +57,6 @@ export function ListDataTable<T extends Row>({
     <DataTable
       withIndex={withIndex}
       noActions
-      density={tableDensity()}
       resizableColumns={resizableColumns}
       maxHeight={maxHeight}
       viewportRef={viewportRef}

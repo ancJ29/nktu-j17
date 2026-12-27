@@ -110,7 +110,6 @@ export function useEmployeeDangerZone(id: string | undefined, employee: Employee
         const res = await updateEmployeeLoginPassword({
           id,
           password: values.newPassword,
-          version: employee.version,
         });
         logActivity('employee.passwordChange', id);
 

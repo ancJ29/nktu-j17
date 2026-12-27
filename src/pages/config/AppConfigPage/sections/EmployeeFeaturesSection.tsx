@@ -18,12 +18,9 @@ import { NumberField } from '@/components/NumberField';
 type EmpFlagKey =
   | 'enabled'
   | 'selfManage'
-  | 'email'
-  | 'position'
   | 'department'
   | 'allowLogin'
   | 'bulkImport'
-  | 'avatar'
   | 'startDate'
   | 'address'
   | 'dateOfBirth'
@@ -33,17 +30,11 @@ const EMP_FLAG_DEFS: { key: EmpFlagKey; desc: string }[] = [
   { key: 'enabled', desc: 'Master toggle for the employees feature' },
   {
     key: 'selfManage',
-    desc: 'Let this client manage its own departments, positions, driver departments, and permission overlays via the in-app Organization page (instead of operator-only here)',
+    desc: 'Let this client manage its own departments, driver departments, and permission overlays via the in-app Organization page (instead of operator-only here)',
   },
-  { key: 'email', desc: 'Allow employees to login to the system' },
-  { key: 'position', desc: 'Position of the employee' },
   { key: 'department', desc: 'Department of the employee' },
   { key: 'allowLogin', desc: 'Allow employees to login to the system' },
   { key: 'bulkImport', desc: 'Allow bulk import of employees' },
-  {
-    key: 'avatar',
-    desc: 'Allow uploading a profile image on the employee detail page (PC only)',
-  },
   { key: 'startDate', desc: 'Show the working start date field' },
   { key: 'address', desc: 'Show the address field' },
   { key: 'dateOfBirth', desc: 'Show the date of birth field' },
@@ -56,12 +47,9 @@ const EMP_FLAG_DEFS: { key: EmpFlagKey; desc: string }[] = [
 const EMP_LABELS: Record<string, string> = {
   empEnabled: 'Employees Module',
   empSelfManage: 'Client Self-Managed Org',
-  empEmail: 'Email',
-  empPosition: 'Position',
   empDepartment: 'Department',
   empAllowLogin: 'Allow Login',
   empBulkImport: 'Bulk Import',
-  empAvatar: 'Profile Image',
   empStartDate: 'Start Date',
   empAddress: 'Address',
   empDateOfBirth: 'Date of Birth',
@@ -171,15 +159,6 @@ export const EmployeeFeaturesSection = memo(function EmployeeFeaturesSection({
           onChange={(opts) => onChange({ ...features, departmentOptions: opts })}
           languages={languages}
           label="Department Options"
-        />
-      )}
-
-      {features.position && (
-        <ConfigOptionEditor
-          options={features.positionOptions}
-          onChange={(opts) => onChange({ ...features, positionOptions: opts })}
-          languages={languages}
-          label="Position Options"
         />
       )}
     </Stack>

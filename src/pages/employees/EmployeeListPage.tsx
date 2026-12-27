@@ -13,12 +13,7 @@ import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
 import { logActivity } from '@/utils/activityLogger';
 import { exportEmployeePermissionsToExcel } from '@/utils/employeePermissionsExcel';
 import type { CMngtAppConfig } from '@credo/kits/types';
-import {
-  hasEmailForEmployees,
-  hasDepartmentForEmployees,
-  hasPositionForEmployees,
-  perms,
-} from '@/utils/permission';
+import { hasDepartmentForEmployees, perms } from '@/utils/permission';
 import { ListPagination } from '@/components/custom/ListPagination';
 import { device } from '@credo/base-ui/utils';
 import { useCachedListFilters } from '@/hooks/useCachedListFilters';
@@ -37,9 +32,7 @@ import { EmployeeDataTable } from './EmployeeDataTable';
 import { DesktopFilterBar, type SelectFilter } from '@/components/DesktopFilterBar';
 import { useEmployeeFieldOptions } from './useEmployeeFieldOptions';
 
-const hasEmail = hasEmailForEmployees();
 const hasDepartment = hasDepartmentForEmployees();
-const hasPosition = hasPositionForEmployees();
 const isMobile = device.isMobile;
 const canCreate = perms.employee.canCreate();
 
@@ -48,7 +41,6 @@ type FilterStatus = 'all' | 'active' | 'inactive';
 type EmployeeFilters = {
   status: FilterStatus;
   department: string | null;
-  position: string | null;
   search: string;
   page: number;
 };
@@ -56,15 +48,13 @@ type EmployeeFilters = {
 const FILTER_DEFAULTS: EmployeeFilters = {
   status: 'all',
   department: null,
-  position: null,
   search: '',
   page: 1,
 };
 
 export function EmployeeListPage() {
   const { t } = useTranslation();
-  const { departmentOptions, positionOptions, resolveDepartment, resolvePosition } =
-    useEmployeeFieldOptions();
+  const { departmentOptions, resolveDepartment } = useEmployeeFieldOptions();
 
   const permRight = usePermissionManagerRight();
   const canExportPerms = !isMobile && permRight.canView;
@@ -87,20 +77,15 @@ export function EmployeeListPage() {
   } = useCachedListFilters('cmngt:employee-list-filters', FILTER_DEFAULTS);
   const filter = filterState.status;
   const departmentFilter = filterState.department;
-  const positionFilter = filterState.position;
   const setFilter = useCallback((v: FilterStatus) => updateState({ status: v }), [updateState]);
   const setDepartmentFilter = useCallback(
     (v: string | null) => updateState({ department: v }),
     [updateState],
   );
-  const setPositionFilter = useCallback(
-    (v: string | null) => updateState({ position: v }),
-    [updateState],
-  );
   const onSearchChange = useCallback((v: string) => updateState({ search: v }), [updateState]);
   const onPageChange = useCallback((p: number) => updateState({ page: p }), [updateState]);
 
-  const filters = { status: filter, department: departmentFilter, position: positionFilter };
+  const filters = { status: filter, department: departmentFilter };
 
   const { search, setSearch, page, setPage, pageSize, setPageSize, paginated, totalPages } =
     useListFilter(allEmployees, {
@@ -110,16 +95,13 @@ export function EmployeeListPage() {
         if (f.status === 'active' && !e.isActive) return false;
         if (f.status === 'inactive' && e.isActive) return false;
         if (f.department && e.department !== f.department) return false;
-        if (f.position && e.position !== f.position) return false;
         return true;
       },
 
       searchFields: (e) => [
         e.name,
         e.code,
-        ...(hasEmail ? [e.email] : []),
         e.position,
-        resolvePosition(e.position),
         e.department,
         resolveDepartment(e.department),
       ],
@@ -198,27 +180,8 @@ export function EmployeeListPage() {
             },
           ]
         : []),
-      ...(hasPosition && positionOptions.length > 0
-        ? [
-            {
-              value: positionFilter,
-              onChange: setPositionFilter,
-              data: positionOptions,
-              placeholder: t('employees.filterPositionAll'),
-              w: 200,
-            },
-          ]
-        : []),
     ],
-    [
-      departmentFilter,
-      setDepartmentFilter,
-      departmentOptions,
-      positionFilter,
-      setPositionFilter,
-      positionOptions,
-      t,
-    ],
+    [departmentFilter, setDepartmentFilter, departmentOptions, t],
   );
 
   const mobileFilters: (MobileFilterDef | MobileMultiFilterDef)[] = useMemo(
@@ -235,28 +198,8 @@ export function EmployeeListPage() {
             }),
           ]
         : []),
-      ...(hasPosition && positionOptions.length > 0
-        ? [
-            allOptionFilter({
-              title: t('common.labels.position'),
-              value: positionFilter,
-              options: positionOptions,
-              onChange: setPositionFilter,
-              allLabel: t('common.filters.all'),
-              emptyValue: null,
-            }),
-          ]
-        : []),
     ],
-    [
-      departmentFilter,
-      setDepartmentFilter,
-      departmentOptions,
-      positionFilter,
-      setPositionFilter,
-      positionOptions,
-      t,
-    ],
+    [departmentFilter, setDepartmentFilter, departmentOptions, t],
   );
 
   return (
@@ -347,14 +290,12 @@ export function EmployeeListPage() {
             employees={paginated}
             isLoading={loading && !initialized}
             resolveDepartment={resolveDepartment}
-            resolvePosition={resolvePosition}
           />
         ) : (
           <EmployeeDataTable
             employees={paginated}
             isLoading={loading && !initialized}
             resolveDepartment={resolveDepartment}
-            resolvePosition={resolvePosition}
           />
         )}
 

@@ -5,7 +5,6 @@ import type {
   SalesOrderStatusOption,
   DeliveryRequestStatusOption,
   TransportOrderStatusOptionConfig,
-  TagOption,
 } from '@/config/schema';
 import type { GoodsReceiptStatus } from '@/types';
 
@@ -50,14 +49,6 @@ export function getPricingVatRate() {
   return featureFlags?.pricing?.vatRate ?? 0.08;
 }
 
-export function hasEmailForEmployees() {
-  return featureFlags?.employees?.email ?? false;
-}
-
-export function hasPositionForEmployees() {
-  return featureFlags?.employees?.position ?? false;
-}
-
 export function hasDepartmentForEmployees() {
   return featureFlags?.employees?.department ?? false;
 }
@@ -74,24 +65,12 @@ export function isPriceManagementEnabled() {
   return featureFlags?.products?.priceManagement ?? false;
 }
 
-export function isPdfSharingEnabled() {
-  return featureFlags?.common?.enablePdfSharing ?? false;
-}
-
 export function isQuotationTierPricingEnabled() {
   return featureFlags?.quotations?.priceByMinQuantity ?? false;
 }
 
 export function isStatsEnabled() {
   return featureFlags?.common?.enableStats ?? false;
-}
-
-export function isNewVersionNotificationEnabled() {
-  return featureFlags?.common?.notifyNewVersion ?? false;
-}
-
-export function tableDensity(): 'comfortable' | 'compact' {
-  return featureFlags?.common?.tableDensity ?? 'comfortable';
 }
 
 export function isProductInventoryEnabled() {
@@ -348,20 +327,6 @@ export function makePurchaseOrderPicFilter() {
   return makeEmployeePicFilter(getPurchaseOrderPicEmployeeIds(), getPurchaseOrderPicDepartments());
 }
 
-export function getPositionOptions(): ConfigOption[] {
-  return featureFlags?.employees?.positionOptions ?? [];
-}
-
-export function getSalesOrderTagOptions(): TagOption[] {
-  return (
-    (
-      appConfig as {
-        features?: { salesOrders?: { tagOptions?: TagOption[] } };
-      }
-    )?.features?.salesOrders?.tagOptions ?? []
-  );
-}
-
 export function getSalesOrderDeliveryMethodOptions(): ConfigOption[] {
   return (
     (
@@ -388,10 +353,6 @@ export function hasAllowLoginForEmployees() {
 
 export function hasBulkImportForEmployees() {
   return featureFlags?.employees?.bulkImport ?? false;
-}
-
-export function hasAvatarForEmployees() {
-  return featureFlags?.employees?.avatar ?? false;
 }
 
 export function hasStartDateForEmployees() {
@@ -427,14 +388,6 @@ export const isAssignableDriver = (e: {
 
 export function hasBulkImportForProducts() {
   return featureFlags?.products?.bulkImport ?? false;
-}
-
-export function hasTechnicalSpecsForProducts() {
-  return featureFlags?.products?.technicalSpecs ?? true;
-}
-
-export function hasBarcodeForProducts() {
-  return featureFlags?.products?.barcode ?? true;
 }
 
 export function hasImagesForProducts() {
@@ -511,12 +464,6 @@ export type ResolvedStatusOption = {
   locked?: boolean;
 };
 
-export type ResolvedTagOption = {
-  value: string;
-  label: string;
-  color: string;
-};
-
 export function resolveStatusOptions(
   options:
     SalesOrderStatusOption[] | DeliveryRequestStatusOption[] | TransportOrderStatusOptionConfig[],
@@ -559,16 +506,6 @@ export function canTransitionToStatus(
   if (!allowed || allowed.length === 0) return true;
   if (myDepartment == null) return true;
   return allowed.includes(myDepartment);
-}
-
-export function resolveTagOptions(options: TagOption[]): ResolvedTagOption[] {
-  const lang = i18n.resolvedLanguage ?? i18n.language ?? appConfig.defaultLanguage;
-  const defaultLang = appConfig.defaultLanguage;
-  return options.map((opt) => ({
-    value: opt.value,
-    label: opt.label[lang] ?? opt.label[defaultLang] ?? Object.values(opt.label)[0] ?? opt.value,
-    color: opt.color,
-  }));
 }
 
 export function createStatusResolver(options: ResolvedStatusOption[]) {
@@ -668,9 +605,6 @@ export const perms = {
       ...createModulePerms('deliveryRequest'),
       canManagePhotos: () => resolve().actions?.canManagePhotos ?? false,
       canReorder: () => resolve().actions?.canReorder ?? false,
-
-      canConfirmDelivered: () => resolve().actions?.canConfirmDelivered ?? false,
-      canCancel: () => resolve().actions?.canCancel ?? false,
       canAssignWarehouseStaff: () => resolve().actions?.canAssignWarehouseStaff ?? false,
       canViewAll: () => resolve().query?.canViewAll ?? false,
       canViewSelf: () => resolve().query?.canViewSelf ?? false,

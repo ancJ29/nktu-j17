@@ -1,4 +1,4 @@
-import type { ConfigOption, DepartmentOption } from '@credo/kits/types';
+import type { DepartmentOption } from '@credo/kits/types';
 import { Alert, Button, Group, MultiSelect, Paper, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconInfoCircle } from '@tabler/icons-react';
@@ -9,7 +9,6 @@ import { cMngtConnector } from '@credo/connectors/connector';
 import { device } from '@credo/base-ui/utils';
 import { appConfig } from '@/config';
 import { ROUTES } from '@/constants/routes';
-import { ConfigOptionEditor } from '@/pages/config/AppConfigPage/editors/ConfigOptionEditor';
 import {
   DeptPermissionsSection,
   type DeptPermissionsLabels,
@@ -52,9 +51,6 @@ export function EmployeeOrgSettingsPage() {
 
   const [departmentOptions, setDepartmentOptions] = useState<DepartmentOption[]>(
     employees.departmentOptions ?? [],
-  );
-  const [positionOptions, setPositionOptions] = useState<ConfigOption[]>(
-    employees.positionOptions ?? [],
   );
   const [driverDepartments, setDriverDepartments] = useState<string[]>(
     employees.driverDepartments ?? [],
@@ -145,7 +141,7 @@ export function EmployeeOrgSettingsPage() {
                 ),
               },
             }
-          : { employees: { departmentOptions, positionOptions, driverDepartments } },
+          : { employees: { departmentOptions, driverDepartments } },
       );
       if (res.success) {
         notifications.show({
@@ -203,15 +199,6 @@ export function EmployeeOrgSettingsPage() {
               label={t('employees.org.departments')}
               lockedValues={lockedValues}
               getRemovalBlockers={getRemovalBlockers}
-            />
-          </Paper>
-
-          <Paper withBorder p="md">
-            <ConfigOptionEditor
-              options={positionOptions}
-              onChange={setPositionOptions}
-              languages={languages}
-              label={t('employees.org.positions')}
             />
           </Paper>
 

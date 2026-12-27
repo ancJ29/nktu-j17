@@ -4,7 +4,7 @@ import {
   findWithVersionCheck,
   checkListVersionTolerant,
   loadEnvelope,
-  loadItems,
+  loadItemsByKeys,
   saveItemsWithMeta,
 } from '../core/record-helpers.js';
 import { extractPeriodFromId, type PartitionSyncResult } from '../core/partitioned.js';
@@ -42,7 +42,7 @@ function truncateToGrain(day: string, locate: 'creation:day' | 'creation:month' 
  *   midnight). Records never move; id-only deep links work.
  * - `explicit` — the caller names the partition on every call (client-defined,
  *   e.g. a business-date day); an update may move the record to a new key
- *   (remove + append — two writes, non-atomic, same as generic-records today).
+ *   (remove + append — two writes, non-atomic).
  *
  * Concurrency (two-token, tolerant per §3a): `expectedListHash` → partition
  * envelope-CAS (absent ⇒ skipped) checked FIRST — closing the cross-record
@@ -115,13 +115,11 @@ export function createPartitionedModeRecordsModule(config: PartitionedModeRecord
   return {
     descriptor,
 
-    /** Load the given partitions whole (one batch storage read). */
+    /** Load the given partitions whole. */
     async query(scope: string, params: { partitionKeys: string[] }): Promise<ModeRecordItem[]> {
       const keys = validatePartitionKeys(params.partitionKeys);
-      const results = await Promise.all(
-        keys.map((pk) => loadItems<ModeRecordItem>(storage, serviceCode, key(scope, pk))),
-      );
-      return results.flat();
+      const storageKeys = keys.map((pk) => key(scope, pk));
+      return (await loadItemsByKeys<ModeRecordItem>(storage, serviceCode, storageKeys)).flat();
     },
 
     /**
@@ -241,8 +239,7 @@ export function createPartitionedModeRecordsModule(config: PartitionedModeRecord
       }
 
       // Cross-partition move (explicit descriptors only): remove from source,
-      // append to target. Two writes, non-atomic — same trade-off as
-      // generic-records' cross-day move; acceptable at operational volumes.
+      // append to target. Two writes, non-atomic — acceptable at operational volumes.
       // The target's unique guard runs BEFORE the source write so a rejected
       // move leaves the record untouched instead of half-deleted.
       const targetEnvelope = await loadEnv(scope, targetPart);

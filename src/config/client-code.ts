@@ -22,7 +22,7 @@ function fromDomain(): string {
   }
 
   if (host.includes('internal.cr3do.dev')) {
-    return host.split('.')[0] ?? '';
+    return (host.split('.')[0] ?? '').replace(/-test$/, '');
   }
 
   if (host.includes('cr3do.dev')) {

@@ -6,8 +6,6 @@ export const featureFlags = {
   employees: {
     enabled: features?.employees?.enabled ?? true,
     selfManage: features?.employees?.selfManage ?? false,
-
-    v2: features?.employees?.v2 ?? false,
   },
   products: {
     enabled: features?.products?.enabled ?? false,
@@ -17,40 +15,6 @@ export const featureFlags = {
   },
   vendors: {
     enabled: features?.vendors?.enabled ?? false,
-  },
-  vendorsV2: {
-    enabled: features?.vendorsV2?.enabled ?? false,
-
-    simpleMode: features?.vendorsV2?.simpleMode ?? true,
-  },
-  customersV2: {
-    enabled: features?.customersV2?.enabled ?? false,
-    simpleMode: features?.customersV2?.simpleMode ?? true,
-  },
-  productsV2: {
-    enabled: features?.productsV2?.enabled ?? false,
-    simpleMode: features?.productsV2?.simpleMode ?? true,
-
-    priceManagement: features?.productsV2?.priceManagement ?? false,
-    productPhoto: features?.productsV2?.productPhoto ?? false,
-    inventory: features?.productsV2?.inventory ?? false,
-    incomingColumn: features?.productsV2?.incomingColumn ?? false,
-    incomingReceipts: features?.productsV2?.incomingReceipts ?? false,
-    outgoingOrders: features?.productsV2?.outgoingOrders ?? false,
-  },
-  goodsReceiptsV2: {
-    enabled: features?.goodsReceiptsV2?.enabled ?? false,
-    defaultRangeDays: features?.goodsReceiptsV2?.defaultRangeDays ?? 14,
-  },
-  salesOrdersV2: {
-    enabled: features?.salesOrdersV2?.enabled ?? false,
-    defaultRangeDays: features?.salesOrdersV2?.defaultRangeDays ?? 14,
-    paymentTracking: features?.salesOrdersV2?.paymentTracking ?? false,
-  },
-  deliveryNotesV2: {
-    enabled: features?.deliveryNotesV2?.enabled ?? false,
-    defaultRangeDays: features?.deliveryNotesV2?.defaultRangeDays ?? 14,
-    deliveryPhotoRequired: features?.deliveryNotesV2?.deliveryPhotoRequired ?? true,
   },
   salesOrders: {
     enabled: features?.salesOrders?.enabled ?? false,

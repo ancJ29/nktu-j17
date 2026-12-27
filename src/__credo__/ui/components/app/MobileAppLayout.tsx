@@ -12,12 +12,11 @@ import {
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
-import type { CredoNavigationItem, Language } from '../../types';
+import type { CredoNavigationItem } from '../../types';
 import { getThemeColor } from '../../utils/color';
 import { Icon } from '../common/Icon';
 import { LoadingFallback } from '../common/LoadingFallback';
 import { IconName } from '../types';
-import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { AppBrandName } from './AppBrandName';
 import { PullToRefresh } from './PullToRefresh';
 import './MobileAppLayout.css';
@@ -34,8 +33,6 @@ const HEADER_HEIGHT = 56;
 const BOTTOM_NAV_HEIGHT = 64;
 
 type MobileAppLayoutLabels = {
-  languageTooltip: string;
-
   accountTooltip?: string;
   menuReloadPage?: string;
   menuRefreshConfig?: string;
@@ -50,11 +47,6 @@ type MobileAppLayoutProps = {
   appNameHtml?: string;
   logoSrc: string;
   mainColor: string;
-  languageSwitcher: {
-    languages: Language[];
-    currentLanguage: string;
-    onLanguageChange: (code: string) => void;
-  };
   labels: MobileAppLayoutLabels;
   isAuthenticated: boolean;
   isProfileLoaded: boolean;
@@ -64,7 +56,6 @@ type MobileAppLayoutProps = {
 
   onRefresh?: () => void | Promise<void>;
   children: ReactNode;
-  showLanguageSwitcher?: boolean;
 
   showRefreshConfig?: boolean;
   onRefreshConfig?: () => void;
@@ -83,7 +74,6 @@ export function MobileAppLayout({
   appNameHtml,
   logoSrc,
   mainColor,
-  languageSwitcher,
   labels,
   isAuthenticated,
   isProfileLoaded,
@@ -92,7 +82,6 @@ export function MobileAppLayout({
   onMount,
   onRefresh,
   children,
-  showLanguageSwitcher = true,
   showRefreshConfig = true,
   onRefreshConfig,
   onClearCache,
@@ -172,16 +161,6 @@ export function MobileAppLayout({
               pushed the account icon off-screen entirely. Everything else lives
               in the account menu. */}
           <Group gap="xs" wrap="nowrap">
-            {showLanguageSwitcher && (
-              <LanguageSwitcher
-                languages={languageSwitcher.languages}
-                currentLanguage={languageSwitcher.currentLanguage}
-                onLanguageChange={languageSwitcher.onLanguageChange}
-                tooltipLabel={labels.languageTooltip}
-                size={18}
-                lightIcon={!isLightHeader}
-              />
-            )}
             {(onRefresh || onClearCache || (showRefreshConfig && onRefreshConfig)) && (
               <Menu position="bottom-end" width={220} shadow="md" offset={8}>
                 <Menu.Target>

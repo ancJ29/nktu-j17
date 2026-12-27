@@ -16,9 +16,7 @@ import { isListVersionConflict, readListHash } from '@/utils/listVersionConflict
 import { device } from '@credo/base-ui/utils';
 import { Tabs } from '@credo/base-ui/components';
 import { getCurrentActorId, useInitFormFromFetch, useLookupV2Options } from '@/hooks';
-import { generateInternalBarcode } from '@/utils/barcode';
 import {
-  hasBarcodeForProducts,
   hasBulkImportForProducts,
   hasHideFromInventoryListForProducts,
   isPriceManagementEnabled,
@@ -53,7 +51,6 @@ const hasBulkImport = hasBulkImportForProducts();
 const priceEnabled = isPriceManagementEnabled();
 
 const priceManageable = priceEnabled && perms.product.canManagePrice();
-const barcodeEnabled = hasBarcodeForProducts();
 const hideFromInventoryListEnabled = hasHideFromInventoryListForProducts();
 const canCreate = perms.product.canCreate();
 const canEdit = perms.product.canEdit();
@@ -135,8 +132,7 @@ export function ProductForm({ variant }: ProductFormProps) {
       nameEn: '',
 
       sku: isEdit ? '' : buildNextProductCode(totalProducts + 1),
-
-      barcode: isEdit || !barcodeEnabled ? '' : generateInternalBarcode(),
+      barcode: '',
       basePrice: 0,
       suggestedPrice: 0,
       category: '',
@@ -516,7 +512,6 @@ export function ProductForm({ variant }: ProductFormProps) {
       generateProductExcelTemplate({
         language: i18n.language,
         hasPrice: priceManageable,
-        hasBarcode: barcodeEnabled,
         hasHideFromInventoryList: hideFromInventoryListEnabled,
         products: useProductStore.getState().items,
         categoryLabels,
@@ -632,9 +627,6 @@ export function ProductForm({ variant }: ProductFormProps) {
           : undefined;
         const extra: ProductExtra = {
           sku: code,
-          ...(barcodeEnabled && {
-            barcode: p.barcode?.trim() || generateInternalBarcode(),
-          }),
           ...(category && { category }),
 
           ...(p.noInventory && { noInventory: true }),

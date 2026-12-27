@@ -129,7 +129,3 @@ export function entityCacheSet<T>(key: string, value: T): Promise<void> {
 export function entityCacheClear(key: string): Promise<void> {
   return runTx('readwrite', (s) => s.delete(key)).then(() => undefined);
 }
-
-export function entityCacheClearAll(): Promise<void> {
-  return runTx('readwrite', (s) => s.clear()).then(() => undefined);
-}

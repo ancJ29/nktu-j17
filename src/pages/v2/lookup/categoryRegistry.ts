@@ -49,7 +49,7 @@ export const LOOKUP_V2_CATEGORIES: LookupV2Category[] = [
 
   { id: 'customer-type', labelKey: 'lookups.categories.customerType', defaultSortOrder: 1 },
   // No `product-type`: `product-category` and `product-unit` above already
-  // serve both the v1 pages and products-v2. A third product category would
+  // serve the product pages. A third product category would
   // split one operator's curation across two lists.
 ];
 

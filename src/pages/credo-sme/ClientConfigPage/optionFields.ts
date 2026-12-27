@@ -4,7 +4,6 @@ import { applyOverlay, readOverlay, type PermissionForm } from './permissionFiel
 
 type Employees = NonNullable<NonNullable<CredoAppConfig['features']>['employees']>;
 export type DepartmentOption = NonNullable<Employees['departmentOptions']>[number];
-export type PositionOption = NonNullable<Employees['positionOptions']>[number];
 
 export const readLanguageCodes = (config: CredoAppConfig | null): string[] => {
   const languages = (config?.['languages'] ?? []) as Array<{ code?: unknown }>;
@@ -16,15 +15,10 @@ export const readLanguageCodes = (config: CredoAppConfig | null): string[] => {
 export const readDepartmentOptions = (config: CredoAppConfig | null): DepartmentOption[] =>
   config?.features?.employees?.departmentOptions ?? [];
 
-export const readPositionOptions = (config: CredoAppConfig | null): PositionOption[] =>
-  config?.features?.employees?.positionOptions ?? [];
-
 export const applyOptions = (
   storedFeatures: CredoAppConfig['features'],
   departmentOptions: DepartmentOption[],
-  positionOptions: PositionOption[],
-): CredoAppConfig['features'] =>
-  mergeFeature(storedFeatures, 'employees', { departmentOptions, positionOptions });
+): CredoAppConfig['features'] => mergeFeature(storedFeatures, 'employees', { departmentOptions });
 
 export const readDepartmentPermissions = (option: DepartmentOption): PermissionForm =>
   readOverlay(option.permissions as Record<string, unknown> | undefined, false);

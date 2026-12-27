@@ -186,24 +186,6 @@ export type GetAllServicesResponse = BaseResponse & {
   }>;
 };
 
-export type AddServiceRequest = {
-  serviceCode: string;
-  name?: string;
-  description?: string;
-  operatorAccessKey?: string;
-};
-export type AddServiceResponse = BaseResponse;
-
-export type AddConfigRecordRequest = {
-  serviceCode: string;
-  allowRegister?: boolean;
-  allowLogin?: boolean;
-  allowMagicLink?: boolean;
-  allowForgotPassword?: boolean;
-  allowResetPassword?: boolean;
-};
-export type AddConfigRecordResponse = BaseResponse;
-
 export type GetConfigRecordResponse = BaseResponse & {
   config: {
     serviceCode: string;

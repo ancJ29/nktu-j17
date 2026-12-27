@@ -18,6 +18,7 @@ import {
   activityLoggerV2Connector,
   cMngtConnector,
   credoSmeConnector,
+  urls,
 } from '@credo/connectors/connector';
 import { appActivityLoggerUrl, appActivityLoggerV1InternalAccessKey, isAdmin } from './env';
 import { initAppCache, cacheGet, cacheSet, cacheFlush } from '@/utils/appCache';
@@ -25,7 +26,7 @@ import { markCfgReady, markClientUnconfigured } from '@/utils/bootState';
 import { resolveClientCode } from './client-code';
 import { restoreAuthId } from '@/utils/authId';
 import { ONE_HOUR, ONE_MINUTE } from '@credo/kits/time';
-import { buildNavigation, collectNavViewerRules } from './navigation';
+import { buildNavigation } from './navigation';
 import { bootstrapPermissionCache } from '@/utils/permissionReader';
 import {
   validateSalesOrderConfig,
@@ -38,7 +39,6 @@ import {
 import {
   validateTransportOrderConfig,
   formatTransportOrderInvariantError,
-  type TransportOrderConfigInvariantError,
 } from '@/pages/transport-orders/validateConfig';
 import type { ConfigInvariantError } from '@/pages/sales-orders/capabilities/types';
 import type { ConfigInvariantError as DrConfigInvariantError } from '@/pages/delivery-requests/capabilities/types';
@@ -100,19 +100,18 @@ export const deliveryRequestConfigErrors: DrConfigInvariantError[] = (() => {
   return result.errors;
 })();
 
-export const transportOrderConfigErrors: TransportOrderConfigInvariantError[] = (() => {
+(() => {
   const to = validatedConfig.features?.transportOrders;
-  if (!to) return [];
+  if (!to) return;
   const knownDepartments = new Set(
     (validatedConfig.features?.employees?.departmentOptions ?? []).map((d) => d.value),
   );
   const result = validateTransportOrderConfig(to, knownDepartments);
-  if (result.ok) return [];
+  if (result.ok) return;
   for (const err of result.errors) {
     logger.error('TO config invariant', formatTransportOrderInvariantError(err));
   }
   validatedConfig.features.transportOrders.enabled = false;
-  return result.errors;
 })();
 
 bootstrapPermissionCache({
@@ -123,14 +122,10 @@ bootstrapPermissionCache({
 
 const features = validatedConfig.features;
 
-const navV2Pc = (validated.navigationV2?.pc ?? null) as NavigationConfig['pc'] | null;
-const pcItems = navV2Pc ?? validated.navigation.pc;
 const configNav =
-  pcItems.length > 0 || validated.navigation.mobile.length > 0
-    ? ({ pc: pcItems, mobile: validated.navigation.mobile } as NavigationConfig)
+  validated.navigation.pc.length > 0 || validated.navigation.mobile.length > 0
+    ? (validated.navigation as NavigationConfig)
     : null;
-
-export const navViewerRules = collectNavViewerRules(navV2Pc ?? []);
 
 const navigation = buildNavigation({
   configNav,
@@ -176,6 +171,11 @@ export async function refreshConfigFromBackend(): Promise<void> {
     const clientServiceCode = resolveClientCode();
     if (!clientServiceCode) {
       logger.debug('no clientServiceCode resolved, skipping config refresh');
+      return;
+    }
+
+    if (!urls['cMngt']) {
+      logger.debug('no c-mngt URL for this API group yet, skipping config refresh');
       return;
     }
 

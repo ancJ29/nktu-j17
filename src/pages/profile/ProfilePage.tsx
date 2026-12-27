@@ -1,87 +1,29 @@
-import { appConfig, featureFlags } from '@/config';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { usePermissionManagerRight } from '@/hooks/usePermissionManagerRight';
-import { isAutoLoginEmail } from '@/utils/loginEmail';
 import { useMyEmployee } from '@/hooks/useMyEmployee';
-import { sharedUserStorage, SharedStorageKey } from '@/utils/storage';
-import { cacheFlush } from '@/utils/appCache';
 import { FieldLabel, PhoneNumber } from '@credo/base-ui/components';
 import { device } from '@credo/base-ui/utils';
-import {
-  ActionIcon,
-  Box,
-  Card,
-  Divider,
-  Group,
-  SegmentedControl,
-  SimpleGrid,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-  Tooltip,
-} from '@mantine/core';
+import { Card, Divider, Group, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
-import { useDisclosure } from '@mantine/hooks';
-import { IconCamera, IconLanguage, IconPalette, IconSparkles, IconUser } from '@tabler/icons-react';
-import { useCallback, useState } from 'react';
+import { IconPalette, IconSparkles, IconUser } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import {
-  hasAvatarForEmployees,
-  hasDepartmentForEmployees,
-  hasEmailForEmployees,
-  hasPositionForEmployees,
-} from '@/utils/permission';
-import { EmployeeProfileImageModal } from '@/pages/employees/EmployeeProfileImageModal';
-import type { Employee } from '@/types';
+import { hasDepartmentForEmployees } from '@/utils/permission';
 import { useEmployeeFieldOptions } from '@/pages/employees/useEmployeeFieldOptions';
 import { PermissionsPanel } from './PermissionsPanel';
-import { reloadPage } from '@credo/base-ui/utils';
 
 const isMobile = device.isMobile;
 const pad = isMobile ? 'md' : 'lg';
 
 const hasDepartment = hasDepartmentForEmployees();
-const hasPosition = hasPositionForEmployees();
-const hasEmail = hasEmailForEmployees();
-const hasAvatar = hasAvatarForEmployees();
-const hasLanguageSwitcher = featureFlags.common.languageSwitcher;
 
 export function ProfilePage() {
-  const { t, i18n } = useTranslation();
-  const { resolveDepartment, resolvePosition } = useEmployeeFieldOptions();
+  const { t } = useTranslation();
+  const { resolveDepartment } = useEmployeeFieldOptions();
   const { user } = useAuthStore();
   const canViewPerms = usePermissionManagerRight().canView;
-  const [profileImageOpened, { open: openProfileImage, close: closeProfileImage }] =
-    useDisclosure(false);
-  const [employeeOverride, setEmployeeOverride] = useState<Employee | null>(null);
-
-  const storedEmployee = useMyEmployee();
-
-  const userEmail = isAutoLoginEmail(user.email || '') ? undefined : user.email;
-
-  const currentEmployee = employeeOverride ?? storedEmployee;
-  const profileImageUrl = hasAvatar ? currentEmployee?.extra?.profileImage : undefined;
-  const canEditAvatar = hasAvatar && !isMobile && !!currentEmployee;
+  const currentEmployee = useMyEmployee();
 
   const displayName = currentEmployee?.name || user.name || '';
-
-  const handleLanguageChange = useCallback(
-    async (code: string) => {
-      sharedUserStorage.set(SharedStorageKey.LANGUAGE, code);
-      await i18n.changeLanguage(code);
-      cacheFlush();
-      reloadPage('language change');
-    },
-    [i18n],
-  );
-
-  const hasAnyPreference = hasLanguageSwitcher;
-
-  const languageOptions = appConfig.languages.map((lang) => ({
-    value: lang.code,
-    label: `${lang.flag} ${lang.label}`,
-  }));
 
   return (
     <>
@@ -101,57 +43,15 @@ export function ProfilePage() {
             <Divider mb="md" />
 
             <Group gap="md" mb="md">
-              {canEditAvatar ? (
-                <Tooltip label={t('employees.detail.profileImageChange')} withArrow>
-                  <Box
-                    role="button"
-                    tabIndex={0}
-                    onClick={openProfileImage}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openProfileImage();
-                      }
-                    }}
-                    pos="relative"
-                    style={{ cursor: 'pointer', display: 'inline-block', flexShrink: 0 }}
-                  >
-                    <EmployeeAvatar
-                      name={displayName}
-                      imageUrl={profileImageUrl}
-                      size={isMobile ? 56 : 72}
-                      initialSize={isMobile ? '24px' : '30px'}
-                    />
-                    <ActionIcon
-                      component="span"
-                      size="sm"
-                      radius="xl"
-                      variant="filled"
-                      aria-hidden
-                      pos="absolute"
-                      style={{ bottom: -4, right: -4, pointerEvents: 'none' }}
-                    >
-                      <IconCamera size={12} />
-                    </ActionIcon>
-                  </Box>
-                </Tooltip>
-              ) : (
-                <EmployeeAvatar
-                  name={displayName}
-                  imageUrl={profileImageUrl}
-                  size={isMobile ? 56 : 72}
-                  initialSize={isMobile ? '24px' : '30px'}
-                />
-              )}
+              <EmployeeAvatar
+                name={displayName}
+                size={isMobile ? 56 : 72}
+                initialSize={isMobile ? '24px' : '30px'}
+              />
               <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
                 <Text size="lg" fw={600} lineClamp={1}>
                   {user.name || '-'}
                 </Text>
-                {hasEmail && userEmail && (
-                  <Text size="sm" c="dimmed" lineClamp={1}>
-                    {userEmail}
-                  </Text>
-                )}
               </Stack>
             </Group>
 
@@ -161,12 +61,6 @@ export function ProfilePage() {
                   <InfoRow
                     label={t('common.labels.department')}
                     value={resolveDepartment(currentEmployee.department)}
-                  />
-                )}
-                {hasPosition && currentEmployee.position && (
-                  <InfoRow
-                    label={t('common.labels.position')}
-                    value={resolvePosition(currentEmployee.position)}
                   />
                 )}
                 {currentEmployee.phone && (
@@ -198,35 +92,17 @@ export function ProfilePage() {
             <Divider mb="md" />
 
             <Stack gap="lg">
-              {/* Language */}
-              {hasLanguageSwitcher && (
-                <PreferenceRow
-                  icon={<IconLanguage size={18} />}
-                  label={t('profile.language')}
-                  description={t('profile.languageDesc')}
-                >
-                  <SegmentedControl
-                    size="xs"
-                    data={languageOptions}
-                    value={i18n.language}
-                    onChange={handleLanguageChange}
-                  />
-                </PreferenceRow>
-              )}
-
-              {!hasAnyPreference && (
-                <Stack align="center" gap="sm" py="xl">
-                  <ThemeIcon size={56} radius="xl" variant="light" color="gray">
-                    <IconSparkles size={28} stroke={1.5} />
-                  </ThemeIcon>
-                  <Text fw={600} size="sm">
-                    {t('profile.preferencesComingSoon')}
-                  </Text>
-                  <Text size="xs" c="dimmed" ta="center" maw={320}>
-                    {t('profile.preferencesComingSoonDesc')}
-                  </Text>
-                </Stack>
-              )}
+              <Stack align="center" gap="sm" py="xl">
+                <ThemeIcon size={56} radius="xl" variant="light" color="gray">
+                  <IconSparkles size={28} stroke={1.5} />
+                </ThemeIcon>
+                <Text fw={600} size="sm">
+                  {t('profile.preferencesComingSoon')}
+                </Text>
+                <Text size="xs" c="dimmed" ta="center" maw={320}>
+                  {t('profile.preferencesComingSoonDesc')}
+                </Text>
+              </Stack>
             </Stack>
           </Card>
         </SimpleGrid>
@@ -234,15 +110,6 @@ export function ProfilePage() {
         {/* Permissions — PC only, feature must be enabled + canView */}
         {!isMobile && canViewPerms && <PermissionsPanel />}
       </Stack>
-
-      {currentEmployee && (
-        <EmployeeProfileImageModal
-          opened={profileImageOpened}
-          onClose={closeProfileImage}
-          employee={currentEmployee}
-          onUpdated={setEmployeeOverride}
-        />
-      )}
     </>
   );
 }
@@ -254,37 +121,6 @@ function InfoRow({ label, value }: { label: string; value: string }) {
         {label}
       </Text>
       <Text size="sm">{value}</Text>
-    </Group>
-  );
-}
-
-function PreferenceRow({
-  icon,
-  label,
-  description,
-  children,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Group justify="space-between" wrap="nowrap" gap="md">
-      <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-        <Box c="dimmed" style={{ flexShrink: 0 }}>
-          {icon}
-        </Box>
-        <Stack gap={0} style={{ minWidth: 0 }}>
-          <Text size="sm" fw={500}>
-            {label}
-          </Text>
-          <Text size="xs" c="dimmed" lineClamp={2}>
-            {description}
-          </Text>
-        </Stack>
-      </Group>
-      <Box style={{ flexShrink: 0 }}>{children}</Box>
     </Group>
   );
 }

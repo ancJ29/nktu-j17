@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { useLocalStorage } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { reloadPage } from '../utils/misc';
 
 const LAST_UPDATE_CHECK_KEY = '__VERSION_CHECK_TIMESTAMP__';
 
 export type UsePWALabels = {
-  newVersionAvailable: string;
-  closeCompletelyInstructions: string;
-  updating: string;
-  reloadIn3Seconds: string;
-  clickToUpdate: string;
-  reloadAutomatically: string;
   offlineReady: string;
   appAvailableOffline: string;
 };
@@ -26,18 +19,9 @@ export type UsePWAOptions = {
     updateServiceWorker: (reloadPage?: boolean) => Promise<void>;
   };
 
-  notify?: boolean;
-
   labels?: Partial<UsePWALabels>;
 
-  color?: string;
-
   successColor?: string;
-};
-
-const isChromium = () => {
-  const ua = navigator.userAgent.toLowerCase();
-  return ua.includes('chrome') || ua.includes('chromium') || ua.includes('edg');
 };
 
 const isSafari = () => {
@@ -66,30 +50,18 @@ if (isNaN(lastCheck)) {
   lastCheck = 0;
 }
 
-export function usePWA({ bundledBuild, sw, labels, color, successColor, notify }: UsePWAOptions) {
+export function usePWA({ bundledBuild, sw, labels, successColor }: UsePWAOptions) {
   const { offlineReady, needRefresh, updateServiceWorker } = sw;
-  const notifColor = color ?? 'primary';
   const notifSuccessColor = successColor ?? 'primary';
-  const announceUpdates = notify ?? true;
 
   const {
-    newVersionAvailable = 'New Version Available',
-    closeCompletelyInstructions = 'Please close and reopen the app to update',
-    updating = 'Updating...',
-    reloadIn3Seconds = 'Reloading in 3 seconds...',
-    clickToUpdate = 'Click to update',
-    reloadAutomatically = 'Reloading automatically...',
     offlineReady: offlineReadyLabel = 'Offline Ready',
     appAvailableOffline = 'App is available offline',
   } = labels ?? {};
 
   const updateCheckInterval = useRef<number | undefined>(undefined);
-  const lastNotificationTime = useRef<number>(0);
+  const lastUpdateTime = useRef<number>(0);
   const lastDetectedBuild = useRef<string>('');
-  const [autoUpdate, setAutoUpdate] = useLocalStorage({
-    key: 'pwa-auto-update',
-    defaultValue: true,
-  });
 
   const checkForUpdates = useCallback(async () => {
     if (isDev) return;
@@ -106,73 +78,26 @@ export function usePWA({ bundledBuild, sw, labels, color, successColor, notify }
       console.log('New build detected:', remoteBuild, '(running:', bundledBuild, ')');
 
       const now = Date.now();
-      const timeSinceLastNotification = now - lastNotificationTime.current;
       const isSameBuild = lastDetectedBuild.current === remoteBuild;
+      if (isSameBuild && now - lastUpdateTime.current < 10 * 60 * 1000) return;
 
-      if (isSameBuild && timeSinceLastNotification < 10 * 60 * 1000) {
-        console.log('Skipping duplicate notification for build:', remoteBuild);
-        return;
-      }
-
-      lastNotificationTime.current = now;
+      lastUpdateTime.current = now;
       lastDetectedBuild.current = remoteBuild;
 
       if (isSafari() && isStandalone()) {
         await clearSafariCaches();
-        if (announceUpdates) {
-          notifications.show({
-            id: 'safari-update',
-            title: newVersionAvailable,
-            message: closeCompletelyInstructions,
-            color: notifColor,
-            autoClose: false,
-            withCloseButton: true,
-          });
-        }
-      } else if ((isChromium() && autoUpdate) || !announceUpdates) {
-        if (announceUpdates) {
-          notifications.show({
-            id: 'auto-update',
-            title: updating,
-            message: reloadIn3Seconds,
-            color: notifColor,
-            autoClose: 3000,
-          });
-        }
+      } else {
         setTimeout(() => {
           const now = Date.now();
           localStorage.setItem(LAST_UPDATE_CHECK_KEY, now.toString());
           updateServiceWorker(true);
           reloadPage('PWA update detected');
         }, 3000);
-      } else {
-        notifications.show({
-          id: 'manual-update',
-          title: newVersionAvailable,
-          message: clickToUpdate,
-          color: notifColor,
-          autoClose: false,
-          onClick() {
-            updateServiceWorker(true);
-            reloadPage('PWA update detected');
-          },
-        });
       }
     } catch (error) {
       console.error('Failed to check for updates:', error);
     }
-  }, [
-    autoUpdate,
-    announceUpdates,
-    updateServiceWorker,
-    bundledBuild,
-    newVersionAvailable,
-    closeCompletelyInstructions,
-    updating,
-    reloadIn3Seconds,
-    clickToUpdate,
-    notifColor,
-  ]);
+  }, [updateServiceWorker, bundledBuild]);
 
   useEffect(() => {
     void checkForUpdates();
@@ -197,50 +122,16 @@ export function usePWA({ bundledBuild, sw, labels, color, successColor, notify }
   useEffect(() => {
     if (needRefresh) {
       const now = Date.now();
-      const recentlyNotified = now - lastNotificationTime.current < 5 * 60 * 1000;
-      if (recentlyNotified) return;
+      if (now - lastUpdateTime.current < 5 * 60 * 1000) return;
 
-      if ((isChromium() && autoUpdate) || !announceUpdates) {
-        if (announceUpdates) {
-          notifications.show({
-            id: 'pwa-updating',
-            title: updating,
-            message: reloadAutomatically,
-            color: notifColor,
-            autoClose: 3000,
-          });
-        }
-        setTimeout(() => {
-          updateServiceWorker(true);
-          reloadPage('PWA update detected');
-        }, 3000);
-      } else {
-        notifications.show({
-          id: 'pwa-update-sw',
-          title: newVersionAvailable,
-          message: clickToUpdate,
-          color: notifColor,
-          autoClose: false,
-          onClick() {
-            updateServiceWorker(true);
-            reloadPage('PWA update detected');
-          },
-        });
-      }
+      setTimeout(() => {
+        updateServiceWorker(true);
+        reloadPage('PWA update detected');
+      }, 3000);
 
-      lastNotificationTime.current = now;
+      lastUpdateTime.current = now;
     }
-  }, [
-    needRefresh,
-    autoUpdate,
-    announceUpdates,
-    updateServiceWorker,
-    updating,
-    reloadAutomatically,
-    newVersionAvailable,
-    clickToUpdate,
-    notifColor,
-  ]);
+  }, [needRefresh, updateServiceWorker]);
 
   useEffect(() => {
     if (offlineReady) {
@@ -252,17 +143,7 @@ export function usePWA({ bundledBuild, sw, labels, color, successColor, notify }
     }
   }, [offlineReady, offlineReadyLabel, appAvailableOffline, notifSuccessColor]);
 
-  return {
-    offlineReady,
-    needRefresh,
-    autoUpdate,
-    updateServiceWorker,
-    setAutoUpdate,
-    checkForUpdates,
-    isStandalone: isStandalone(),
-    isSafari: isSafari(),
-    isChromium: isChromium(),
-  };
+  return { checkForUpdates };
 }
 
 let cachedRemote: { build: string; fetchedAt: number } | null = null;

@@ -46,7 +46,6 @@ import {
   IconPhotoScan,
   IconPrinter,
   IconRotate,
-  IconShare,
   IconTrash,
   IconTruck,
   IconTruckDelivery,
@@ -75,7 +74,6 @@ import {
   getSalesOrderDeliveryPackageSizeOptions,
   getSalesOrderPicDepartments,
   getSalesOrderWarehouseStaffDepartments,
-  isPdfSharingEnabled,
   isPricingManagementEnabled,
   isSuggestedDeliveryDateAllowed,
   isWarehouseStaffAllowed,
@@ -104,7 +102,6 @@ import {
   type DeliveryNoteOrientation,
 } from '@/utils/salesOrderDeliveryNote';
 import { copyDeliveryNoteImageToClipboard } from '@/utils/salesOrderDeliveryNoteImage';
-import { shareDeliveryNotePdf } from '@/utils/salesOrderDeliveryNotePdf';
 import { readVietnameseMoney } from '@/utils/vietnameseNumberToWords';
 import { ChatPanel } from '@/components/ChatPanel';
 import { CustomerLink } from '@/components/CustomerLink';
@@ -185,8 +182,6 @@ type SalesOrderDetailProps = {
 
 export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
   const showDeliveryNotePrint = variant.showDeliveryNotePrint && showPrice;
-
-  const canSharePdf = isPdfSharingEnabled();
   const shouldDisplayShippingFee = variant.showShippingFee;
   const shouldDisplayVatTag = variant.showVatTag;
 
@@ -312,8 +307,6 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
   const [includePrice, setIncludePrice] = useState<boolean>(DEFAULT_PRINT_OPTIONS.includePrice);
 
   const [copyingImage, setCopyingImage] = useState(false);
-
-  const [sharingPdf, setSharingPdf] = useState(false);
   const [labelPrintOpened, setLabelPrintOpened] = useState(false);
 
   const [labelPrintSession, setLabelPrintSession] = useState(0);
@@ -323,7 +316,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
 
   if (loading || !order || !currentStatus) return null;
 
-  const { resolveStatus, tagOptions, deliveryMethodOptions } = fieldOptions;
+  const { resolveStatus, deliveryMethodOptions } = fieldOptions;
 
   const buildDeliveryNoteData = (): DeliveryNoteData => {
     const cust = extra.customerCode
@@ -420,39 +413,17 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
     }
   };
 
-  const handleShareDeliveryNotePdf = async () => {
-    setSharingPdf(true);
-    try {
-      const result = await shareDeliveryNotePdf(buildDeliveryNoteData(), {
-        paperSize,
-        orientation,
-        includePrice,
-      });
-      setPrintOptionsOpened(false);
-      if (result === 'downloaded') {
-        notifications.show({ color: 'blue', message: t('salesOrders.detail.sharePdfDownloaded') });
-      }
-    } catch {
-      notifications.show({ color: 'red', message: t('salesOrders.detail.sharePdfFailed') });
-    } finally {
-      setSharingPdf(false);
-    }
-  };
-
   const cancelTargetValue = isCancelled ? getCancellationTargetStatusValue() : undefined;
   const headerStatus =
     isCancelled && cancelTargetValue ? resolveStatus(cancelTargetValue) : currentStatus;
 
   const renderTagsRow = (tags: ReadonlyArray<string>) => (
     <Group gap={4}>
-      {tags.map((tag) => {
-        const opt = tagOptions.find((o) => o.value === tag);
-        return (
-          <Badge key={tag} color={opt?.color} variant="light" size="sm">
-            {opt?.label ?? tag}
-          </Badge>
-        );
-      })}
+      {tags.map((tag) => (
+        <Badge key={tag} variant="light" size="sm">
+          {tag}
+        </Badge>
+      ))}
     </Group>
   );
 
@@ -1380,7 +1351,7 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
       opened={printOptionsOpened}
       onClose={() => setPrintOptionsOpened(false)}
       title={t('salesOrders.detail.printOptionsTitle')}
-      size={canSharePdf ? 'lg' : 'md'}
+      size="md"
     >
       <Stack gap="md">
         <Stack gap={6}>
@@ -1457,18 +1428,6 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
           >
             {t('salesOrders.detail.printDeliveryNote')}
           </Button>
-          {canSharePdf && (
-            <Button
-              color="orange"
-              variant="outline"
-              size="sm"
-              loading={sharingPdf}
-              leftSection={<IconShare size={14} />}
-              onClick={handleShareDeliveryNotePdf}
-            >
-              {t('salesOrders.detail.shareDeliveryNotePdf')}
-            </Button>
-          )}
         </Group>
       </Stack>
     </Modal>
@@ -2159,17 +2118,6 @@ export function SalesOrderDetail({ variant }: SalesOrderDetailProps) {
               onClick={() => setPrintOptionsOpened(true)}
             >
               {t('salesOrders.detail.printDeliveryNote')}
-            </Button>
-          )}
-          {showDeliveryNotePrint && canSharePdf && (
-            <Button
-              variant="subtle"
-              color="teal"
-              size="compact-sm"
-              leftSection={<IconShare size={14} />}
-              onClick={() => setPrintOptionsOpened(true)}
-            >
-              {t('salesOrders.detail.shareDeliveryNotePdf')}
             </Button>
           )}
           {canCreate && (

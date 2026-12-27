@@ -9,7 +9,6 @@ import { buildHash, buildTimestamp } from '@/config/build-version';
 import { isFirstBoot } from '@/config';
 import { isInternal } from '@/config/env';
 import { useCfgReady } from '@/utils/bootState';
-import { isNewVersionNotificationEnabled } from '@/utils/permission';
 import { startOfflineSync } from '@/utils/offlineSync';
 import router from './router';
 import { clearChunkReloadParam, logger, resetReloadGuard } from '@credo/base-ui/utils';
@@ -59,16 +58,7 @@ export default function App() {
   const { checkForUpdates } = usePWA({
     bundledBuild: BUNDLED_BUILD,
     sw: { offlineReady, needRefresh, updateServiceWorker },
-    // Per-client (App Config → App Info), off by default. It gates the *notice*,
-    // not the update — see `isNewVersionNotificationEnabled`.
-    notify: isNewVersionNotificationEnabled(),
     labels: {
-      newVersionAvailable: t('pwa.newVersionAvailable'),
-      closeCompletelyInstructions: t('pwa.safari.closeCompletelyInstructions'),
-      updating: t('pwa.updating'),
-      reloadIn3Seconds: t('pwa.reloadIn3Seconds'),
-      clickToUpdate: t('pwa.clickToUpdate'),
-      reloadAutomatically: t('pwa.reloadAutomatically'),
       offlineReady: t('pwa.offlineReady'),
       appAvailableOffline: t('pwa.appAvailableOffline'),
     },

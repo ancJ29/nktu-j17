@@ -13,7 +13,6 @@ import { formatDate, formatDateTime, formatTime } from '@/utils/dateFormat';
 import { getItemBaseUnit } from '@/utils/unitConversion';
 import { lookupLabelOf, useLookupV2Labels, type InboundEntry } from '@/hooks';
 import type { Product, ProductInventorySummary } from '@/types';
-import { tableDensity } from '@/utils/permission';
 import { ProductThumb } from '../products/ProductThumb';
 import { GoodsReceiptLink } from '@/components/GoodsReceiptLink';
 import { InventoryRecheckBadge } from '@/components/inventory/InventoryRecheckBadge';
@@ -713,7 +712,6 @@ export function ProductInventoryDataTable({
       resizableColumns={resizableColumns}
       withIndex
       noActions
-      density={tableDensity()}
       maxHeight={maxHeight}
       viewportRef={viewportRef}
       data={summaries as (ProductInventorySummary & Record<string, unknown>)[]}
