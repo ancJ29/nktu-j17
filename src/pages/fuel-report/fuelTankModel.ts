@@ -40,6 +40,11 @@ export type TankPeriod =
 
 const r3 = (n: number) => Number(n.toFixed(LITRE_PLACES));
 
+export const tankSpan = ({ from, to }: CashBookRange): CashBookRange => ({
+  from: `${from.slice(0, 7)}-01`,
+  to,
+});
+
 export function tankPeriod(
   tank: TankInfo,
   { from, to }: CashBookRange,
@@ -116,6 +121,32 @@ export function validateMove(
     value: {
       recordDate: d.recordDate,
       extra: { tankId: d.tankId, kind, litres, ...(note && { note }), createdBy: '' },
+    },
+  };
+}
+
+export const draftOfMove = (m: FuelTankMove): MoveDraft => ({
+  tankId: moveTankId(m),
+  recordDate: text(m.recordDate),
+  litres: moveLitres(m),
+  note: moveNote(m),
+});
+
+export function buildMoveEdit(
+  existing: FuelTankMove,
+  value: { recordDate: string; extra: FuelTankMove['extra'] },
+  actor: string,
+): { recordDate: string; extra: FuelTankMove['extra'] } {
+  const kept: Partial<FuelTankMove['extra']> = { ...existing.extra };
+  delete kept.note;
+  return {
+    recordDate: value.recordDate,
+    extra: {
+      ...kept,
+      ...value.extra,
+      kind: moveKind(existing),
+      createdBy: existing.extra?.createdBy ?? actor,
+      updatedBy: actor,
     },
   };
 }

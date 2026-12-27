@@ -81,7 +81,7 @@
   },
   "modal": {
     "addTitle": "Thêm lần đổ dầu",
-    "amountHint": "Để trống Thành tiền thì tính bằng Số lít × Đơn giá, làm tròn đến nghìn đồng.",
+    "amountHint": "Để trống Thành tiền thì tính bằng Số lít × Đơn giá, làm tròn đến đồng.",
     "editTitle": "Sửa lần đổ dầu",
     "saveAgain": "Lưu và thêm tiếp"
   },
@@ -101,6 +101,7 @@
     "empty": "Khoảng ngày này chưa có lần nhập dầu hay điều chỉnh nào.",
     "kind": "Loại",
     "litres": "Số lít",
+    "movedOut": "Lần ghi ngày {{day}} nằm ngoài khoảng ngày đang xem.",
     "note": "Ghi chú",
     "tank": "Bồn"
   },
@@ -150,22 +151,24 @@
   "tank": {
     "add": "Thêm bồn",
     "dateMissing": "Chọn ngày.",
+    "edit": "Sửa bồn",
     "name": "Tên bồn",
     "nameMissing": "Nhập tên bồn.",
     "nameTaken": "Đã có bồn tên này.",
     "openingDate": "Ngày tồn ban đầu",
-    "openingHint": "Số lít trong bồn vào ngày tồn ban đầu. Không sửa được sau khi lưu.",
+    "openingHint": "Số lít trong bồn vào ngày tồn ban đầu. Sửa số này hay ngày này thì tồn của mọi tháng từ đó được tính lại.",
     "openingLevel": "Tồn ban đầu",
     "openingNeeded": "Nhập số lít tồn ban đầu.",
     "saveFailed": "Không lưu được bồn."
   },
   "tankBlock": {
     "adjustments": "Điều chỉnh",
-    "carriedIn": "Tồn đầu",
+    "carriedIn": "Tồn đầu tháng",
     "closing": "Tồn cuối",
     "deliveries": "Nhập",
     "out": "Xuất",
     "outside": "Dầu/Xăng ngoài",
+    "period": "Số liệu bồn từ {{from}} đến {{to}}",
     "sum": "∑ Các bồn",
     "tank": "Bồn"
   },
@@ -178,11 +181,12 @@
     "addDelivery": "Nhập dầu",
     "adjustmentHint": "Số lít có dấu: âm để giảm, dương để tăng. Bắt buộc ghi chú.",
     "adjustments": "Điều chỉnh",
-    "carriedIn": "Tồn đầu",
+    "carriedIn": "Tồn đầu tháng",
     "closing": "Tồn cuối",
     "deliveries": "Nhập",
+    "editAdjustment": "Sửa lần điều chỉnh",
+    "editDelivery": "Sửa lần nhập dầu",
     "empty": "Chưa có bồn nào. Bấm Thêm bồn.",
-    "opening": "Tồn ban đầu",
     "out": "Xuất",
     "tank": "Bồn"
   },

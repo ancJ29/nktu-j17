@@ -1,4 +1,4 @@
-import { Table, Text } from '@mantine/core';
+import { Stack, Table, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { formatLitres } from '@/utils/number';
 import type { TankInfo, TankPeriod } from './fuelTankModel';
@@ -23,58 +23,68 @@ export function StockCell({ value, name }: { value: number; name?: string }) {
 export function FuelTankBlock({
   rows,
   outside,
+  periodNote,
 }: {
   readonly rows: readonly TankPeriodRow[];
   readonly outside: number;
+
+  readonly periodNote?: string;
 }) {
   const { t } = useTranslation();
   const tr = (key: string) => t(key as never) as unknown as string;
   const cols = ['tank', 'carriedIn', 'deliveries', 'out', 'adjustments', 'closing'] as const;
   return (
-    <Table withTableBorder w="auto" data-block="tanks">
-      <Table.Thead>
-        <Table.Tr>
-          {cols.map((c) => (
-            <Table.Th key={c} ta={c === 'tank' ? 'left' : 'right'}>
-              {tr(`fuelReport.tankBlock.${c}`)}
-            </Table.Th>
-          ))}
-        </Table.Tr>
-      </Table.Thead>
-      <Table.Tbody>
-        {rows.map(({ tank, period }) => (
-          <Table.Tr key={tank.id} data-tank={tank.id}>
-            <Table.Td>{tank.name}</Table.Td>
-            {period.state === 'open' ? (
-              <>
-                <Table.Td ta="right">
-                  <StockCell value={period.carriedIn} />
-                </Table.Td>
-                <Table.Td ta="right">{formatLitres(period.deliveries)}</Table.Td>
-                <Table.Td ta="right">{formatLitres(period.out)}</Table.Td>
-                <Table.Td ta="right">{formatLitres(period.adjustments)}</Table.Td>
-                <Table.Td ta="right">
-                  <StockCell value={period.closing} name="closing" />
-                </Table.Td>
-              </>
-            ) : (
-              <Table.Td colSpan={5} ta="right">
-                <Text span c="dimmed" size="sm" data-state={period.state}>
-                  {tr(`fuelReport.tankState.${period.state}`)}
-                </Text>
-              </Table.Td>
-            )}
+    <Stack gap={4}>
+      {periodNote && (
+        <Text size="sm" c="dimmed" data-period="tanks">
+          {periodNote}
+        </Text>
+      )}
+      <Table withTableBorder w="auto" data-block="tanks">
+        <Table.Thead>
+          <Table.Tr>
+            {cols.map((c) => (
+              <Table.Th key={c} ta={c === 'tank' ? 'left' : 'right'}>
+                {tr(`fuelReport.tankBlock.${c}`)}
+              </Table.Th>
+            ))}
           </Table.Tr>
-        ))}
-        <Table.Tr data-row="outside">
-          <Table.Td>{tr('fuelReport.tankBlock.outside')}</Table.Td>
-          <Table.Td colSpan={2} />
-          <Table.Td ta="right" data-total="outside">
-            {formatLitres(outside)}
-          </Table.Td>
-          <Table.Td colSpan={2} />
-        </Table.Tr>
-      </Table.Tbody>
-    </Table>
+        </Table.Thead>
+        <Table.Tbody>
+          {rows.map(({ tank, period }) => (
+            <Table.Tr key={tank.id} data-tank={tank.id}>
+              <Table.Td>{tank.name}</Table.Td>
+              {period.state === 'open' ? (
+                <>
+                  <Table.Td ta="right">
+                    <StockCell value={period.carriedIn} />
+                  </Table.Td>
+                  <Table.Td ta="right">{formatLitres(period.deliveries)}</Table.Td>
+                  <Table.Td ta="right">{formatLitres(period.out)}</Table.Td>
+                  <Table.Td ta="right">{formatLitres(period.adjustments)}</Table.Td>
+                  <Table.Td ta="right">
+                    <StockCell value={period.closing} name="closing" />
+                  </Table.Td>
+                </>
+              ) : (
+                <Table.Td colSpan={5} ta="right">
+                  <Text span c="dimmed" size="sm" data-state={period.state}>
+                    {tr(`fuelReport.tankState.${period.state}`)}
+                  </Text>
+                </Table.Td>
+              )}
+            </Table.Tr>
+          ))}
+          <Table.Tr data-row="outside">
+            <Table.Td>{tr('fuelReport.tankBlock.outside')}</Table.Td>
+            <Table.Td colSpan={2} />
+            <Table.Td ta="right" data-total="outside">
+              {formatLitres(outside)}
+            </Table.Td>
+            <Table.Td colSpan={2} />
+          </Table.Tr>
+        </Table.Tbody>
+      </Table>
+    </Stack>
   );
 }

@@ -81,7 +81,7 @@
   },
   "modal": {
     "addTitle": "Add a fuel fill",
-    "amountHint": "Leave Amount empty to use Litres × Unit price, rounded to the nearest thousand.",
+    "amountHint": "Leave Amount empty to use Litres × Unit price, rounded to the nearest đồng.",
     "editTitle": "Edit fuel fill",
     "saveAgain": "Save and add another"
   },
@@ -101,6 +101,7 @@
     "empty": "No deliveries or corrections in this date range.",
     "kind": "Kind",
     "litres": "Litres",
+    "movedOut": "The entry of {{day}} is outside the range shown.",
     "note": "Note",
     "tank": "Tank"
   },
@@ -150,22 +151,24 @@
   "tank": {
     "add": "Add tank",
     "dateMissing": "Pick a date.",
+    "edit": "Edit tank",
     "name": "Tank name",
     "nameMissing": "Enter the tank's name.",
     "nameTaken": "A tank with this name exists.",
     "openingDate": "Opening date",
-    "openingHint": "Litres in the tank on the opening date. Not editable once saved.",
+    "openingHint": "Litres in the tank on the opening date. Changing this or the date recounts every month since.",
     "openingLevel": "Opening stock",
     "openingNeeded": "Enter the opening litres.",
     "saveFailed": "Could not save the tank."
   },
   "tankBlock": {
     "adjustments": "Adjustments",
-    "carriedIn": "Opening",
+    "carriedIn": "Opening of month",
     "closing": "Closing",
     "deliveries": "In",
     "out": "Out",
     "outside": "Filled outside",
+    "period": "Tank figures from {{from}} to {{to}}",
     "sum": "∑ All tanks",
     "tank": "Tank"
   },
@@ -178,11 +181,12 @@
     "addDelivery": "Add delivery",
     "adjustmentHint": "Signed litres: negative to reduce, positive to raise. A note is required.",
     "adjustments": "Adjustments",
-    "carriedIn": "Opening",
+    "carriedIn": "Opening of month",
     "closing": "Closing",
     "deliveries": "In",
+    "editAdjustment": "Edit adjustment",
+    "editDelivery": "Edit delivery",
     "empty": "No tanks yet. Click Add tank.",
-    "opening": "Opening stock",
     "out": "Out",
     "tank": "Tank"
   },

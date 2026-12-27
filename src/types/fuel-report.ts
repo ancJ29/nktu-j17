@@ -65,6 +65,7 @@ export type FuelTankMove = PartitionedRecordRow & {
     litres: number;
     note?: string;
     createdBy: string;
+    updatedBy?: string;
     isDeleted?: true;
     deletedBy?: string;
     deletedAt?: number;

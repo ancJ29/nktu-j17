@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Box,
   Button,
   FileButton,
   Group,
@@ -44,7 +43,7 @@ import {
   useFuelTankStore,
 } from '@/stores/useFuelReportStores';
 import { useTruckAssetStore } from '@/stores/useTruckAssetStore';
-import type { FuelFill, FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
+import type { FuelFill, FuelTank, FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
 import { logActivity, resolveActorId } from '@/utils/activityLogger';
 import { deepDiff } from '@/utils/deepDiff';
 import type { TruckAssetRow } from '@/types';
@@ -75,7 +74,17 @@ import { FuelTankBlock } from './FuelTankBlock';
 import { FuelTanksTab } from './FuelTanksTab';
 import { MoveModal, TankModal } from './FuelTankModals';
 import { FuelTrucksTab } from './FuelTrucksTab';
-import { isLiveMove, outsideLitres, tankPeriod, type TankInfo } from './fuelTankModel';
+import { PinnedTable } from './PinnedTable';
+import {
+  buildMoveEdit,
+  draftOfMove,
+  isLiveMove,
+  moveKind,
+  outsideLitres,
+  tankPeriod,
+  tankSpan,
+  type TankInfo,
+} from './fuelTankModel';
 import { FuelFillModal, type FillOption, type TruckOption } from './FuelFillModal';
 import {
   OUTSIDE_PLACE,
@@ -91,6 +100,7 @@ import {
   fillOdometerBefore,
   fillPlate,
   fillSource,
+  fillTankId,
   fillTankName,
   fillMarks,
   fillTotals,
@@ -121,11 +131,6 @@ const canEditTrucks = perms.truck.canEdit();
 const STATUS_COLOR: Record<FuelStatus, string> = { ok: 'green', notYet: 'orange', warning: 'red' };
 const fixed = (n: number | undefined, places = 2) =>
   n === undefined ? '' : n.toLocaleString(undefined, { maximumFractionDigits: places });
-
-const FILLS_BOX = {
-  maxHeight: 'calc(100dvh - var(--app-shell-header-offset, 3.5rem) - 2rem)',
-  overflow: 'auto',
-} as const;
 
 const PRESETS = ['thisWeek', 'thisMonth', 'lastMonth'] as const;
 const rangeId = ({ from, to }: CashBookRange) => `${from}..${to}`;
@@ -205,6 +210,7 @@ function FuelReport() {
   const tanksInit = useFuelTankStore((s) => s.initialized);
   const loadTanks = useFuelTankStore((s) => s.loadAll);
   const createTank = useFuelTankStore((s) => s.createSafely);
+  const updateTank = useFuelTankStore((s) => s.updateSafely);
   const employees = useEmployeeStore((s) => s.items);
 
   useEffect(() => {
@@ -245,6 +251,16 @@ function FuelReport() {
     };
   }, [range]);
 
+  const reloadMoves = useCallback(async () => {
+    const r = rangeRef.current;
+    try {
+      const data = await readMonths(fuelTankMovesBundle, r);
+      if (rangeId(rangeRef.current) === rangeId(r)) setMoves(data);
+    } catch {
+      // The rows on screen stay; the next write reads its month again.
+    }
+  }, []);
+
   const goRange = useCallback((next: CashBookRange) => {
     if (rangeId(next) === rangeId(rangeRef.current)) return;
 
@@ -269,10 +285,10 @@ function FuelReport() {
           title: tr('common.conflict.title'),
           message: tr('common.conflict.message'),
         });
-        await reload();
+        await Promise.all([reload(), reloadMoves()]);
       }
     },
-    [reload, tr],
+    [reload, reloadMoves, tr],
   );
 
   const truckById = useMemo(() => new Map(trucks.map((x) => [x.id, x])), [trucks]);
@@ -432,6 +448,12 @@ function FuelReport() {
       [...moveHistory.filter(other), ...moves],
     ];
   }, [range, history, rows, moveHistory, moves]);
+  const span = useMemo(() => tankSpan(range), [range]);
+
+  const spanNote =
+    span.from === range.from
+      ? undefined
+      : tr('fuelReport.tankBlock.period', { from: dayText(span.from), to: dayText(span.to) });
   const tankRows = useMemo(
     () =>
       tanks.map((x) => {
@@ -442,9 +464,9 @@ function FuelReport() {
             typeof x.extra?.openingLevel === 'number' ? x.extra.openingLevel : undefined,
           openingDate: typeof x.extra?.openingDate === 'string' ? x.extra.openingDate : undefined,
         };
-        return { tank: info, period: tankPeriod(info, range, allRows, allMoves) };
+        return { tank: info, period: tankPeriod(info, span, allRows, allMoves) };
       }),
-    [tanks, range, allRows, allMoves],
+    [tanks, span, allRows, allMoves],
   );
   const rangeMoves = useMemo(
     () =>
@@ -475,11 +497,14 @@ function FuelReport() {
   const [fPlace, setFPlace] = useState<string | null>(null);
   const [fStatus, setFStatus] = useState<string | null>(null);
 
-  const rangeRows = useMemo(
-    () => sortFills(rows.filter((r) => isLiveFill(r) && inRange(r.recordDate, range))),
-    [rows, range],
-  );
-  const outside = useMemo(() => outsideLitres(rangeRows, range), [rangeRows, range]);
+  const rangeRows = useMemo(() => {
+    const names = new Map(tanks.map((x) => [x.id, x.code]));
+    return sortFills(rows.filter((r) => isLiveFill(r) && inRange(r.recordDate, range))).map((r) => {
+      const name = fillSource(r) === 'tank' ? names.get(fillTankId(r)) : undefined;
+      return name && name !== fillTankName(r) ? { ...r, extra: { ...r.extra, tankName: name } } : r;
+    });
+  }, [rows, range, tanks]);
+  const outside = useMemo(() => outsideLitres(rows, span), [rows, span]);
   const shown = useMemo(
     () =>
       rangeRows.filter((r) => {
@@ -860,25 +885,34 @@ function FuelReport() {
     });
   };
 
-  const [tankModal, setTankModal] = useState(false);
-  const [moveModal, setMoveModal] = useState<FuelTankMoveKind | null>(null);
+  const [tankModal, setTankModal] = useState<{ existing?: FuelTank } | null>(null);
+  const [moveModal, setMoveModal] = useState<{
+    kind: FuelTankMoveKind;
+    existing?: FuelTankMove;
+  } | null>(null);
 
   const saveTank = async (v: { name: string; openingLevel: number; openingDate: string }) => {
+    const existing = tankModal?.existing;
+    const opening = { openingLevel: v.openingLevel, openingDate: v.openingDate };
+    const actor = resolveActorId() ?? '';
     try {
-      await createTank({
-        patch: {
-          code: v.name,
-          isActive: true,
-          extra: {
-            openingLevel: v.openingLevel,
-            openingDate: v.openingDate,
-            createdBy: resolveActorId() ?? '',
-          },
-        },
-      });
-      setTankModal(false);
+      if (!existing) {
+        await createTank({
+          patch: { code: v.name, isActive: true, extra: { ...opening, createdBy: actor } },
+        });
+      } else {
+        await updateTank({
+          id: existing.id,
+          version: existing.version,
+          patch: { code: v.name, extra: { ...existing.extra, ...opening, updatedBy: actor } },
+        });
+
+        if (v.name !== existing.code) setFPlace(null);
+      }
+      setTankModal(null);
     } catch (err) {
-      notifications.show({ color: 'red', message: tr('fuelReport.tank.saveFailed') });
+      if (err instanceof EntityConflictError) await onConflict(err);
+      else notifications.show({ color: 'red', message: tr('fuelReport.tank.saveFailed') });
       throw err;
     }
   };
@@ -886,20 +920,49 @@ function FuelReport() {
   const saveMove = (
     kind: FuelTankMoveKind,
     v: { recordDate: string; extra: { tankId: string; litres: number; note?: string } },
+    existing?: FuelTankMove,
   ) =>
     enqueue(async () => {
       const key = monthKeyOf(v.recordDate);
+      const actor = resolveActorId() ?? '';
       try {
-        if (!holds(key)) await fuelTankMovesBundle.loadPartition(key);
-        const created = await fuelTankMovesBundle.createSafely({
-          item: {
-            recordDate: v.recordDate,
-            extra: { ...v.extra, kind, createdBy: resolveActorId() ?? '' },
-          },
-          partitionKey: key,
-        });
-        if (holds(key)) setMoves((prev) => [...prev, created]);
-        else await reloadHistory();
+        if (!existing) {
+          if (!holds(key)) await fuelTankMovesBundle.loadPartition(key);
+          const created = await fuelTankMovesBundle.createSafely({
+            item: { recordDate: v.recordDate, extra: { ...v.extra, kind, createdBy: actor } },
+            partitionKey: key,
+          });
+          if (holds(key)) setMoves((prev) => [...prev, created]);
+          else await reloadHistory();
+        } else {
+          const from = monthKeyOf(existing.recordDate);
+
+          await Promise.all(
+            [...new Set([from, key])].map((m) => fuelTankMovesBundle.loadPartition(m)),
+          );
+          const updated = await fuelTankMovesBundle.updateSafely({
+            id: existing.id,
+            version: existing.version,
+            patch: buildMoveEdit(
+              existing,
+              { ...v, extra: { ...v.extra, kind, createdBy: '' } },
+              actor,
+            ),
+            partitionKey: from,
+            ...(key !== from && { newPartitionKey: key }),
+          });
+          if (key === from) {
+            setMoves((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+          } else {
+            setMoves((prev) => prev.filter((r) => r.id !== updated.id));
+            await Promise.all([reloadMoves(), reloadHistory()]);
+          }
+          if (!inRange(v.recordDate, rangeRef.current)) {
+            notifications.show({
+              message: tr('fuelReport.movesTable.movedOut', { day: dayText(v.recordDate) }),
+            });
+          }
+        }
         setMoveModal(null);
       } catch (err) {
         await onConflict(err);
@@ -987,7 +1050,7 @@ function FuelReport() {
         </Tabs.List>
         <Tabs.Panel value="sheet" pt="md">
           <Stack gap="md">
-            <FuelTankBlock rows={tankRows} outside={outside} />
+            <FuelTankBlock rows={tankRows} outside={outside} periodNote={spanNote} />
             <Group gap="xs" align="flex-end">
               <Select
                 label={tr('fuelReport.columns.plate')}
@@ -1052,174 +1115,166 @@ function FuelReport() {
             {failed ? (
               <Text c="red">{tr('fuelReport.loadFailed')}</Text>
             ) : (
-              <Box data-scroll="fills" style={FILLS_BOX}>
-                <Table
-                  striped
-                  withTableBorder
-                  stickyHeader
-                  miw={1400}
-                  data-loaded={loaded ? 'true' : 'false'}
-                >
-                  <Table.Thead>
+              <PinnedTable
+                scrollName="fills"
+                striped
+                withTableBorder
+                miw={1400}
+                data-loaded={loaded ? 'true' : 'false'}
+              >
+                <Table.Thead>
+                  <Table.Tr>
+                    {headers.map((h) => (
+                      <Table.Th key={h}>{tr(`fuelReport.columns.${h}`)}</Table.Th>
+                    ))}
+                    <Table.Th />
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {loaded && shown.length === 0 && (
                     <Table.Tr>
-                      {headers.map((h) => (
-                        <Table.Th key={h}>{tr(`fuelReport.columns.${h}`)}</Table.Th>
-                      ))}
-                      <Table.Th />
+                      <Table.Td colSpan={headers.length + 1}>
+                        <Text c="dimmed" ta="center">
+                          {tr('fuelReport.empty')}
+                        </Text>
+                      </Table.Td>
                     </Table.Tr>
-                  </Table.Thead>
-                  <Table.Tbody>
-                    {loaded && shown.length === 0 && (
-                      <Table.Tr>
-                        <Table.Td colSpan={headers.length + 1}>
-                          <Text c="dimmed" ta="center">
-                            {tr('fuelReport.empty')}
-                          </Text>
+                  )}
+                  {shown.map((row, i) => {
+                    const fig = fillFigures(row, normOf(row));
+                    const norm = normOf(row);
+                    const marks = fillMarks(row, allRows, priceOn);
+                    const place =
+                      fillSource(row) === 'outside'
+                        ? tr('fuelReport.place.outside')
+                        : fillTankName(row);
+                    return (
+                      <Table.Tr key={row.id} title={hover(row)}>
+                        <Table.Td>{i + 1}</Table.Td>
+                        <Table.Td>
+                          {String(row.recordDate ?? '')
+                            .split('-')
+                            .reverse()
+                            .join('/')}
+                        </Table.Td>
+                        <Table.Td>{fillDriver(row)}</Table.Td>
+                        <Table.Td>{fillPlate(row)}</Table.Td>
+                        <Table.Td>{formatLitres(fillLitres(row))}</Table.Td>
+                        <Table.Td
+                          data-marks={marks.includes('priceOffLog') ? 'priceOffLog' : undefined}
+                        >
+                          {marks.includes('priceOffLog') && (
+                            <Text span c="orange" title={tr('fuelReport.mark.priceOffLog')}>
+                              ⚠{' '}
+                            </Text>
+                          )}
+                          {fillUnitPrice(row) !== undefined ? formatNumber(fillUnitPrice(row)) : ''}
+                        </Table.Td>
+                        <Table.Td
+                          data-marks={marks.includes('amountOff') ? 'amountOff' : undefined}
+                        >
+                          {marks.includes('amountOff') && (
+                            <Text span c="orange" title={tr('fuelReport.mark.amountOff')}>
+                              ⚠{' '}
+                            </Text>
+                          )}
+                          {fillAmount(row) !== undefined
+                            ? formatNumber(Math.round(fillAmount(row)!))
+                            : ''}
+                        </Table.Td>
+                        <Table.Td data-marks={marks.includes('kmBefore') ? 'kmBefore' : undefined}>
+                          {marks.includes('kmBefore') && (
+                            <Text span c="orange" title={tr('fuelReport.mark.kmBefore')}>
+                              ⚠{' '}
+                            </Text>
+                          )}
+                          {fillOdometerBefore(row) !== undefined
+                            ? formatNumber(fillOdometerBefore(row))
+                            : ''}
+                        </Table.Td>
+                        <Table.Td
+                          data-marks={marks.includes('kmNotAbove') ? 'kmNotAbove' : undefined}
+                        >
+                          {marks.includes('kmNotAbove') && (
+                            <Text span c="orange" title={tr('fuelReport.mark.kmNotAbove')}>
+                              ⚠{' '}
+                            </Text>
+                          )}
+                          {fillOdometer(row) !== undefined ? formatNumber(fillOdometer(row)) : ''}
+                        </Table.Td>
+                        <Table.Td data-cell="kmRun">
+                          {fillOdometerBefore(row) === undefined ? '' : formatNumber(fig.kmRun)}
+                        </Table.Td>
+                        <Table.Td>{place}</Table.Td>
+                        <Table.Td>{fixed(fig.consumption)}</Table.Td>
+                        <Table.Td>{fixed(norm)}</Table.Td>
+                        <Table.Td>{fixed(fig.delta)}</Table.Td>
+                        <Table.Td>
+                          {fig.status && (
+                            <Text size="sm" c={STATUS_COLOR[fig.status]} fw={500}>
+                              {tr(`fuelReport.status.${fig.status}`)}
+                            </Text>
+                          )}
+                        </Table.Td>
+                        <Table.Td>{fillNote(row)}</Table.Td>
+                        <Table.Td>
+                          <Group gap={2} wrap="nowrap">
+                            {canCreate && (
+                              <ActionIcon
+                                variant="subtle"
+                                aria-label={tr('fuelReport.copy')}
+                                data-action="copy"
+                                onClick={() =>
+                                  setModal({
+                                    draft: { ...draftOfFill(row), recordDate: defaultDate },
+                                  })
+                                }
+                              >
+                                <IconCopy size={15} />
+                              </ActionIcon>
+                            )}
+                            {canEdit && (
+                              <ActionIcon
+                                variant="subtle"
+                                aria-label={tr('fuelReport.edit')}
+                                data-action="edit"
+                                onClick={() => setModal({ draft: draftOfFill(row), existing: row })}
+                              >
+                                <IconPencil size={15} />
+                              </ActionIcon>
+                            )}
+                            {canDelete && (
+                              <ActionIcon
+                                variant="subtle"
+                                color="red"
+                                aria-label={tr('fuelReport.delete')}
+                                data-action="delete"
+                                onClick={() => setToDelete(row)}
+                              >
+                                <IconTrash size={15} />
+                              </ActionIcon>
+                            )}
+                          </Group>
                         </Table.Td>
                       </Table.Tr>
-                    )}
-                    {shown.map((row, i) => {
-                      const fig = fillFigures(row, normOf(row));
-                      const norm = normOf(row);
-                      const marks = fillMarks(row, allRows, priceOn);
-                      const place =
-                        fillSource(row) === 'outside'
-                          ? tr('fuelReport.place.outside')
-                          : fillTankName(row);
-                      return (
-                        <Table.Tr key={row.id} title={hover(row)}>
-                          <Table.Td>{i + 1}</Table.Td>
-                          <Table.Td>
-                            {String(row.recordDate ?? '')
-                              .split('-')
-                              .reverse()
-                              .join('/')}
-                          </Table.Td>
-                          <Table.Td>{fillDriver(row)}</Table.Td>
-                          <Table.Td>{fillPlate(row)}</Table.Td>
-                          <Table.Td>{formatLitres(fillLitres(row))}</Table.Td>
-                          <Table.Td
-                            data-marks={marks.includes('priceOffLog') ? 'priceOffLog' : undefined}
-                          >
-                            {marks.includes('priceOffLog') && (
-                              <Text span c="orange" title={tr('fuelReport.mark.priceOffLog')}>
-                                ⚠{' '}
-                              </Text>
-                            )}
-                            {fillUnitPrice(row) !== undefined
-                              ? formatNumber(fillUnitPrice(row))
-                              : ''}
-                          </Table.Td>
-                          <Table.Td
-                            data-marks={marks.includes('amountOff') ? 'amountOff' : undefined}
-                          >
-                            {marks.includes('amountOff') && (
-                              <Text span c="orange" title={tr('fuelReport.mark.amountOff')}>
-                                ⚠{' '}
-                              </Text>
-                            )}
-                            {fillAmount(row) !== undefined
-                              ? formatNumber(Math.round(fillAmount(row)!))
-                              : ''}
-                          </Table.Td>
-                          <Table.Td
-                            data-marks={marks.includes('kmBefore') ? 'kmBefore' : undefined}
-                          >
-                            {marks.includes('kmBefore') && (
-                              <Text span c="orange" title={tr('fuelReport.mark.kmBefore')}>
-                                ⚠{' '}
-                              </Text>
-                            )}
-                            {fillOdometerBefore(row) !== undefined
-                              ? formatNumber(fillOdometerBefore(row))
-                              : ''}
-                          </Table.Td>
-                          <Table.Td
-                            data-marks={marks.includes('kmNotAbove') ? 'kmNotAbove' : undefined}
-                          >
-                            {marks.includes('kmNotAbove') && (
-                              <Text span c="orange" title={tr('fuelReport.mark.kmNotAbove')}>
-                                ⚠{' '}
-                              </Text>
-                            )}
-                            {fillOdometer(row) !== undefined ? formatNumber(fillOdometer(row)) : ''}
-                          </Table.Td>
-                          <Table.Td data-cell="kmRun">
-                            {fillOdometerBefore(row) === undefined ? '' : formatNumber(fig.kmRun)}
-                          </Table.Td>
-                          <Table.Td>{place}</Table.Td>
-                          <Table.Td>{fixed(fig.consumption)}</Table.Td>
-                          <Table.Td>{fixed(norm)}</Table.Td>
-                          <Table.Td>{fixed(fig.delta)}</Table.Td>
-                          <Table.Td>
-                            {fig.status && (
-                              <Text size="sm" c={STATUS_COLOR[fig.status]} fw={500}>
-                                {tr(`fuelReport.status.${fig.status}`)}
-                              </Text>
-                            )}
-                          </Table.Td>
-                          <Table.Td>{fillNote(row)}</Table.Td>
-                          <Table.Td>
-                            <Group gap={2} wrap="nowrap">
-                              {canCreate && (
-                                <ActionIcon
-                                  variant="subtle"
-                                  aria-label={tr('fuelReport.copy')}
-                                  data-action="copy"
-                                  onClick={() =>
-                                    setModal({
-                                      draft: { ...draftOfFill(row), recordDate: defaultDate },
-                                    })
-                                  }
-                                >
-                                  <IconCopy size={15} />
-                                </ActionIcon>
-                              )}
-                              {canEdit && (
-                                <ActionIcon
-                                  variant="subtle"
-                                  aria-label={tr('fuelReport.edit')}
-                                  data-action="edit"
-                                  onClick={() =>
-                                    setModal({ draft: draftOfFill(row), existing: row })
-                                  }
-                                >
-                                  <IconPencil size={15} />
-                                </ActionIcon>
-                              )}
-                              {canDelete && (
-                                <ActionIcon
-                                  variant="subtle"
-                                  color="red"
-                                  aria-label={tr('fuelReport.delete')}
-                                  data-action="delete"
-                                  onClick={() => setToDelete(row)}
-                                >
-                                  <IconTrash size={15} />
-                                </ActionIcon>
-                              )}
-                            </Group>
-                          </Table.Td>
-                        </Table.Tr>
-                      );
-                    })}
-                  </Table.Tbody>
-                  <Table.Tfoot>
-                    <Table.Tr data-row="totals" fw={600}>
-                      <Table.Td colSpan={4}>
-                        <Text fw={600}>{tr('fuelReport.total')}</Text>
-                      </Table.Td>
-                      <Table.Td data-total="litres">{formatLitres(totals.litres)}</Table.Td>
-                      <Table.Td />
-                      <Table.Td data-total="amount">{formatNumber(totals.amount)}</Table.Td>
-                      <Table.Td />
-                      <Table.Td />
-                      <Table.Td data-total="km">{formatNumber(totals.km)}</Table.Td>
-                      <Table.Td colSpan={7} />
-                    </Table.Tr>
-                  </Table.Tfoot>
-                </Table>
-              </Box>
+                    );
+                  })}
+                </Table.Tbody>
+                <Table.Tfoot>
+                  <Table.Tr data-row="totals" fw={600}>
+                    <Table.Td colSpan={4}>
+                      <Text fw={600}>{tr('fuelReport.total')}</Text>
+                    </Table.Td>
+                    <Table.Td data-total="litres">{formatLitres(totals.litres)}</Table.Td>
+                    <Table.Td />
+                    <Table.Td data-total="amount">{formatNumber(totals.amount)}</Table.Td>
+                    <Table.Td />
+                    <Table.Td />
+                    <Table.Td data-total="km">{formatNumber(totals.km)}</Table.Td>
+                    <Table.Td colSpan={7} />
+                  </Table.Tr>
+                </Table.Tfoot>
+              </PinnedTable>
             )}
           </Stack>
         </Tabs.Panel>
@@ -1247,11 +1302,15 @@ function FuelReport() {
         <Tabs.Panel value="tanks" pt="md">
           <FuelTanksTab
             rows={tankRows}
+            periodNote={spanNote}
             moves={rangeMoves}
             canCreate={canCreate}
+            canEdit={canEdit}
             canDelete={canDelete}
-            onAddTank={() => setTankModal(true)}
-            onAddMove={setMoveModal}
+            onAddTank={() => setTankModal({})}
+            onAddMove={(kind) => setMoveModal({ kind })}
+            onEditTank={(id) => setTankModal({ existing: tanks.find((x) => x.id === id) })}
+            onEditMove={(m) => setMoveModal({ kind: moveKind(m), existing: m })}
             onDeleteMove={(m) => void deleteMove(m)}
           />
         </Tabs.Panel>
@@ -1323,20 +1382,28 @@ function FuelReport() {
       {tankModal && (
         <TankModal
           opened
-          onClose={() => setTankModal(false)}
+          onClose={() => setTankModal(null)}
           today={today}
-          names={tanks.map((x) => x.code)}
+          existing={
+            tankModal.existing && {
+              name: tankModal.existing.code,
+              openingLevel: tankModal.existing.extra?.openingLevel,
+              openingDate: tankModal.existing.extra?.openingDate ?? '',
+            }
+          }
+          names={tanks.filter((x) => x.id !== tankModal.existing?.id).map((x) => x.code)}
           onSave={saveTank}
         />
       )}
       {moveModal && (
         <MoveModal
-          key={moveModal}
-          kind={moveModal}
+          key={moveModal.existing?.id ?? moveModal.kind}
+          kind={moveModal.kind}
           onClose={() => setMoveModal(null)}
           today={defaultDate}
           tanks={tankOptions}
-          onSave={saveMove}
+          existing={moveModal.existing && draftOfMove(moveModal.existing)}
+          onSave={(kind, v) => saveMove(kind, v, moveModal.existing)}
         />
       )}
     </Stack>

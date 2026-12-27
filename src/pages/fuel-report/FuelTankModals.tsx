@@ -25,15 +25,18 @@ import {
 type Option = { value: string; label: string };
 
 export function TankModal({
+  existing,
   opened,
   onClose,
   today,
   names,
   onSave,
 }: {
+  readonly existing?: TankDraft;
   readonly opened: boolean;
   readonly onClose: () => void;
   readonly today: string;
+
   readonly names: readonly string[];
   readonly onSave: (v: {
     name: string;
@@ -43,11 +46,9 @@ export function TankModal({
 }) {
   const { t } = useTranslation();
   const tr = (key: string) => t(key as never) as unknown as string;
-  const [draft, setDraft] = useState<TankDraft>({
-    name: '',
-    openingLevel: undefined,
-    openingDate: today,
-  });
+  const [draft, setDraft] = useState<TankDraft>(
+    existing ?? { name: '', openingLevel: undefined, openingDate: today },
+  );
   const [issue, setIssue] = useState<TankIssue | null>(null);
   const [saving, setSaving] = useState(false);
   const err = (...of: TankIssue[]) =>
@@ -66,7 +67,12 @@ export function TankModal({
     }
   };
   return (
-    <Modal opened={opened} onClose={onClose} title={tr('fuelReport.tank.add')} centered>
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={tr(existing ? 'fuelReport.tank.edit' : 'fuelReport.tank.add')}
+      centered
+    >
       <Stack gap="sm">
         <TextInput
           label={tr('fuelReport.tank.name')}
@@ -106,12 +112,14 @@ export function TankModal({
 }
 
 export function MoveModal({
+  existing,
   kind,
   onClose,
   today,
   tanks,
   onSave,
 }: {
+  readonly existing?: MoveDraft;
   readonly kind: FuelTankMoveKind | null;
   readonly onClose: () => void;
   readonly today: string;
@@ -123,12 +131,14 @@ export function MoveModal({
 }) {
   const { t } = useTranslation();
   const tr = (key: string) => t(key as never) as unknown as string;
-  const [draft, setDraft] = useState<MoveDraft>({
-    tankId: tanks.length === 1 ? (tanks[0]?.value ?? '') : '',
-    recordDate: today,
-    litres: undefined,
-    note: '',
-  });
+  const [draft, setDraft] = useState<MoveDraft>(
+    existing ?? {
+      tankId: tanks.length === 1 ? (tanks[0]?.value ?? '') : '',
+      recordDate: today,
+      litres: undefined,
+      note: '',
+    },
+  );
   const [issue, setIssue] = useState<MoveIssue | null>(null);
   const [saving, setSaving] = useState(false);
   if (!kind) return null;
@@ -147,15 +157,14 @@ export function MoveModal({
     }
   };
   const adjustment = kind === 'adjustment';
+  const addTitle = adjustment
+    ? 'fuelReport.tanksTab.addAdjustment'
+    : 'fuelReport.tanksTab.addDelivery';
+  const editTitle = adjustment
+    ? 'fuelReport.tanksTab.editAdjustment'
+    : 'fuelReport.tanksTab.editDelivery';
   return (
-    <Modal
-      opened
-      onClose={onClose}
-      title={tr(
-        adjustment ? 'fuelReport.tanksTab.addAdjustment' : 'fuelReport.tanksTab.addDelivery',
-      )}
-      centered
-    >
+    <Modal opened onClose={onClose} title={tr(existing ? editTitle : addTitle)} centered>
       <Stack gap="sm">
         <Select
           label={tr('fuelReport.movesTable.tank')}

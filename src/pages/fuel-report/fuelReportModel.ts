@@ -38,7 +38,7 @@ export const fillSource = (row: FuelFill): FuelFillSource =>
 export const fillTankId = (row: FuelFill): string => text(row.extra?.tankId);
 export const fillTankName = (row: FuelFill): string => text(row.extra?.tankName);
 
-export const roundAmount = (amount: number): number => Math.round(amount / 1000) * 1000;
+export const roundAmount = (amount: number): number => Math.round(amount);
 
 export const isDerivedAmount = (
   amount: number,
