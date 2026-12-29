@@ -3,6 +3,13 @@ import type { SingleRecordRow } from '@/stores/createSingleRecordsStore';
 
 export type FuelFillSource = 'tank' | 'outside';
 
+export type FuelStatusMark = {
+  from: 'notYet' | 'warning';
+  note: string;
+  by: string;
+  at: number;
+};
+
 export type FuelFillExtra = {
   truckId: string;
 
@@ -22,6 +29,7 @@ export type FuelFillExtra = {
   odometerBefore?: number;
   odometer?: number;
   note?: string;
+  statusMark?: FuelStatusMark;
   createdBy: string;
   updatedBy?: string;
   isDeleted?: true;

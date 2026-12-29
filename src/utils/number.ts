@@ -16,13 +16,18 @@ export function formatNumber(number: unknown, defaultValue: string = '—'): str
   return value.toLocaleString();
 }
 
+const LITRE_GROUP = '\u202f';
+
 export function formatLitres(number: unknown, defaultValue: string = '—'): string {
   const value = Number(number);
   if (Number.isNaN(value)) return defaultValue;
-  return value.toLocaleString(undefined, {
-    useGrouping: false,
+  return new Intl.NumberFormat(undefined, {
+    useGrouping: true,
     maximumFractionDigits: LITRE_DECIMAL_SCALE,
-  });
+  })
+    .formatToParts(value)
+    .map((part) => (part.type === 'group' ? LITRE_GROUP : part.value))
+    .join('');
 }
 
 export const LITRE_INPUT_PROPS = {

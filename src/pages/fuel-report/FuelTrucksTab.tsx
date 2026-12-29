@@ -31,6 +31,15 @@ export function FuelTrucksTab({ summaries }: { readonly summaries: readonly Truc
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
+        {summaries.length === 0 && (
+          <Table.Tr>
+            <Table.Td colSpan={COLUMNS.length}>
+              <Text c="dimmed" ta="center">
+                {tr('fuelReport.empty')}
+              </Text>
+            </Table.Td>
+          </Table.Tr>
+        )}
         {summaries.map((s, i) => (
           <Table.Tr key={s.id} data-truck={s.id}>
             <Table.Td>{i + 1}</Table.Td>

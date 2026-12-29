@@ -143,6 +143,14 @@
     "ok": "On norm",
     "warning": "Warning"
   },
+  "statusMark": {
+    "button": "Mark as on norm",
+    "failed": "Could not save the mark.",
+    "hover": "Marked on norm by {{name}} at {{at}} (computed: {{status}}). Note: {{note}}",
+    "message": "The status is “{{status}}”. Say why this fill is accepted as on norm.",
+    "unmark": "Remove mark",
+    "unmarkMessage": "This fill will read “{{status}}” again."
+  },
   "tabs": {
     "sheet": "Sheet",
     "tanks": "Tanks",
@@ -188,6 +196,7 @@
     "editDelivery": "Edit delivery",
     "empty": "No tanks yet. Click Add tank.",
     "out": "Out",
+    "showAdjustments": "Show the Adjustments column",
     "tank": "Tank"
   },
   "title": "Fuel fills and consumption sheet",

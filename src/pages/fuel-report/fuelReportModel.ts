@@ -1,4 +1,4 @@
-import type { FuelFill, FuelFillExtra, FuelFillSource } from '@/types/fuel-report';
+import type { FuelFill, FuelFillExtra, FuelFillSource, FuelStatusMark } from '@/types/fuel-report';
 
 export const FUEL_OK_MAX = 1;
 export const FUEL_WARN_MAX = 3;
@@ -12,7 +12,10 @@ export type FillFigures = {
   consumption?: number;
 
   delta?: number;
+
   status?: FuelStatus;
+
+  mark?: FuelStatusMark;
 };
 
 const finite = (v: unknown): number | undefined =>
@@ -60,6 +63,12 @@ export function statusOf(delta: number): FuelStatus {
   return 'warning';
 }
 
+function storedStatusMark(row: FuelFill): FuelStatusMark | undefined {
+  const mark = row.extra?.statusMark;
+  if (mark?.from !== 'notYet' && mark?.from !== 'warning') return undefined;
+  return { from: mark.from, note: text(mark.note), by: text(mark.by), at: finite(mark.at) ?? 0 };
+}
+
 export function fillFigures(row: FuelFill, norm: number | undefined): FillFigures {
   const before = fillOdometerBefore(row);
   const after = fillOdometer(row);
@@ -69,7 +78,21 @@ export function fillFigures(row: FuelFill, norm: number | undefined): FillFigure
   const consumption = (fillLitres(row) * 100) / kmRun;
   if (norm === undefined) return { kmRun, consumption };
   const delta = consumption - norm;
-  return { kmRun, consumption, delta, status: statusOf(delta) };
+  const computed = statusOf(delta);
+  const mark = storedStatusMark(row);
+  if (mark?.from === computed) return { kmRun, consumption, delta, status: 'ok', mark };
+  return { kmRun, consumption, delta, status: computed };
+}
+
+export function buildStatusMark(
+  existing: FuelFill,
+  mark: FuelStatusMark | null,
+  actor: string,
+): { extra: FuelFillExtra } {
+  const extra: FuelFillExtra = { ...existing.extra, updatedBy: actor };
+  if (mark) extra.statusMark = mark;
+  else delete extra.statusMark;
+  return { extra };
 }
 
 export function sortFills(rows: readonly FuelFill[]): FuelFill[] {
@@ -417,13 +440,14 @@ export function truckSummaries(
   trucks: readonly SummaryTruck[],
   normOfTruck: (truckId: string) => number | undefined,
 ): TruckSummary[] {
-  const byTruck = new Map<string, SummaryTruck>(trucks.map((t) => [t.id, t]));
+  const registered = new Map<string, SummaryTruck>(trucks.map((t) => [t.id, t]));
+  const byTruck = new Map<string, SummaryTruck>();
   const sums = new Map<string, { total: number; count: number }>();
   for (const row of fills) {
     if (!isLiveFill(row)) continue;
     const id = fillTruckId(row);
     if (!byTruck.has(id)) {
-      byTruck.set(id, { id, plate: fillPlate(row), norm: normOfTruck(id) });
+      byTruck.set(id, registered.get(id) ?? { id, plate: fillPlate(row), norm: normOfTruck(id) });
     }
     const { consumption } = fillFigures(row, undefined);
     if (consumption === undefined) continue;

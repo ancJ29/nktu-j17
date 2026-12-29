@@ -143,6 +143,14 @@
     "ok": "Đạt",
     "warning": "Cảnh báo"
   },
+  "statusMark": {
+    "button": "Đánh dấu đạt",
+    "failed": "Không lưu được đánh dấu.",
+    "hover": "Đánh dấu đạt bởi {{name}} lúc {{at}} (tính ra: {{status}}). Ghi chú: {{note}}",
+    "message": "Tình trạng đang là “{{status}}”. Ghi lý do để đánh dấu lần đổ này là đạt.",
+    "unmark": "Bỏ đánh dấu",
+    "unmarkMessage": "Lần đổ này sẽ đọc lại “{{status}}”."
+  },
   "tabs": {
     "sheet": "Bảng kê",
     "tanks": "Bồn dầu",
@@ -188,6 +196,7 @@
     "editDelivery": "Sửa lần nhập dầu",
     "empty": "Chưa có bồn nào. Bấm Thêm bồn.",
     "out": "Xuất",
+    "showAdjustments": "Hiện cột Điều chỉnh",
     "tank": "Bồn"
   },
   "title": "Bảng kê theo dõi đổ dầu & mức tiêu hao nhiên liệu",

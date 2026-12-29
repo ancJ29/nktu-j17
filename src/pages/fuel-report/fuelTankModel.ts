@@ -174,3 +174,5 @@ export function validateTank(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.openingDate)) return { ok: false, issue: 'dateMissing' };
   return { ok: true, value: { name, openingLevel, openingDate: d.openingDate } };
 }
+
+export const wholeLitres = (value: number): number => Math.round(value) || 0;

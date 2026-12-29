@@ -1,11 +1,12 @@
-import { ActionIcon, Button, Group, Stack, Table, Text } from '@mantine/core';
+import { ActionIcon, Button, Group, Stack, Switch, Table, Text } from '@mantine/core';
 import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
 import { formatLitres } from '@/utils/number';
 import { StockCell, type TankPeriodRow } from './FuelTankBlock';
-import { moveKind, moveLitres, moveNote, moveTankId } from './fuelTankModel';
+import { moveKind, moveLitres, moveNote, moveTankId, wholeLitres } from './fuelTankModel';
 import { PinnedTable } from './PinnedTable';
+import { useShowAdjustments } from './useShowAdjustments';
 
 type Props = {
   readonly rows: readonly TankPeriodRow[];
@@ -39,38 +40,49 @@ export function FuelTanksTab({
   const { t } = useTranslation();
   const tr = (key: string) => t(key as never) as unknown as string;
   const nameOf = (id: string) => rows.find((r) => r.tank.id === id)?.tank.name ?? '';
-  const cols = ['tank', 'carriedIn', 'deliveries', 'out', 'adjustments', 'closing'] as const;
+  const [showAdjustments, setShowAdjustments] = useShowAdjustments();
+  const cols = (
+    ['tank', 'carriedIn', 'deliveries', 'out', 'adjustments', 'closing'] as const
+  ).filter((c) => showAdjustments || c !== 'adjustments');
   return (
     <Stack gap="md">
-      {canCreate && (
-        <Group gap="xs">
-          <Button
-            variant="default"
-            leftSection={<IconPlus size={14} />}
-            onClick={onAddTank}
-            data-action="add-tank"
-          >
-            {tr('fuelReport.tank.add')}
-          </Button>
-          <Button
-            leftSection={<IconPlus size={14} />}
-            onClick={() => onAddMove('delivery')}
-            disabled={rows.length === 0}
-            data-action="add-delivery"
-          >
-            {tr('fuelReport.tanksTab.addDelivery')}
-          </Button>
-          <Button
-            variant="light"
-            leftSection={<IconPlus size={14} />}
-            onClick={() => onAddMove('adjustment')}
-            disabled={rows.length === 0}
-            data-action="add-adjustment"
-          >
-            {tr('fuelReport.tanksTab.addAdjustment')}
-          </Button>
-        </Group>
-      )}
+      <Group gap="md">
+        {canCreate && (
+          <Group gap="xs">
+            <Button
+              variant="default"
+              leftSection={<IconPlus size={14} />}
+              onClick={onAddTank}
+              data-action="add-tank"
+            >
+              {tr('fuelReport.tank.add')}
+            </Button>
+            <Button
+              leftSection={<IconPlus size={14} />}
+              onClick={() => onAddMove('delivery')}
+              disabled={rows.length === 0}
+              data-action="add-delivery"
+            >
+              {tr('fuelReport.tanksTab.addDelivery')}
+            </Button>
+            <Button
+              variant="light"
+              leftSection={<IconPlus size={14} />}
+              onClick={() => onAddMove('adjustment')}
+              disabled={rows.length === 0}
+              data-action="add-adjustment"
+            >
+              {tr('fuelReport.tanksTab.addAdjustment')}
+            </Button>
+          </Group>
+        )}
+        <Switch
+          label={tr('fuelReport.tanksTab.showAdjustments')}
+          checked={showAdjustments}
+          onChange={(e) => setShowAdjustments(e.currentTarget.checked)}
+          data-action="show-adjustments"
+        />
+      </Group>
       {periodNote && (
         <Text size="sm" c="dimmed" data-period="tanks">
           {periodNote}
@@ -105,15 +117,17 @@ export function FuelTanksTab({
                   <Table.Td ta="right">
                     <StockCell value={period.carriedIn} />
                   </Table.Td>
-                  <Table.Td ta="right">{formatLitres(period.deliveries)}</Table.Td>
-                  <Table.Td ta="right">{formatLitres(period.out)}</Table.Td>
-                  <Table.Td ta="right">{formatLitres(period.adjustments)}</Table.Td>
+                  <Table.Td ta="right">{formatLitres(wholeLitres(period.deliveries))}</Table.Td>
+                  <Table.Td ta="right">{formatLitres(wholeLitres(period.out))}</Table.Td>
+                  {showAdjustments && (
+                    <Table.Td ta="right">{formatLitres(wholeLitres(period.adjustments))}</Table.Td>
+                  )}
                   <Table.Td ta="right">
                     <StockCell value={period.closing} name="closing" />
                   </Table.Td>
                 </>
               ) : (
-                <Table.Td colSpan={5} ta="right">
+                <Table.Td colSpan={cols.length - 1} ta="right">
                   <Text span c="dimmed" size="sm">
                     {tr(`fuelReport.tankState.${period.state}`)}
                   </Text>

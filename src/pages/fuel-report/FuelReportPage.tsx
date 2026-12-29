@@ -8,6 +8,7 @@ import {
   Table,
   Tabs,
   Text,
+  Textarea,
   ThemeIcon,
   Title,
 } from '@mantine/core';
@@ -26,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { DatePickerField } from '@/components/DatePickerField';
 import { DesktopOnlyGuard } from '@/components/DesktopOnlyGuard';
+import { SortHeader } from '@/components/SortHeader';
 import { EntityConflictError } from '@/stores/createEntityStore';
 import { useEmployeeStore } from '@/stores/useEmployeeStore';
 import { useFuelPriceStore } from '@/stores/useFuelPriceStore';
@@ -43,7 +45,13 @@ import {
   useFuelTankStore,
 } from '@/stores/useFuelReportStores';
 import { useTruckAssetStore } from '@/stores/useTruckAssetStore';
-import type { FuelFill, FuelTank, FuelTankMove, FuelTankMoveKind } from '@/types/fuel-report';
+import type {
+  FuelFill,
+  FuelStatusMark,
+  FuelTank,
+  FuelTankMove,
+  FuelTankMoveKind,
+} from '@/types/fuel-report';
 import { logActivity, resolveActorId } from '@/utils/activityLogger';
 import { deepDiff } from '@/utils/deepDiff';
 import type { TruckAssetRow } from '@/types';
@@ -53,6 +61,7 @@ import { perms } from '@/utils/permission';
 import * as XLSX from 'xlsx';
 import { exportFuelReportToExcel, monthOfRange } from './fuelReportExcel';
 import { FuelImportModal, type ImportProgress } from './FuelImportModal';
+import { FuelStatusCell } from './FuelStatusCell';
 import { FuelNormImportModal } from './FuelNormImportModal';
 import {
   buildNormWrite,
@@ -90,6 +99,7 @@ import {
   OUTSIDE_PLACE,
   buildFillDelete,
   buildFillWrite,
+  buildStatusMark,
   draftOfFill,
   fillAmount,
   fillDriver,
@@ -116,9 +126,9 @@ import {
   startUnitPrice,
   truckSummaries,
   type FillDraft,
-  type FuelStatus,
   type ValidFill,
 } from './fuelReportModel';
+import { SORTABLE_COLUMNS, sortShownFills } from './fuelFillSort';
 
 const canCreate = perms.oilTank.canCreate();
 const canEdit = perms.oilTank.canEdit();
@@ -128,7 +138,6 @@ const canExport = perms.oilTank.canView();
 
 const canEditTrucks = perms.truck.canEdit();
 
-const STATUS_COLOR: Record<FuelStatus, string> = { ok: 'green', notYet: 'orange', warning: 'red' };
 const fixed = (n: number | undefined, places = 2) =>
   n === undefined ? '' : n.toLocaleString(undefined, { maximumFractionDigits: places });
 
@@ -434,6 +443,35 @@ function FuelReport() {
     }
   }, [toDelete, enqueue, onConflict, tr]);
 
+  const [marking, setMarking] = useState<string | null>(null);
+  const [unmarking, setUnmarking] = useState<string | null>(null);
+  const [markNote, setMarkNote] = useState('');
+  const [savingMark, setSavingMark] = useState(false);
+
+  const writeMark = async (row: FuelFill, mark: FuelStatusMark | null) => {
+    setSavingMark(true);
+    try {
+      await enqueue(async () => {
+        const key = monthKeyOf(row.recordDate);
+        await fuelFillsBundle.loadPartition(key);
+        const updated = await fuelFillsBundle.updateSafely({
+          id: row.id,
+          version: row.version,
+          patch: buildStatusMark(row, mark, resolveActorId() ?? ''),
+          partitionKey: key,
+        });
+        setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      });
+      setMarking(null);
+      setUnmarking(null);
+    } catch (err) {
+      if (err instanceof EntityConflictError) await onConflict(err);
+      else notifications.show({ color: 'red', message: tr('fuelReport.statusMark.failed') });
+    } finally {
+      setSavingMark(false);
+    }
+  };
+
   const loggedOn = useCallback(
     (day: string) => resolveCurrentFuelPrice(priceItems, day),
     [priceItems],
@@ -522,6 +560,12 @@ function FuelReport() {
     [rangeRows, fPlate, fPlace, fStatus, normOf],
   );
   const totals = useMemo(() => fillTotals(shown), [shown]);
+  const [sort, setSort] = useState<string>();
+
+  const ordered = useMemo(
+    () => sortShownFills(shown, sort, (r) => fillFigures(r, normOf(r)).status),
+    [shown, sort, normOf],
+  );
 
   const summaries = useMemo(
     () =>
@@ -553,6 +597,15 @@ function FuelReport() {
     value: s,
     label: tr(`fuelReport.status.${s}`),
   }));
+
+  const markRow = rows.find((r) => r.id === marking);
+  const markFigures = markRow && fillFigures(markRow, normOf(markRow));
+  const markFrom =
+    markFigures?.status === 'notYet' || markFigures?.status === 'warning'
+      ? markFigures.status
+      : undefined;
+  const unmarkRow = rows.find((r) => r.id === unmarking);
+  const unmarkFrom = unmarkRow && fillFigures(unmarkRow, normOf(unmarkRow)).mark?.from;
 
   const actorName = useCallback(
     (actor: string | undefined) =>
@@ -1125,7 +1178,19 @@ function FuelReport() {
                 <Table.Thead>
                   <Table.Tr>
                     {headers.map((h) => (
-                      <Table.Th key={h}>{tr(`fuelReport.columns.${h}`)}</Table.Th>
+                      <Table.Th key={h} data-column={h}>
+                        <SortHeader
+                          label={tr(`fuelReport.columns.${h}`)}
+                          field={h}
+                          current={sort}
+                          firstDir={h === 'driver' ? 'asc' : 'desc'}
+                          onChange={
+                            (SORTABLE_COLUMNS as readonly string[]).includes(h)
+                              ? setSort
+                              : undefined
+                          }
+                        />
+                      </Table.Th>
                     ))}
                     <Table.Th />
                   </Table.Tr>
@@ -1140,7 +1205,7 @@ function FuelReport() {
                       </Table.Td>
                     </Table.Tr>
                   )}
-                  {shown.map((row, i) => {
+                  {ordered.map((row, i) => {
                     const fig = fillFigures(row, normOf(row));
                     const norm = normOf(row);
                     const marks = fillMarks(row, allRows, priceOn);
@@ -1209,12 +1274,17 @@ function FuelReport() {
                         <Table.Td>{fixed(fig.consumption)}</Table.Td>
                         <Table.Td>{fixed(norm)}</Table.Td>
                         <Table.Td>{fixed(fig.delta)}</Table.Td>
-                        <Table.Td>
-                          {fig.status && (
-                            <Text size="sm" c={STATUS_COLOR[fig.status]} fw={500}>
-                              {tr(`fuelReport.status.${fig.status}`)}
-                            </Text>
-                          )}
+                        <Table.Td data-cell="status">
+                          <FuelStatusCell
+                            figures={fig}
+                            canEdit={canEdit}
+                            markerName={actorName(fig.mark?.by)}
+                            onMark={() => {
+                              setMarkNote('');
+                              setMarking(row.id);
+                            }}
+                            onUnmark={() => setUnmarking(row.id)}
+                          />
                         </Table.Td>
                         <Table.Td>{fillNote(row)}</Table.Td>
                         <Table.Td>
@@ -1378,6 +1448,49 @@ function FuelReport() {
         message={tr('fuelReport.confirmDelete')}
         confirmLabel={tr('fuelReport.delete')}
         loading={deleting}
+      />
+      <ConfirmModal
+        opened={markFrom !== undefined}
+        onClose={() => setMarking(null)}
+        onConfirm={() =>
+          markRow &&
+          markFrom &&
+          void writeMark(markRow, {
+            from: markFrom,
+            note: markNote.trim(),
+            by: resolveActorId() ?? '',
+            at: Date.now(),
+          })
+        }
+        title={tr('fuelReport.statusMark.button')}
+        message={tr('fuelReport.statusMark.message', {
+          status: markFrom ? tr(`fuelReport.status.${markFrom}`) : '',
+        })}
+        confirmLabel={tr('fuelReport.statusMark.button')}
+        confirmColor="green"
+        loading={savingMark}
+        confirmDisabled={!markNote.trim()}
+      >
+        <Textarea
+          label={tr('fuelReport.columns.note')}
+          value={markNote}
+          onChange={(e) => setMarkNote(e.currentTarget.value)}
+          required
+          autosize
+          minRows={2}
+          data-field="statusNote"
+        />
+      </ConfirmModal>
+      <ConfirmModal
+        opened={unmarkFrom !== undefined}
+        onClose={() => setUnmarking(null)}
+        onConfirm={() => unmarkRow && void writeMark(unmarkRow, null)}
+        title={tr('fuelReport.statusMark.unmark')}
+        message={tr('fuelReport.statusMark.unmarkMessage', {
+          status: unmarkFrom ? tr(`fuelReport.status.${unmarkFrom}`) : '',
+        })}
+        confirmLabel={tr('fuelReport.statusMark.unmark')}
+        loading={savingMark}
       />
       {tankModal && (
         <TankModal
