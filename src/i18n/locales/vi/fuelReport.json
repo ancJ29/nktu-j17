@@ -146,8 +146,9 @@
   "statusMark": {
     "button": "Đánh dấu đạt",
     "failed": "Không lưu được đánh dấu.",
-    "hover": "Đánh dấu đạt bởi {{name}} lúc {{at}} (tính ra: {{status}}). Ghi chú: {{note}}",
+    "hover": "Đánh dấu đạt bởi {{name}} lúc {{at}} (tính ra: {{status}}). Lý do: {{note}}",
     "message": "Tình trạng đang là “{{status}}”. Ghi lý do để đánh dấu lần đổ này là đạt.",
+    "reason": "Lý do",
     "unmark": "Bỏ đánh dấu",
     "unmarkMessage": "Lần đổ này sẽ đọc lại “{{status}}”."
   },

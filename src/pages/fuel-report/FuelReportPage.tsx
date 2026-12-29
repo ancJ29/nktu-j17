@@ -1472,7 +1472,7 @@ function FuelReport() {
         confirmDisabled={!markNote.trim()}
       >
         <Textarea
-          label={tr('fuelReport.columns.note')}
+          label={tr('fuelReport.statusMark.reason')}
           value={markNote}
           onChange={(e) => setMarkNote(e.currentTarget.value)}
           required
