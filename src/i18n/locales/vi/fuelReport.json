@@ -145,9 +145,13 @@
   },
   "statusMark": {
     "button": "Đánh dấu đạt",
+    "choose": "Đánh dấu tình trạng",
+    "chooseMessage": "Tình trạng đang là “{{status}}”. Chọn tình trạng mới và ghi lý do.",
+    "confirm": "Đánh dấu",
     "failed": "Không lưu được đánh dấu.",
-    "hover": "Đánh dấu đạt bởi {{name}} lúc {{at}} (tính ra: {{status}}). Lý do: {{note}}",
+    "hover": "Đánh dấu “{{marked}}” bởi {{name}} lúc {{at}} (tính ra: {{status}}). Lý do: {{note}}",
     "message": "Tình trạng đang là “{{status}}”. Ghi lý do để đánh dấu lần đổ này là đạt.",
+    "pick": "Tình trạng mới",
     "reason": "Lý do",
     "unmark": "Bỏ đánh dấu",
     "unmarkMessage": "Lần đổ này sẽ đọc lại “{{status}}”."

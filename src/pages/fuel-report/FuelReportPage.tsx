@@ -3,6 +3,7 @@ import {
   Button,
   FileButton,
   Group,
+  Radio,
   Select,
   Stack,
   Table,
@@ -446,6 +447,7 @@ function FuelReport() {
   const [marking, setMarking] = useState<string | null>(null);
   const [unmarking, setUnmarking] = useState<string | null>(null);
   const [markNote, setMarkNote] = useState('');
+  const [markPick, setMarkPick] = useState<FuelStatusMark['to']>();
   const [savingMark, setSavingMark] = useState(false);
 
   const writeMark = async (row: FuelFill, mark: FuelStatusMark | null) => {
@@ -604,6 +606,8 @@ function FuelReport() {
     markFigures?.status === 'notYet' || markFigures?.status === 'warning'
       ? markFigures.status
       : undefined;
+
+  const markTo = markFrom === 'warning' ? markPick : 'ok';
   const unmarkRow = rows.find((r) => r.id === unmarking);
   const unmarkFrom = unmarkRow && fillFigures(unmarkRow, normOf(unmarkRow)).mark?.from;
 
@@ -1281,6 +1285,7 @@ function FuelReport() {
                             markerName={actorName(fig.mark?.by)}
                             onMark={() => {
                               setMarkNote('');
+                              setMarkPick(undefined);
                               setMarking(row.id);
                             }}
                             onUnmark={() => setUnmarking(row.id)}
@@ -1455,22 +1460,46 @@ function FuelReport() {
         onConfirm={() =>
           markRow &&
           markFrom &&
+          markTo &&
           void writeMark(markRow, {
             from: markFrom,
+            to: markTo,
             note: markNote.trim(),
             by: resolveActorId() ?? '',
             at: Date.now(),
           })
         }
-        title={tr('fuelReport.statusMark.button')}
-        message={tr('fuelReport.statusMark.message', {
-          status: markFrom ? tr(`fuelReport.status.${markFrom}`) : '',
-        })}
-        confirmLabel={tr('fuelReport.statusMark.button')}
+        title={tr(
+          markFrom === 'warning' ? 'fuelReport.statusMark.choose' : 'fuelReport.statusMark.button',
+        )}
+        message={tr(
+          markFrom === 'warning'
+            ? 'fuelReport.statusMark.chooseMessage'
+            : 'fuelReport.statusMark.message',
+          { status: markFrom ? tr(`fuelReport.status.${markFrom}`) : '' },
+        )}
+        confirmLabel={tr(
+          markFrom === 'warning' ? 'fuelReport.statusMark.confirm' : 'fuelReport.statusMark.button',
+        )}
         confirmColor="green"
         loading={savingMark}
-        confirmDisabled={!markNote.trim()}
+        confirmDisabled={!markTo || !markNote.trim()}
       >
+        {markFrom === 'warning' && (
+          <Radio.Group
+            label={tr('fuelReport.statusMark.pick')}
+            value={markPick ?? null}
+            onChange={(v) => setMarkPick(v as FuelStatusMark['to'])}
+            required
+            data-field="statusTo"
+          >
+            <Group gap="lg" mt={4}>
+              {(['ok', 'notYet'] as const).map((s) => (
+                <Radio key={s} value={s} label={tr(`fuelReport.status.${s}`)} />
+              ))}
+            </Group>
+          </Radio.Group>
+        )}
         <Textarea
           label={tr('fuelReport.statusMark.reason')}
           value={markNote}

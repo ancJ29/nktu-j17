@@ -24,10 +24,17 @@ export function FuelStatusCell({
   const tr = (key: string, options?: Record<string, unknown>) =>
     t(key as never, options as never) as unknown as string;
   if (!status) return null;
-  const action = tr(mark ? 'fuelReport.statusMark.unmark' : 'fuelReport.statusMark.button');
+  const action = tr(
+    mark
+      ? 'fuelReport.statusMark.unmark'
+      : status === 'warning'
+        ? 'fuelReport.statusMark.choose'
+        : 'fuelReport.statusMark.button',
+  );
   const title =
     mark &&
     tr('fuelReport.statusMark.hover', {
+      marked: tr(`fuelReport.status.${status}`),
       name: markerName,
       at: formatDateTime(mark.at),
       status: tr(`fuelReport.status.${mark.from}`),

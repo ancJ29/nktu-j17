@@ -5,6 +5,8 @@ export type FuelFillSource = 'tank' | 'outside';
 
 export type FuelStatusMark = {
   from: 'notYet' | 'warning';
+
+  to?: 'ok' | 'notYet';
   note: string;
   by: string;
   at: number;

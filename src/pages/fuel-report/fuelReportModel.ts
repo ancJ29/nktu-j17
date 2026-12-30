@@ -66,7 +66,15 @@ export function statusOf(delta: number): FuelStatus {
 function storedStatusMark(row: FuelFill): FuelStatusMark | undefined {
   const mark = row.extra?.statusMark;
   if (mark?.from !== 'notYet' && mark?.from !== 'warning') return undefined;
-  return { from: mark.from, note: text(mark.note), by: text(mark.by), at: finite(mark.at) ?? 0 };
+  const to = mark.to ?? 'ok';
+  if (to !== 'ok' && !(to === 'notYet' && mark.from === 'warning')) return undefined;
+  return {
+    from: mark.from,
+    to,
+    note: text(mark.note),
+    by: text(mark.by),
+    at: finite(mark.at) ?? 0,
+  };
 }
 
 export function fillFigures(row: FuelFill, norm: number | undefined): FillFigures {
@@ -80,7 +88,7 @@ export function fillFigures(row: FuelFill, norm: number | undefined): FillFigure
   const delta = consumption - norm;
   const computed = statusOf(delta);
   const mark = storedStatusMark(row);
-  if (mark?.from === computed) return { kmRun, consumption, delta, status: 'ok', mark };
+  if (mark?.from === computed) return { kmRun, consumption, delta, status: mark.to, mark };
   return { kmRun, consumption, delta, status: computed };
 }
 

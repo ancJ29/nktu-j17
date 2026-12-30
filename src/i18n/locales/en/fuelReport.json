@@ -145,9 +145,13 @@
   },
   "statusMark": {
     "button": "Mark as on norm",
+    "choose": "Mark the status",
+    "chooseMessage": "The status is “{{status}}”. Pick the new status and say why.",
+    "confirm": "Mark",
     "failed": "Could not save the mark.",
-    "hover": "Marked on norm by {{name}} at {{at}} (computed: {{status}}). Reason: {{note}}",
+    "hover": "Marked “{{marked}}” by {{name}} at {{at}} (computed: {{status}}). Reason: {{note}}",
     "message": "The status is “{{status}}”. Say why this fill is accepted as on norm.",
+    "pick": "New status",
     "reason": "Reason",
     "unmark": "Remove mark",
     "unmarkMessage": "This fill will read “{{status}}” again."

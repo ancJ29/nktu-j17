@@ -1,7 +1,8 @@
-import { Stack, Table, Text } from '@mantine/core';
+import { Stack, Switch, Table, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { formatLitres } from '@/utils/number';
 import { wholeLitres, type TankInfo, type TankPeriod } from './fuelTankModel';
+import { useShowAdjustments } from './useShowAdjustments';
 
 export type TankPeriodRow = { tank: TankInfo; period: TankPeriod };
 
@@ -33,9 +34,18 @@ export function FuelTankBlock({
 }) {
   const { t } = useTranslation();
   const tr = (key: string) => t(key as never) as unknown as string;
-  const cols = ['tank', 'carriedIn', 'deliveries', 'out', 'adjustments', 'closing'] as const;
+  const [showAdjustments, setShowAdjustments] = useShowAdjustments();
+  const cols = (
+    ['tank', 'carriedIn', 'deliveries', 'out', 'adjustments', 'closing'] as const
+  ).filter((c) => showAdjustments || c !== 'adjustments');
   return (
     <Stack gap={4}>
+      <Switch
+        label={tr('fuelReport.tanksTab.showAdjustments')}
+        checked={showAdjustments}
+        onChange={(e) => setShowAdjustments(e.currentTarget.checked)}
+        data-action="show-adjustments"
+      />
       {periodNote && (
         <Text size="sm" c="dimmed" data-period="tanks">
           {periodNote}
@@ -62,13 +72,15 @@ export function FuelTankBlock({
                   </Table.Td>
                   <Table.Td ta="right">{formatLitres(wholeLitres(period.deliveries))}</Table.Td>
                   <Table.Td ta="right">{formatLitres(wholeLitres(period.out))}</Table.Td>
-                  <Table.Td ta="right">{formatLitres(wholeLitres(period.adjustments))}</Table.Td>
+                  {showAdjustments && (
+                    <Table.Td ta="right">{formatLitres(wholeLitres(period.adjustments))}</Table.Td>
+                  )}
                   <Table.Td ta="right">
                     <StockCell value={period.closing} name="closing" />
                   </Table.Td>
                 </>
               ) : (
-                <Table.Td colSpan={5} ta="right">
+                <Table.Td colSpan={cols.length - 1} ta="right">
                   <Text span c="dimmed" size="sm" data-state={period.state}>
                     {tr(`fuelReport.tankState.${period.state}`)}
                   </Text>
@@ -82,7 +94,7 @@ export function FuelTankBlock({
             <Table.Td ta="right" data-total="outside">
               {formatLitres(wholeLitres(outside))}
             </Table.Td>
-            <Table.Td colSpan={2} />
+            <Table.Td colSpan={showAdjustments ? 2 : 1} />
           </Table.Tr>
         </Table.Tbody>
       </Table>
